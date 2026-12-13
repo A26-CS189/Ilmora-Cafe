@@ -1,0 +1,89 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: Inter, system-ui, sans-serif;
+  }
+
+  body {
+    background-color: #F7FAFB;
+    color: #2C1810;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: "Plus Jakarta Sans", Inter, system-ui, sans-serif;
+  }
+
+  /* Accessible interaction affordances (antislop R-32, R-39) */
+  a[href],
+  button:not(:disabled),
+  summary,
+  select:not(:disabled),
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  select:disabled,
+  input:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
+  :focus-visible {
+    outline: 2px solid #286B80;
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes ilmora-holo-float {
+  0%, 100% {
+    transform: perspective(750px) rotateX(6deg) translateY(0px) scale(1.03);
+  }
+  50% {
+    transform: perspective(750px) rotateX(3deg) translateY(-8px) scale(1.06);
+  }
+}
+
+@keyframes ilmora-holo-scan {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(200%);
+  }
+}
+
+.animate-holo-float {
+  animation: ilmora-holo-float 3s ease-in-out infinite;
+}
+
+.animate-holo-scan {
+  animation: ilmora-holo-scan 4s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

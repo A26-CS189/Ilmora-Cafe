@@ -1,0 +1,12 @@
+# Ilmora Cafe backend-ai — dependensi Python (Fase 4, Capstone Asah).
+# Dipakai Dockerfile tim: pip install -r requirements.txt (python:3.12-slim).
+# Versi di-pin dari hasil resolusi pip yang terverifikasi jalan (7 Des 2026).
+fastapi==0.165.2
+uvicorn[standard]==0.55.0
+pydantic==2.14.4
+pydantic-settings==2.16.4
+python-dotenv==1.2.4
+cachetools==8.0.5
+tenacity==9.1.4
+google-genai==3.7.0
+scikit-learn==1.9.1

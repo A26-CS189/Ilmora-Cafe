@@ -1,0 +1,65 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: ilmora-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-ilmora_cafe}
+      POSTGRES_USER: ${POSTGRES_USER:-ilmora}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ilmora_dev_pass}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-ilmora} -d ${POSTGRES_DB:-ilmora_cafe}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend-web:
+    build:
+      context: ./backend-web
+    container_name: ilmora-backend-web
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      PORT: 3000
+      DATABASE_URL: postgres://${POSTGRES_USER:-ilmora}:${POSTGRES_PASSWORD:-ilmora_dev_pass}@postgres:5432/${POSTGRES_DB:-ilmora_cafe}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET}
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://localhost:3000}
+      AI_SERVICE_URL: http://backend-ai:8000
+      AI_ENABLED: ${AI_ENABLED:-false}
+    ports:
+      - "${BACKEND_WEB_PORT:-3000}:3000"
+
+  backend-ai:
+    build:
+      context: ./backend-ai
+    container_name: ilmora-backend-ai
+    restart: unless-stopped
+    profiles: ["ai", "full"]
+    environment:
+      APP_ENV: ${APP_ENV:-production}
+      PORT: 8000
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    ports:
+      - "${BACKEND_AI_PORT:-8000}:8000"
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:3000}
+    container_name: ilmora-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend-web
+    ports:
+      - "${FRONTEND_PORT:-5173}:80"
+
+volumes:
+  pgdata:

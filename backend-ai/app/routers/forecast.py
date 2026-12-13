@@ -1,0 +1,56 @@
+"""Router POST /ai/forecast/ingredients (kontrak tim §4).
+
+Angka dihitung service forecaster (deterministik). Narasi manajer:
+bila GEMINI_API_KEY tersedia, Gemini merangkai ringkasan dari angka
+yang sudah dihitung; bila tidak, dipakai ringkasan deterministik.
+"""
+
+from fastapi import APIRouter
+
+from app.schemas.common import ok
+from app.schemas.forecast import ForecastData, ForecastRequest
+from app.services import forecaster, gemini_client
+
+router = APIRouter()
+
+
+@router.post("/forecast/ingredients")
+async def post_forecast_ingredients(body: ForecastRequest) -> dict:
+    data: ForecastData = forecaster.forecast(
+        usage_history=body.usage_history,
+        current_stocks=body.current_stocks,
+        horizon_days=body.horizon_days,
+    )
+
+    # Narasi generatif (opsional) — hanya merangkai angka yang ada.
+    angka = (
+        f"Perkiraan kebutuhan {body.horizon_days} hari ke depan: "
+        + "; ".join(
+            f"{f.name or f.ingredient_id}: butuh {f.predicted_need} "
+            f"{f.unit}, stok {next((s.stock for s in body.current_stocks if s.ingredient_id == f.ingredient_id), '?')} "
+            f"{f.unit}, sisa {f.estimated_days_remaining} hari"
+            for f in data.forecasts
+        )
+        + ". Alert kritis: "
+        + (
+            ", ".join(
+                f"{a.name or a.ingredient_id} ({a.estimated_days_remaining} hari, {a.severity})"
+                for a in data.critical_alerts
+            )
+            or "tidak ada"
+        )
+        + "."
+    )
+    prompt = (
+        "Kamu asisten pemilik Ilmora Cafe. Buat ringkasan manajer singkat "
+        "(1-2 kalimat, Bahasa Indonesia) dari data berikut. Jangan ubah "
+        "angka, jangan tambah angka baru.\n\n" + angka
+    )
+    generated = await gemini_client.generate_summary(prompt)
+    if generated:
+        data.manager_summary = generated
+
+    return ok(
+        data.model_dump(),
+        meta={"model": "MA7 (rata-rata bergerak 7 hari)"},
+    )

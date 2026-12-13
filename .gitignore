@@ -1,4 +1,23 @@
-node_modules
-dist
-dist-ssr
+# Dependencies & Builds
+node_modules/
+dist/
+dist-ssr/
 *.local
+
+# Environment Secrets
+.env
+.env.*
+!.env.example
+
+# Python / FastAPI / DS
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Logs & OS
+*.log
+.DS_Store
+Thumbs.db
