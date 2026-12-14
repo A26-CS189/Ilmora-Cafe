@@ -1,0 +1,707 @@
+﻿No. Order,Pesanan,Tgl Order,Product ID,Kategori,Nama Menu,Varian,Nama Menu Lengkap,Qty,Harga Satuan (Rp),Subtotal Menu (Rp)
+1041176,Farhan,8/1/2026 12:18,COF001,Coffee,Americano,,Americano,1,18000,18000
+11907355,Nisa,8/1/2026 14:26,NCF007,Non-Coffee,Jasmine Tea,,Jasmine Tea,2,16000,32000
+11907355,Nisa,8/1/2026 14:26,COF004,Coffee,Vietnam Drip,,Vietnam Drip,1,23000,23000
+7011692,Hafiz,8/1/2026 15:21,NCF007,Non-Coffee,Jasmine Tea,,Jasmine Tea,1,16000,16000
+2627445,Hafiz,8/1/2026 21:18,COF004,Coffee,Vietnam Drip,,Vietnam Drip,1,23000,23000
+18566991,Dani,8/2/2026 9:10,PAS001,Pastry,Butter Croissant,4 pcs,Butter Croissant (4 pcs),1,20000,20000
+18566991,Dani,8/2/2026 9:10,COF002,Coffee,Cappuccino,,Cappuccino,2,23000,46000
+4759765,Wulan,8/2/2026 11:02,PAS001,Pastry,Butter Croissant,4 pcs,Butter Croissant (4 pcs),1,20000,20000
+4759765,Wulan,8/2/2026 11:02,NCF001,Non-Coffee,Chocolate,,Chocolate,1,22000,22000
+4759765,Wulan,8/2/2026 11:02,COF003,Coffee,Coffee Latte,,Coffee Latte,1,23000,23000
+10685151,Nindy,8/2/2026 11:35,NCF007,Non-Coffee,Jasmine Tea,,Jasmine Tea,1,16000,16000
+5783904,Indah,8/2/2026 12:21,NCF008,Non-Coffee,Lychee Tea,,Lychee Tea,1,20000,20000
+11699534,Nanda,8/2/2026 14:13,NCF002,Non-Coffee,Red Velvet,,Red Velvet,1,22000,22000
+11256507,Gita,8/2/2026 18:21,NCF004,Non-Coffee,Caramel,,Caramel,1,22000,22000
+4889390,Laila,8/2/2026 19:13,NCF002,Non-Coffee,Red Velvet,,Red Velvet,1,22000,22000
+4889390,Laila,8/2/2026 19:13,COF005,Coffee,Tubruk,,Tubruk,2,20000,40000
+19755655,Indah,8/3/2026 10:32,KSU001,Coffee,Kopi Susu,Aren,Kopi Susu Aren,1,25000,25000
+19755655,Indah,8/3/2026 10:32,KSU005,Coffee,Kopi Susu,Mocha,Kopi Susu Mocha,1,25000,25000
+12703328,Bella,8/3/2026 10:43,COF003,Coffee,Coffee Latte,,Coffee Latte,1,23000,23000
+17007749,Rafi,8/3/2026 14:41,NCF001,Non-Coffee,Chocolate,,Chocolate,1,22000,22000
+17007749,Rafi,8/3/2026 14:41,NCF002,Non-Coffee,Red Velvet,,Red Velvet,1,22000,22000
+15864876,Citra,8/3/2026 14:51,NCF001,Non-Coffee,Chocolate,,Chocolate,1,22000,22000
+15864876,Citra,8/3/2026 14:51,NCF007,Non-Coffee,Jasmine Tea,,Jasmine Tea,1,16000,16000
+15973414,Dani,8/3/2026 18:21,COF002,Coffee,Cappuccino,,Cappuccino,1,23000,23000
+15973414,Dani,8/3/2026 18:21,COF003,Coffee,Coffee Latte,,Coffee Latte,1,23000,23000
+10945931,Bella,8/3/2026 18:26,NCF001,Non-Coffee,Chocolate,,Chocolate,1,22000,22000
+5128745,Dimas,8/3/2026 20:01,NCF004,Non-Coffee,Caramel,,Caramel,1,22000,22000
+3951439,Aurel,8/4/2026 10:07,KSU001,Coffee,Kopi Susu,Aren,Kopi Susu Aren,1,25000,25000
+3951439,Aurel,8/4/2026 10:07,KSU003,Coffee,Kopi Susu,Matcha,Kopi Susu Matcha,1,25000,25000
+5484981,Farah,8/4/2026 10:37,KSU001,Coffee,Kopi Susu,Aren,Kopi Susu Aren,1,25000,25000
+19700119,Naufal,8/4/2026 14:03,NCF005,Non-Coffee,Hazelnut,,Hazelnut,1,22000,22000
+19700119,Naufal,8/4/2026 14:03,KSU001,Coffee,Kopi Susu,Aren,Kopi Susu Aren,2,25000,50000
+4255992,Nadia,8/5/2026 10:14,KSU005,Coffee,Kopi Susu,Mocha,Kopi Susu Mocha,1,25000,25000
+14723940,Hafiz,8/5/2026 13:41,NCF007,Non-Coffee,Jasmine Tea,,Jasmine Tea,2,16000,32000
+19119136,Indah,8/5/2026 13:45,COF002,Coffee,Cappuccino,,Cappuccino,1,23000,23000
+8533074,Akbar,8/5/2026 17:43,NCF007,Non-Coffee,Jasmine Tea,,Jasmine Tea,1,16000,16000
+8533074,Akbar,8/5/2026 17:43,KSU005,Coffee,Kopi Susu,Mocha,Kopi Susu Mocha,1,25000,25000
+19728876,Salma,8/5/2026 18:00,NCF006,Non-Coffee,Avocado (Ice Blend),,Avocado (Ice Blend),1,25000,25000
+3139372,Nanda,8/5/2026 20:40,KSU003,Coffee,Kopi Susu,Matcha,Kopi Susu Matcha,1,25000,25000
+17005366,Aditya,8/6/2026 15:06,NCF008,Non-Coffee,Lychee Tea,,Lychee Tea,1,20000,20000
+14518252,Kris,8/7/2026 12:47,NCF004,Non-Coffee,Caramel,,Caramel,1,22000,22000
+14518252,Kris,8/7/2026 12:47,NCF007,Non-Coffee,Jasmine Tea,,Jasmine Tea,1,16000,16000
+14518252,Kris,8/7/2026 12:47,COF004,Coffee,Vietnam Drip,,Vietnam Drip,1,23000,23000
+10220432,Aditya,8/7/2026 13:21,NCF002,Non-Coffee,Red Velvet,,Red Velvet,1,22000,22000
+12320123,Maya,8/7/2026 13:58,NCF008,Non-Coffee,Lychee Tea,,Lychee Tea,2,20000,40000
+1193971,Agnes,8/7/2026 14:13,KSU001,Coffee,Kopi Susu,Aren,Kopi Susu Aren,1,25000,25000
+1193971,Agnes,8/7/2026 14:13,COF006,Coffee,V60,,V60,1,25000,25000
+15882086,Kezia,8/7/2026 18:34,KSU002,Coffee,Kopi Susu,Caramel,Kopi Susu Caramel,1,25000,25000
+16384195,Salsa,8/8/2026 12:41,COF001,Coffee,Americano,,Americano,1,18000,18000
+3691423,Nabila,8/8/2026 13:46,NCF006,Non-Coffee,Avocado (Ice Blend),,Avocado (Ice Blend),1,25000,25000
+10282577,Nadia,8/8/2026 13:47,NCF007,Non-Coffee,Jasmine Tea,,Jasmine Tea,1,16000,16000
+5201872,Carissa,8/8/2026 17:57,NCF001,Non-Coffee,Chocolate,,Chocolate,1,22000,22000
+5201872,Carissa,8/8/2026 17:57,NCF008,Non-Coffee,Lychee Tea,,Lychee Tea,2,20000,40000
+6326058,Kevin,8/8/2026 18:09,COF001,Coffee,Americano,,Americano,1,18000,18000
+9566986,Nadia,8/8/2026 18:53,COF002,Coffee,Cappuccino,,Cappuccino,1,23000,23000
+9831175,Dimas,8/9/2026 13:10,PAS001,Pastry,Butter Croissant,4 pcs,Butter Croissant (4 pcs),1,20000,20000
+9831175,Dimas,8/9/2026 13:10,NCF004,Non-Coffee,Caramel,,Caramel,1,22000,22000
+9831175,Dimas,8/9/2026 13:10,NCF001,Non-Coffee,Chocolate,,Chocolate,1,22000,22000
+13122005,Galang,8/9/2026 13:56,COF001,Coffee,Americano,,Americano,1,18000,18000
+6899548,Intan,8/9/2026 14:17,NCF004,Non-Coffee,Caramel,,Caramel,1,22000,22000
+4782945,Rosa,8/9/2026 16:02,NCF004,Non-Coffee,Caramel,,Caramel,2,22000,44000
+4782945,Rosa,8/9/2026 16:02,KSU006,Coffee,Kopi Susu,Hazelnut,Kopi Susu Hazelnut,1,25000,25000
+4215297,Vina,8/9/2026 16:43,NCF005,Non-Coffee,Hazelnut,,Hazelnut,1,22000,22000
+10932179,Yoga,8/9/2026 18:48,KSU003,Coffee,Kopi Susu,Matcha,Kopi Susu Matcha,1,25000,25000
+8157435,Kris,8/9/2026 19:03,COF001,Coffee,Americano,,Americano,1,18000,18000
+6575312,Dinda,8/9/2026 21:10,COF002,Coffee,Cappuccino,,Cappuccino,1,23000,23000
+10301675,Aurel,8/10/2026 10:36,KSU001,Coffee,Kopi Susu,Aren,Kopi Susu Aren,2,25000,50000
+7803886,Naufal,8/11/2026 11:51,NCF005,Non-Coffee,Hazelnut,,Hazelnut,2,22000,44000
+5129854,Ilham,8/11/2026 12:58,COF004,Coffee,Vietnam Drip,,Vietnam Drip,1,23000,23000
+9374433,Sheila,8/11/2026 15:12,NCF004,Non-Coffee,Caramel,,Caramel,1,22000,22000
+9374433,Sheila,8/11/2026 15:12,COF003,Coffee,Coffee Latte,,Coffee Latte,1,23000,23000
+9374433,Sheila,8/11/2026 15:12,COF004,Coffee,Vietnam Drip,,Vietnam Drip,1,23000,23000
+13192322,Raka,8/11/2026 18:18,COF001,Coffee,Americano,,Americano,1,18000,18000
+9716050,Kezia,8/11/2026 20:07,NCF002,Non-Coffee,Red Velvet,,Red Velvet,1,22000,22000
+7280415,Vina,8/12/2026 13:58,COF001,Coffee,Americano,,Americano,1,18000,18000
+3586032,Kris,8/12/2026 14:58,COF001,Coffee,Americano,,Americano,1,18000,18000
+5230163,Daffa,8/12/2026 19:06,NCF001,Non-Coffee,Chocolate,,Chocolate,1,22000,22000
+5230163,Daffa,8/12/2026 19:06,NCF003,Non-Coffee,Green Tea,,Green Tea,1,22000,22000
+15969331,Bima,8/12/2026 21:09,COF001,Coffee,Americano,,Americano,1,18000,18000
+15969331,Bima,8/12/2026 21:09,COF003,Coffee,Coffee Latte,,Coffee Latte,1,23000,23000
+15969331,Bima,8/12/2026 21:09,COF005,Coffee,Tubruk,,Tubruk,1,20000,20000
+11616127,Nisa,8/12/2026 21:38,COF006,Coffee,V60,,V60,1,25000,25000
+1281655,Adit,8/13/2026 15:34,KSU005,Coffee,Kopi Susu,Mocha,Kopi Susu Mocha,1,25000,25000
+15798206,Intan,8/13/2026 18:14,NCF006,Non-Coffee,Avocado (Ice Blend),,Avocado (Ice Blend),1,25000,25000
+15798206,Intan,8/13/2026 18:14,COF006,Coffee,V60,,V60,1,25000,25000
+17723990,Zaki,8/13/2026 19:52,KSU001,Coffee,Kopi Susu,Aren,Kopi Susu Aren,1,25000,25000
+8915529,Farhan,8/14/2026 14:37,COF002,Coffee,Cappuccino,,Cappuccino,1,23000,23000
+8293133,Citra,8/14/2026 14:52,COF001,Coffee,Americano,,Americano,1,18000,18000
+8178751,Jihan,8/14/2026 16:00,KSU001,Coffee,Kopi Susu,Aren,Kopi Susu Aren,1,25000,25000
+11024478,Laila,8/14/2026 18:37,KSU003,Coffee,Kopi Susu,Matcha,Kopi Susu Matcha,1,25000,25000
+10797208,Satria,8/15/2026 10:43,NCF008,Non-Coffee,Lychee Tea,,Lychee Tea,1,20000,20000
+1085337,Iqbal,8/15/2026 16:51,COF001,Coffee,Americano,,Americano,1,18000,18000
+11141829,Zaki,8/16/2026 10:01,COF003,Coffee,Coffee Latte,,Coffee Latte,1,23000,23000
+19428010,Vito,8/16/2026 11:13,KSU001,Coffee,Kopi Susu,Aren,Kopi Susu Aren,1,25000,25000
+6286025,Nindy,8/16/2026 16:16,KSU003,Coffee,Kopi Susu,Matcha,Kopi Susu Matcha,1,25000,25000
+6317831,Siska,8/16/2026 17:44,KSU003,Coffee,Kopi Susu,Matcha,Kopi Susu Matcha,1,25000,25000
+2565879,Rani,8/16/2026 19:21,NCF003,Non-Coffee,Green Tea,,Green Tea,1,22000,22000
+7574508,Agnes,8/17/2026 11:16,NCF007,Non-Coffee,Jasmine Tea,,Jasmine Tea,1,16000,16000
+18458861,Akbar,8/17/2026 13:13,NCF003,Non-Coffee,Green Tea,,Green Tea,1,22000,22000
+9059823,Radit,8/17/2026 13:51,COF001,Coffee,Americano,,Americano,1,18000,18000
+10090178,Dimas,8/17/2026 17:21,COF003,Coffee,Coffee Latte,,Coffee Latte,1,23000,23000
+14408137,Carissa,8/18/2026 9:30,KSU006,Coffee,Kopi Susu,Hazelnut,Kopi Susu Hazelnut,1,25000,25000
+8347437,Nadia,8/18/2026 13:08,COF006,Coffee,V60,,V60,1,25000,25000
+14575296,Nanda,8/18/2026 13:09,KSU003,Coffee,Kopi Susu,Matcha,Kopi Susu Matcha,1,25000,25000
+6782806,Ilham,8/18/2026 13:28,COF005,Coffee,Tubruk,,Tubruk,1,20000,20000
+10933463,Kezia,8/18/2026 14:47,COF001,Coffee,Americano,,Americano,1,18000,18000
+10933463,Kezia,8/18/2026 14:47,COF003,Coffee,Coffee Latte,,Coffee Latte,1,23000,23000
+10933463,Kezia,8/18/2026 14:47,KSU005,Coffee,Kopi Susu,Mocha,Kopi Susu Mocha,1,25000,25000
+18783165,Fajar,8/18/2026 15:57,COF002,Coffee,Cappuccino,,Cappuccino,1,23000,23000
+18783165,Fajar,8/18/2026 15:57,KSU002,Coffee,Kopi Susu,Caramel,Kopi Susu Caramel,1,25000,25000
+5196588,Nindy,8/18/2026 17:35,PAS001,Pastry,Butter Croissant,4 pcs,Butter Croissant (4 pcs),1,20000,20000
+5196588,Nindy,8/18/2026 17:35,COF003,Coffee,Coffee Latte,,Coffee Latte,1,23000,23000
+8172647,Tania,8/19/2026 16:18,NCF006,Non-Coffee,Avocado (Ice Blend),,Avocado (Ice Blend),1,25000,25000
+15515103,Dimas,8/19/2026 19:02,COF001,Coffee,Americano,,Americano,1,18000,18000
+15515103,Dimas,8/19/2026 19:02,COF005,Coffee,Tubruk,,Tubruk,1,20000,20000
+3538384,Putri,8/20/2026 13:17,COF001,Coffee,Americano,,Americano,1,18000,18000
+9626392,Intan,8/21/2026 11:26,KSU001,Coffee,Kopi Susu,Aren,Kopi Susu Aren,1,25000,25000
+9626392,Intan,8/21/2026 11:26,KSU003,Coffee,Kopi Susu,Matcha,Kopi Susu Matcha,1,25000,25000
+6380659,Amanda,8/21/2026 20:36,COF001,Coffee,Americano,,Americano,1,18000,18000
+15147401,Gita,8/22/2026 11:08,NCF007,Non-Coffee,Jasmine Tea,,Jasmine Tea,1,16000,16000
+1580284,Nabila,8/22/2026 16:31,COF001,Coffee,Americano,,Americano,2,18000,36000
+1580284,Nabila,8/22/2026 16:31,NCF005,Non-Coffee,Hazelnut,,Hazelnut,1,22000,22000
+6861054,Iqbal,8/23/2026 13:10,COF001,Coffee,Americano,,Americano,1,18000,18000
+6861054,Iqbal,8/23/2026 13:10,NCF008,Non-Coffee,Lychee Tea,,Lychee Tea,1,20000,20000
+12670487,Laila,8/23/2026 14:00,KSU002,Coffee,Kopi Susu,Caramel,Kopi Susu Caramel,1,25000,25000
+12670487,Laila,8/23/2026 14:00,KSU005,Coffee,Kopi Susu,Mocha,Kopi Susu Mocha,1,25000,25000
+14225110,Gita,8/23/2026 17:50,COF004,Coffee,Vietnam Drip,,Vietnam Drip,1,23000,23000
+5937178,Putri,8/23/2026 18:06,KSU002,Coffee,Kopi Susu,Caramel,Kopi Susu Caramel,1,25000,25000
+5937178,Putri,8/23/2026 18:06,KSU005,Coffee,Kopi Susu,Mocha,Kopi Susu Mocha,1,25000,25000
+1584943,Aisyah,8/23/2026 18:16,COF001,Coffee,Americano,,Americano,1,18000,18000
+1584943,Aisyah,8/23/2026 18:16,COF002,Coffee,Cappuccino,,Cappuccino,1,23000,23000
+1584943,Aisyah,8/23/2026 18:16,NCF001,Non-Coffee,Chocolate,,Chocolate,1,22000,22000
+13936052,Dani,8/23/2026 18:59,NCF008,Non-Coffee,Lychee Tea,,Lychee Tea,1,20000,20000
+7479879,Wulan,8/23/2026 19:50,NCF001,Non-Coffee,Chocolate,,Chocolate,1,22000,22000
+5944896,Hana,8/24/2026 12:32,COF001,Coffee,Americano,,Americano,1,18000,18000
+14335444,Galang,8/24/2026 15:48,COF001,Coffee,Americano,,Americano,1,18000,18000
+11612098,Akbar,8/24/2026 18:32,KSU006,Coffee,Kopi Susu,Hazelnut,Kopi Susu Hazelnut,1,25000,25000
+15991515,Nadia,8/24/2026 19:15,KSU004,Coffee,Kopi Susu,Avocado,Kopi Susu Avocado,1,25000,25000
+15991515,Nadia,8/24/2026 19:15,KSU006,Coffee,Kopi Susu,Hazelnut,Kopi Susu Hazelnut,1,25000,25000
+15991515,Nadia,8/24/2026 19:15,NCF002,Non-Coffee,Red Velvet,,Red Velvet,1,22000,22000
+17038466,Rosa,8/25/2026 12:07,NCF002,Non-Coffee,Red Velvet,,Red Velvet,2,22000,44000
+3446781,Bagas,8/25/2026 15:03,NCF001,Non-Coffee,Chocolate,,Chocolate,1,22000,22000
+3446781,Bagas,8/25/2026 15:03,NCF008,Non-Coffee,Lychee Tea,,Lychee Tea,1,20000,20000
+9089001,Raka,8/25/2026 20:51,COF001,Coffee,Americano,,Americano,1,18000,18000
+9089001,Raka,8/25/2026 20:51,COF004,Coffee,Vietnam Drip,,Vietnam Drip,1,23000,23000
+2143931,Amanda,8/26/2026 12:11,NCF004,Non-Coffee,Caramel,,Caramel,1,22000,22000
+2143931,Amanda,8/26/2026 12:11,KSU006,Coffee,Kopi Susu,Hazelnut,Kopi Susu Hazelnut,1,25000,25000
+16215892,Dinda,8/26/2026 14:41,KSU001,Coffee,Kopi Susu,Aren,Kopi Susu Aren,1,25000,25000
+16215892,Dinda,8/26/2026 14:41,KSU002,Coffee,Kopi Susu,Caramel,Kopi Susu Caramel,1,25000,25000
+15179843,Dani,8/26/2026 17:35,KSU006,Coffee,Kopi Susu,Hazelnut,Kopi Susu Hazelnut,1,25000,25000
+15033267,Andi,8/27/2026 12:32,NCF008,Non-Coffee,Lychee Tea,,Lychee Tea,1,20000,20000
+7985326,Tania,8/27/2026 17:00,COF001,Coffee,Americano,,Americano,1,18000,18000
+7985326,Tania,8/27/2026 17:00,PAS001,Pastry,Butter Croissant,4 pcs,Butter Croissant (4 pcs),1,20000,20000
+2657892,Salma,8/27/2026 17:41,KSU002,Coffee,Kopi Susu,Caramel,Kopi Susu Caramel,1,25000,25000
+16715443,Salma,8/27/2026 19:16,NCF008,Non-Coffee,Lychee Tea,,Lychee Tea,1,20000,20000
+15916348,Zahra,8/28/2026 17:23,COF001,Coffee,Americano,,Americano,1,18000,18000
+15916348,Zahra,8/28/2026 17:23,NCF005,Non-Coffee,Hazelnut,,Hazelnut,1,22000,22000
+15916348,Zahra,8/28/2026 17:23,COF004,Coffee,Vietnam Drip,,Vietnam Drip,1,23000,23000
+15525971,Jihan,8/29/2026 14:38,COF003,Coffee,Coffee Latte,,Coffee Latte,1,23000,23000
+15525971,Jihan,8/29/2026 14:38,KSU001,Coffee,Kopi Susu,Aren,Kopi Susu Aren,1,25000,25000
+3807476,Nisa,8/29/2026 14:45,COF001,Coffee,Americano,,Americano,1,18000,18000
+3807476,Nisa,8/29/2026 14:45,KSU004,Coffee,Kopi Susu,Avocado,Kopi Susu Avocado,1,25000,25000
+3807476,Nisa,8/29/2026 14:45,NCF008,Non-Coffee,Lychee Tea,,Lychee Tea,2,20000,40000
+5143080,Laila,8/29/2026 16:04,COF003,Coffee,Coffee Latte,,Coffee Latte,2,23000,46000
+4501269,Andi,8/29/2026 17:08,NCF004,Non-Coffee,Caramel,,Caramel,1,22000,22000
+4501269,Andi,8/29/2026 17:08,KSU002,Coffee,Kopi Susu,Caramel,Kopi Susu Caramel,1,25000,25000
+4501269,Andi,8/29/2026 17:08,NCF008,Non-Coffee,Lychee Tea,,Lychee Tea,1,20000,20000
+12273091,Nadia,8/29/2026 17:46,COF001,Coffee,Americano,,Americano,1,18000,18000
+13487913,Jihan,8/30/2026 13:29,COF001,Coffee,Americano,,Americano,1,18000,18000
+19945460,Yudha,8/30/2026 13:57,NCF001,Non-Coffee,Chocolate,,Chocolate,1,22000,22000
+18438640,Nisa,8/30/2026 17:22,COF001,Coffee,Americano,,Americano,1,18000,18000
+16494218,Tiara,8/30/2026 17:48,COF002,Coffee,Cappuccino,,Cappuccino,1,23000,23000
+8949382,Kevin,8/30/2026 19:59,COF001,Coffee,Americano,,Americano,1,18000,18000
+8949382,Kevin,8/30/2026 19:59,PAS001,Pastry,Butter Croissant,4 pcs,Butter Croissant (4 pcs),1,20000,20000
+8949382,Kevin,8/30/2026 19:59,NCF007,Non-Coffee,Jasmine Tea,,Jasmine Tea,1,16000,16000
+14032269,Kris,8/30/2026 20:51,NCF006,Non-Coffee,Avocado (Ice Blend),,Avocado (Ice Blend),1,25000,25000
+14032269,Kris,8/30/2026 20:51,KSU005,Coffee,Kopi Susu,Mocha,Kopi Susu Mocha,1,25000,25000
+10871131,Fajar,8/31/2026 13:52,NCF004,Non-Coffee,Caramel,,Caramel,1,22000,22000
+10871131,Fajar,8/31/2026 13:52,NCF002,Non-Coffee,Red Velvet,,Red Velvet,1,22000,22000
+2672252,Rosa,8/31/2026 20:47,NCF003,Non-Coffee,Green Tea,,Green Tea,1,22000,22000
+10567634,Carissa,9/1/2026 14:50,NCF004,Non-Coffee,Caramel,,Caramel,1,22000,22000
+10567634,Carissa,9/1/2026 14:50,KSU001,Coffee,Kopi Susu,Aren,Kopi Susu Aren,1,25000,25000
+10567634,Carissa,9/1/2026 14:50,KSU004,Coffee,Kopi Susu,Avocado,Kopi Susu Avocado,1,25000,25000
+16196905,Carissa,9/1/2026 16:18,NCF004,Non-Coffee,Caramel,,Caramel,1,22000,22000
+16196905,Carissa,9/1/2026 16:18,KSU001,Coffee,Kopi Susu,Aren,Kopi Susu Aren,1,25000,25000
+3033688,Gita,9/1/2026 18:03,NCF004,Non-Coffee,Caramel,,Caramel,1,22000,22000
+3033688,Gita,9/1/2026 18:03,KSU006,Coffee,Kopi Susu,Hazelnut,Kopi Susu Hazelnut,1,25000,25000
+14531427,Radit,9/2/2026 15:54,KSU004,Coffee,Kopi Susu,Avocado,Kopi Susu Avocado,1,25000,25000
+14696050,Carissa,9/2/2026 17:19,PAS001,Pastry,Butter Croissant,4 pcs,Butter Croissant (4 pcs),1,20000,20000
+14696050,Carissa,9/2/2026 17:19,KSU005,Coffee,Kopi Susu,Mocha,Kopi Susu Mocha,1,25000,25000
+7129658,Zahra,9/2/2026 17:55,COF001,Coffee,Americano,,Americano,1,18000,18000
+6616395,Siska,9/2/2026 19:28,COF001,Coffee,Americano,,Americano,2,18000,36000
+15652474,Hana,9/3/2026 17:49,COF001,Coffee,Americano,,Americano,1,18000,18000
+12356777,Gita,9/3/2026 18:38,COF001,Coffee,Americano,,Americano,1,18000,18000
+9179191,Gita,9/3/2026 21:49,COF006,Coffee,V60,,V60,1,25000,25000
+19382339,Alya,9/3/2026 21:54,NCF006,Non-Coffee,Avocado (Ice Blend),,Avocado (Ice Blend),1,25000,25000
+19382339,Alya,9/3/2026 21:54,KSU002,Coffee,Kopi Susu,Caramel,Kopi Susu Caramel,1,25000,25000
+1966869,Aurel,9/3/2026 21:58,KSU006,Coffee,Kopi Susu,Hazelnut,Kopi Susu Hazelnut,1,25000,25000
+1160479,Tania,9/4/2026 11:06,KSU002,Coffee,Kopi Susu,Caramel,Kopi Susu Caramel,1,25000,25000
+13576322,Aditya,9/4/2026 14:14,KSU001,Coffee,Kopi Susu,Aren,Kopi Susu Aren,1,25000,25000
+13576322,Aditya,9/4/2026 14:14,KSU003,Coffee,Kopi Susu,Matcha,Kopi Susu Matcha,1,25000,25000
+15835498,Putri,9/4/2026 15:12,KSU004,Coffee,Kopi Susu,Avocado,Kopi Susu Avocado,1,25000,25000
+3405999,Yoga,9/4/2026 16:25,NCF003,Non-Coffee,Green Tea,,Green Tea,1,22000,22000
+3405999,Yoga,9/4/2026 16:25,NCF005,Non-Coffee,Hazelnut,,Hazelnut,1,22000,22000
+15343350,Maya,9/4/2026 18:11,NCF006,Non-Coffee,Avocado (Ice Blend),,Avocado (Ice Blend),1,25000,25000
+15343350,Maya,9/4/2026 18:11,COF006,Coffee,V60,,V60,1,25000,25000
+9356012,Kevin,9/5/2026 12:20,COF001,Coffee,Americano,,Americano,1,18000,18000
+7165595,Siska,9/5/2026 15:21,NCF003,Non-Coffee,Green Tea,,Green Tea,1,22000,22000
+19002842,Dewi,9/5/2026 18:13,COF003,Coffee,Coffee Latte,,Coffee Latte,1,23000,23000
+5578888,Kris,9/5/2026 18:51,KSU004,Coffee,Kopi Susu,Avocado,Kopi Susu Avocado,1,25000,25000
+5578888,Kris,9/5/2026 18:51,COF004,Coffee,Vietnam Drip,,Vietnam Drip,2,23000,46000
+5854232,Zahra,9/5/2026 19:06,COF006,Coffee,V60,,V60,1,25000,25000
+3314792,Nabila,9/5/2026 21:22,COF005,Coffee,Tubruk,,Tubruk,1,20000,20000
+9768159,Yudha,9/6/2026 10:26,KSU003,Coffee,Kopi Susu,Matcha,Kopi Susu Matcha,1,25000,25000
+19160403,Indah,9/6/2026 11:20,KSU006,Coffee,Kopi Susu,Hazelnut,Kopi Susu Hazelnut,1,25000,25000
+18265859,Vina,9/6/2026 16:38,PAS001,Pastry,Butter Croissant,4 pcs,Butter Croissant (4 pcs),1,20000,20000
+18265859,Vina,9/6/2026 16:38,KSU005,Coffee,Kopi Susu,Mocha,Kopi Susu Mocha,1,25000,25000
+7955889,Fajar,9/7/2026 9:42,COF002,Coffee,Cappuccino,,Cappuccino,1,23000,23000
+7955889,Fajar,9/7/2026 9:42,KSU001,Coffee,Kopi Susu,Aren,Kopi Susu Aren,1,25000,25000
+18238231,Kris,9/7/2026 12:01,KSU006,Coffee,Kopi Susu,Hazelnut,Kopi Susu Hazelnut,2,25000,50000
+12965411,Galang,9/8/2026 16:35,NCF006,Non-Coffee,Avocado (Ice Blend),,Avocado (Ice Blend),1,25000,25000
+12965411,Galang,9/8/2026 16:35,NCF007,Non-Coffee,Jasmine Tea,,Jasmine Tea,1,16000,16000
+10521704,Bella,9/9/2026 14:49,KSU006,Coffee,Kopi Susu,Hazelnut,Kopi Susu Hazelnut,1,25000,25000
+10521704,Bella,9/9/2026 14:49,KSU003,Coffee,Kopi Susu,Matcha,Kopi Susu Matcha,1,25000,25000
+19060167,Tiara,9/9/2026 19:20,NCF001,Non-Coffee,Chocolate,,Chocolate,1,22000,22000
+11608462,Satria,9/9/2026 20:05,NCF006,Non-Coffee,Avocado (Ice Blend),,Avocado (Ice Blend),1,25000,25000
+7264716,Raka,9/10/2026 13:50,NCF001,Non-Coffee,Chocolate,,Chocolate,1,22000,22000
+7264716,Raka,9/10/2026 13:50,NCF003,Non-Coffee,Green Tea,,Green Tea,1,22000,22000
+9132810,Salsa,9/10/2026 13:58,KSU003,Coffee,Kopi Susu,Matcha,Kopi Susu Matcha,1,25000,25000
+461176,Radit,9/10/2026 13:59,NCF006,Non-Coffee,Avocado (Ice Blend),,Avocado (Ice Blend),1,25000,25000
+19205907,Zahra,9/10/2026 17:46,KSU004,Coffee,Kopi Susu,Avocado,Kopi Susu Avocado,1,25000,25000
+19205907,Zahra,9/10/2026 17:46,KSU006,Coffee,Kopi Susu,Hazelnut,Kopi Susu Hazelnut,1,25000,25000
+7363251,Nadia,9/10/2026 18:04,KSU002,Coffee,Kopi Susu,Caramel,Kopi Susu Caramel,1,25000,25000
+10039718,Salma,9/10/2026 19:01,NCF001,Non-Coffee,Chocolate,,Chocolate,1,22000,22000
+10039718,Salma,9/10/2026 19:01,KSU006,Coffee,Kopi Susu,Hazelnut,Kopi Susu Hazelnut,1,25000,25000
+2587731,Salsa,9/10/2026 20:04,COF005,Coffee,Tubruk,,Tubruk,1,20000,20000
+12560408,Salsa,9/10/2026 21:17,COF001,Coffee,Americano,,Americano,1,18000,18000
+18491708,Fikri,9/11/2026 11:32,COF003,Coffee,Coffee Latte,,Coffee Latte,1,23000,23000
+17214968,Aurel,9/11/2026 13:49,NCF007,Non-Coffee,Jasmine Tea,,Jasmine Tea,1,16000,16000
+7848164,Zahra,9/11/2026 15:20,KSU001,Coffee,Kopi Susu,Aren,Kopi Susu Aren,1,25000,25000
+5715785,Jonathan,9/11/2026 19:24,NCF007,Non-Coffee,Jasmine Tea,,Jasmine Tea,1,16000,16000
+9727242,Wulan,9/12/2026 12:00,PAS001,Pastry,Butter Croissant,4 pcs,Butter Croissant (4 pcs),1,20000,20000
+16387697,Wulan,9/12/2026 13:05,KSU006,Coffee,Kopi Susu,Hazelnut,Kopi Susu Hazelnut,1,25000,25000
+5073123,Dinda,9/12/2026 16:21,KSU001,Coffee,Kopi Susu,Aren,Kopi Susu Aren,1,25000,25000
+5073123,Dinda,9/12/2026 16:21,KSU003,Coffee,Kopi Susu,Matcha,Kopi Susu Matcha,1,25000,25000
+4019003,Vina,9/12/2026 17:28,NCF006,Non-Coffee,Avocado (Ice Blend),,Avocado (Ice Blend),1,25000,25000
+4019003,Vina,9/12/2026 17:28,PAS001,Pastry,Butter Croissant,4 pcs,Butter Croissant (4 pcs),1,20000,20000
+6810834,Arif,9/12/2026 17:49,NCF001,Non-Coffee,Chocolate,,Chocolate,1,22000,22000
+7313909,Carissa,9/13/2026 10:08,COF005,Coffee,Tubruk,,Tubruk,1,20000,20000
+2508134,Galang,9/13/2026 10:47,KSU001,Coffee,Kopi Susu,Aren,Kopi Susu Aren,1,25000,25000
+8319056,Jihan,9/13/2026 12:54,PAS001,Pastry,Butter Croissant,4 pcs,Butter Croissant (4 pcs),1,20000,20000
+9613898,Intan,9/13/2026 12:54,KSU005,Coffee,Kopi Susu,Mocha,Kopi Susu Mocha,2,25000,50000
+9613898,Intan,9/13/2026 12:54,COF006,Coffee,V60,,V60,1,25000,25000
+4576050,Anwar,9/13/2026 14:22,KSU005,Coffee,Kopi Susu,Mocha,Kopi Susu Mocha,1,25000,25000
+7367537,Nadia,9/13/2026 18:05,COF002,Coffee,Cappuccino,,Cappuccino,1,23000,23000
+7367537,Nadia,9/13/2026 18:05,NCF003,Non-Coffee,Green Tea,,Green Tea,1,22000,22000
+7367537,Nadia,9/13/2026 18:05,NCF007,Non-Coffee,Jasmine Tea,,Jasmine Tea,1,16000,16000
+1624755,Kris,9/13/2026 18:55,COF001,Coffee,Americano,,Americano,1,18000,18000
+1651155,Fikri,9/14/2026 12:38,COF005,Coffee,Tubruk,,Tubruk,1,20000,20000
+8654100,Jihan,9/15/2026 12:31,KSU002,Coffee,Kopi Susu,Caramel,Kopi Susu Caramel,1,25000,25000
+1292968,Alya,9/15/2026 17:31,PAS001,Pastry,Butter Croissant,4 pcs,Butter Croissant (4 pcs),1,20000,20000
+1292968,Alya,9/15/2026 17:31,KSU005,Coffee,Kopi Susu,Mocha,Kopi Susu Mocha,2,25000,50000
+2213284,Dimas,9/15/2026 18:16,NCF001,Non-Coffee,Chocolate,,Chocolate,1,22000,22000
+4567777,Vina,9/15/2026 19:42,COF004,Coffee,Vietnam Drip,,Vietnam Drip,1,23000,23000
+6692373,Salma,9/16/2026 14:09,COF006,Coffee,V60,,V60,1,25000,25000
+3153673,Putri,9/16/2026 19:34,COF002,Coffee,Cappuccino,,Cappuccino,1,23000,23000
+9632500,Putri,9/16/2026 21:56,NCF003,Non-Coffee,Green Tea,,Green Tea,1,22000,22000
+2406710,Naufal,9/17/2026 19:38,NCF002,Non-Coffee,Red Velvet,,Red Velvet,1,22000,22000
+19311092,Bima,9/18/2026 19:59,COF002,Coffee,Cappuccino,,Cappuccino,1,23000,23000
+8498391,Taufik,9/18/2026 20:58,COF001,Coffee,Americano,,Americano,1,18000,18000
+4965902,Bima,9/19/2026 10:34,COF004,Coffee,Vietnam Drip,,Vietnam Drip,1,23000,23000
+8606002,Arif,9/19/2026 12:32,COF005,Coffee,Tubruk,,Tubruk,1,20000,20000
+11231374,Nanda,9/19/2026 18:14,COF006,Coffee,V60,,V60,1,25000,25000
+9774130,Ilham,9/19/2026 19:04,COF001,Coffee,Americano,,Americano,1,18000,18000
+7858438,Salsa,9/19/2026 21:23,KSU001,Coffee,Kopi Susu,Aren,Kopi Susu Aren,1,25000,25000
+9429621,Laila,9/19/2026 21:44,NCF006,Non-Coffee,Avocado (Ice Blend),,Avocado (Ice Blend),1,25000,25000
+6665125,Putri,9/20/2026 16:15,NCF005,Non-Coffee,Hazelnut,,Hazelnut,2,22000,44000
+14111696,Carissa,9/20/2026 17:52,COF003,Coffee,Coffee Latte,,Coffee Latte,1,23000,23000
+8620600,Yoga,9/20/2026 20:41,COF003,Coffee,Coffee Latte,,Coffee Latte,1,23000,23000
+8620600,Yoga,9/20/2026 20:41,NCF008,Non-Coffee,Lychee Tea,,Lychee Tea,1,20000,20000
+11073781,Dewi,9/21/2026 10:45,NCF004,Non-Coffee,Caramel,,Caramel,1,22000,22000
+8777750,Anwar,9/21/2026 10:52,COF001,Coffee,Americano,,Americano,1,18000,18000
+8777750,Anwar,9/21/2026 10:52,COF005,Coffee,Tubruk,,Tubruk,1,20000,20000
+8777750,Anwar,9/21/2026 10:52,COF004,Coffee,Vietnam Drip,,Vietnam Drip,1,23000,23000
+1882482,Yudha,9/21/2026 11:24,COF002,Coffee,Cappuccino,,Cappuccino,1,23000,23000
+1882482,Yudha,9/21/2026 11:24,COF003,Coffee,Coffee Latte,,Coffee Latte,1,23000,23000
+13336306,Vina,9/21/2026 15:13,COF001,Coffee,Americano,,Americano,1,18000,18000
+6636824,Amanda,9/21/2026 15:34,COF002,Coffee,Cappuccino,,Cappuccino,1,23000,23000
+16222411,Laila,9/21/2026 17:39,KSU002,Coffee,Kopi Susu,Caramel,Kopi Susu Caramel,1,25000,25000
+5266145,Citra,9/22/2026 12:09,NCF002,Non-Coffee,Red Velvet,,Red Velvet,1,22000,22000
+8730960,Rani,9/22/2026 12:45,COF001,Coffee,Americano,,Americano,1,18000,18000
+7653539,Taufik,9/22/2026 13:01,COF004,Coffee,Vietnam Drip,,Vietnam Drip,1,23000,23000
+6613467,Malik,9/22/2026 18:00,COF002,Coffee,Cappuccino,,Cappuccino,1,23000,23000
+19891575,Raka,9/22/2026 19:52,COF006,Coffee,V60,,V60,1,25000,25000
+9493579,Akbar,9/23/2026 10:14,COF002,Coffee,Cappuccino,,Cappuccino,2,23000,46000
+9493579,Akbar,9/23/2026 10:14,NCF002,Non-Coffee,Red Velvet,,Red Velvet,1,22000,22000
+14748684,Siska,9/23/2026 11:59,NCF007,Non-Coffee,Jasmine Tea,,Jasmine Tea,1,16000,16000
+3372373,Ilham,9/23/2026 13:04,COF002,Coffee,Cappuccino,,Cappuccino,1,23000,23000
+19191308,Intan,9/23/2026 18:50,KSU004,Coffee,Kopi Susu,Avocado,Kopi Susu Avocado,2,25000,50000
+14388139,Galang,9/23/2026 19:54,COF001,Coffee,Americano,,Americano,1,18000,18000
+11220179,Raka,9/24/2026 12:36,COF002,Coffee,Cappuccino,,Cappuccino,1,23000,23000
+19224355,Vina,9/24/2026 13:30,KSU001,Coffee,Kopi Susu,Aren,Kopi Susu Aren,1,25000,25000
+9869949,Nanda,9/24/2026 16:16,PAS001,Pastry,Butter Croissant,4 pcs,Butter Croissant (4 pcs),1,20000,20000
+9869949,Nanda,9/24/2026 16:16,KSU002,Coffee,Kopi Susu,Caramel,Kopi Susu Caramel,1,25000,25000
+1075790,Malik,9/25/2026 9:52,KSU001,Coffee,Kopi Susu,Aren,Kopi Susu Aren,1,25000,25000
+1075790,Malik,9/25/2026 9:52,NCF002,Non-Coffee,Red Velvet,,Red Velvet,1,22000,22000
+7443932,Rosa,9/25/2026 13:00,COF003,Coffee,Coffee Latte,,Coffee Latte,1,23000,23000
+7443932,Rosa,9/25/2026 13:00,KSU006,Coffee,Kopi Susu,Hazelnut,Kopi Susu Hazelnut,1,25000,25000
+14693372,Citra,9/25/2026 13:54,COF001,Coffee,Americano,,Americano,2,18000,36000
+14693372,Citra,9/25/2026 13:54,NCF007,Non-Coffee,Jasmine Tea,,Jasmine Tea,1,16000,16000
+9329308,Bella,9/25/2026 16:31,KSU003,Coffee,Kopi Susu,Matcha,Kopi Susu Matcha,1,25000,25000
+5415825,Yudha,9/25/2026 17:18,NCF007,Non-Coffee,Jasmine Tea,,Jasmine Tea,1,16000,16000
+5415825,Yudha,9/25/2026 17:18,NCF008,Non-Coffee,Lychee Tea,,Lychee Tea,2,20000,40000
+18957970,Nisa,9/25/2026 18:16,KSU002,Coffee,Kopi Susu,Caramel,Kopi Susu Caramel,1,25000,25000
+16556590,Vina,9/26/2026 10:46,NCF006,Non-Coffee,Avocado (Ice Blend),,Avocado (Ice Blend),1,25000,25000
+16556590,Vina,9/26/2026 10:46,NCF005,Non-Coffee,Hazelnut,,Hazelnut,1,22000,22000
+16537206,Aisyah,9/26/2026 13:34,KSU001,Coffee,Kopi Susu,Aren,Kopi Susu Aren,1,25000,25000
+16537206,Aisyah,9/26/2026 13:34,KSU004,Coffee,Kopi Susu,Avocado,Kopi Susu Avocado,1,25000,25000
+1116101,Radit,9/26/2026 14:34,COF002,Coffee,Cappuccino,,Cappuccino,1,23000,23000
+1116101,Radit,9/26/2026 14:34,NCF001,Non-Coffee,Chocolate,,Chocolate,1,22000,22000
+3736906,Raka,9/26/2026 18:06,COF001,Coffee,Americano,,Americano,1,18000,18000
+3736906,Raka,9/26/2026 18:06,NCF006,Non-Coffee,Avocado (Ice Blend),,Avocado (Ice Blend),1,25000,25000
+16295650,Tiara,9/26/2026 19:59,NCF004,Non-Coffee,Caramel,,Caramel,1,22000,22000
+13043993,Rani,9/27/2026 9:02,NCF008,Non-Coffee,Lychee Tea,,Lychee Tea,1,20000,20000
+8683547,Agnes,9/27/2026 17:53,COF002,Coffee,Cappuccino,,Cappuccino,1,23000,23000
+8683547,Agnes,9/27/2026 17:53,KSU002,Coffee,Kopi Susu,Caramel,Kopi Susu Caramel,1,25000,25000
+6447082,Dimas,9/27/2026 21:38,NCF001,Non-Coffee,Chocolate,,Chocolate,1,22000,22000
+6447082,Dimas,9/27/2026 21:38,KSU005,Coffee,Kopi Susu,Mocha,Kopi Susu Mocha,1,25000,25000
+14236251,Hana,9/28/2026 12:36,COF001,Coffee,Americano,,Americano,1,18000,18000
+6612613,Agnes,9/28/2026 17:54,KSU003,Coffee,Kopi Susu,Matcha,Kopi Susu Matcha,2,25000,50000
+330432,Citra,9/28/2026 18:37,COF001,Coffee,Americano,,Americano,1,18000,18000
+16836848,Zaki,9/29/2026 12:44,NCF003,Non-Coffee,Green Tea,,Green Tea,1,22000,22000
+16836848,Zaki,9/29/2026 12:44,NCF007,Non-Coffee,Jasmine Tea,,Jasmine Tea,1,16000,16000
+16836848,Zaki,9/29/2026 12:44,KSU002,Coffee,Kopi Susu,Caramel,Kopi Susu Caramel,2,25000,50000
+2282078,Dinda,9/29/2026 18:44,PAS001,Pastry,Butter Croissant,4 pcs,Butter Croissant (4 pcs),1,20000,20000
+2282078,Dinda,9/29/2026 18:44,NCF007,Non-Coffee,Jasmine Tea,,Jasmine Tea,1,16000,16000
+2282078,Dinda,9/29/2026 18:44,COF004,Coffee,Vietnam Drip,,Vietnam Drip,1,23000,23000
+8067574,Taufik,9/29/2026 20:24,KSU001,Coffee,Kopi Susu,Aren,Kopi Susu Aren,1,25000,25000
+8067574,Taufik,9/29/2026 20:24,KSU006,Coffee,Kopi Susu,Hazelnut,Kopi Susu Hazelnut,1,25000,25000
+19896818,Fajar,9/29/2026 21:38,KSU001,Coffee,Kopi Susu,Aren,Kopi Susu Aren,1,25000,25000
+15354540,Iqbal,9/29/2026 21:53,COF006,Coffee,V60,,V60,1,25000,25000
+10078650,Jihan,9/30/2026 9:14,COF003,Coffee,Coffee Latte,,Coffee Latte,1,23000,23000
+10078650,Jihan,9/30/2026 9:14,NCF007,Non-Coffee,Jasmine Tea,,Jasmine Tea,1,16000,16000
+12828954,Aurel,9/30/2026 12:17,NCF007,Non-Coffee,Jasmine Tea,,Jasmine Tea,2,16000,32000
+7400056,Vina,9/30/2026 14:23,NCF003,Non-Coffee,Green Tea,,Green Tea,1,22000,22000
+9407165,Malik,9/30/2026 15:55,COF001,Coffee,Americano,,Americano,1,18000,18000
+13916204,Jihan,9/30/2026 17:19,NCF001,Non-Coffee,Chocolate,,Chocolate,1,22000,22000
+1824873,Daffa,9/30/2026 19:46,KSU006,Coffee,Kopi Susu,Hazelnut,Kopi Susu Hazelnut,1,25000,25000
+5384932,Tiara,9/30/2026 20:12,KSU003,Coffee,Kopi Susu,Matcha,Kopi Susu Matcha,1,25000,25000
+4735264,Carissa,9/30/2026 20:16,PAS001,Pastry,Butter Croissant,4 pcs,Butter Croissant (4 pcs),1,20000,20000
+4735264,Carissa,9/30/2026 20:16,KSU001,Coffee,Kopi Susu,Aren,Kopi Susu Aren,1,25000,25000
+15898738,Gita,10/1/2026 9:12,COF002,Coffee,Cappuccino,,Cappuccino,1,23000,23000
+4534280,Galang,10/1/2026 12:20,COF004,Coffee,Vietnam Drip,,Vietnam Drip,1,23000,23000
+8691318,Kris,10/1/2026 13:16,COF001,Coffee,Americano,,Americano,1,18000,18000
+19609868,Bagas,10/1/2026 14:46,COF003,Coffee,Coffee Latte,,Coffee Latte,1,23000,23000
+19317650,Indah,10/1/2026 14:47,COF003,Coffee,Coffee Latte,,Coffee Latte,1,23000,23000
+19317650,Indah,10/1/2026 14:47,KSU002,Coffee,Kopi Susu,Caramel,Kopi Susu Caramel,1,25000,25000
+8704119,Yoga,10/1/2026 16:59,COF001,Coffee,Americano,,Americano,1,18000,18000
+19598688,Rani,10/1/2026 19:51,KSU001,Coffee,Kopi Susu,Aren,Kopi Susu Aren,1,25000,25000
+2024785,Adit,10/1/2026 21:54,NCF007,Non-Coffee,Jasmine Tea,,Jasmine Tea,1,16000,16000
+2024785,Adit,10/1/2026 21:54,COF005,Coffee,Tubruk,,Tubruk,1,20000,20000
+1253326,Raka,10/2/2026 15:13,COF001,Coffee,Americano,,Americano,1,18000,18000
+1253326,Raka,10/2/2026 15:13,NCF001,Non-Coffee,Chocolate,,Chocolate,1,22000,22000
+10713031,Bella,10/2/2026 15:23,COF001,Coffee,Americano,,Americano,1,18000,18000
+16741097,Wulan,10/2/2026 17:11,KSU005,Coffee,Kopi Susu,Mocha,Kopi Susu Mocha,1,25000,25000
+15313,Alya,10/2/2026 17:32,COF002,Coffee,Cappuccino,,Cappuccino,1,23000,23000
+863312,Galang,10/2/2026 18:46,COF001,Coffee,Americano,,Americano,1,18000,18000
+214674,Yoga,10/2/2026 19:10,COF001,Coffee,Americano,,Americano,1,18000,18000
+5904669,Alya,10/3/2026 15:35,NCF005,Non-Coffee,Hazelnut,,Hazelnut,1,22000,22000
+11486045,Akbar,10/3/2026 16:12,KSU001,Coffee,Kopi Susu,Aren,Kopi Susu Aren,1,25000,25000
+5440118,Akbar,10/3/2026 19:35,KSU006,Coffee,Kopi Susu,Hazelnut,Kopi Susu Hazelnut,1,25000,25000
+10739478,Wulan,10/4/2026 9:11,KSU005,Coffee,Kopi Susu,Mocha,Kopi Susu Mocha,1,25000,25000
+2434530,Kevin,10/4/2026 12:29,NCF005,Non-Coffee,Hazelnut,,Hazelnut,1,22000,22000
+13316263,Laila,10/4/2026 12:30,NCF005,Non-Coffee,Hazelnut,,Hazelnut,1,22000,22000
+6749768,Aisyah,10/4/2026 13:04,KSU003,Coffee,Kopi Susu,Matcha,Kopi Susu Matcha,1,25000,25000
+19483438,Farah,10/4/2026 14:58,COF001,Coffee,Americano,,Americano,1,18000,18000
+9053280,Kris,10/4/2026 18:06,NCF002,Non-Coffee,Red Velvet,,Red Velvet,1,22000,22000
+12376304,Raka,10/4/2026 18:37,COF001,Coffee,Americano,,Americano,1,18000,18000
+9222809,Nabila,10/4/2026 19:05,COF001,Coffee,Americano,,Americano,2,18000,36000
+9222809,Nabila,10/4/2026 19:05,COF002,Coffee,Cappuccino,,Cappuccino,1,23000,23000
+9222809,Nabila,10/4/2026 19:05,COF006,Coffee,V60,,V60,1,25000,25000
+11533140,Hana,10/5/2026 18:43,NCF007,Non-Coffee,Jasmine Tea,,Jasmine Tea,1,16000,16000
+8688171,Tania,10/6/2026 10:31,PAS001,Pastry,Butter Croissant,4 pcs,Butter Croissant (4 pcs),1,20000,20000
+7681195,Radit,10/6/2026 12:55,NCF001,Non-Coffee,Chocolate,,Chocolate,1,22000,22000
+7681195,Radit,10/6/2026 12:55,KSU005,Coffee,Kopi Susu,Mocha,Kopi Susu Mocha,1,25000,25000
+10655854,Dani,10/6/2026 17:37,COF001,Coffee,Americano,,Americano,1,18000,18000
+4843260,Jonathan,10/6/2026 19:48,NCF006,Non-Coffee,Avocado (Ice Blend),,Avocado (Ice Blend),2,25000,50000
+4843260,Jonathan,10/6/2026 19:48,KSU001,Coffee,Kopi Susu,Aren,Kopi Susu Aren,1,25000,25000
+1135606,Farhan,10/6/2026 19:59,NCF005,Non-Coffee,Hazelnut,,Hazelnut,1,22000,22000
+1135606,Farhan,10/6/2026 19:59,KSU006,Coffee,Kopi Susu,Hazelnut,Kopi Susu Hazelnut,2,25000,50000
+19822418,Adit,10/7/2026 13:43,COF001,Coffee,Americano,,Americano,1,18000,18000
+19822418,Adit,10/7/2026 13:43,NCF003,Non-Coffee,Green Tea,,Green Tea,1,22000,22000
+19822418,Adit,10/7/2026 13:43,KSU001,Coffee,Kopi Susu,Aren,Kopi Susu Aren,1,25000,25000
+5206546,Kevin,10/7/2026 17:12,COF001,Coffee,Americano,,Americano,1,18000,18000
+5206546,Kevin,10/7/2026 17:12,KSU002,Coffee,Kopi Susu,Caramel,Kopi Susu Caramel,1,25000,25000
+16692606,Anwar,10/7/2026 17:58,COF001,Coffee,Americano,,Americano,1,18000,18000
+4182,Galang,10/7/2026 20:09,COF001,Coffee,Americano,,Americano,1,18000,18000
+4182,Galang,10/7/2026 20:09,KSU002,Coffee,Kopi Susu,Caramel,Kopi Susu Caramel,1,25000,25000
+5998473,Rani,10/8/2026 14:50,PAS001,Pastry,Butter Croissant,4 pcs,Butter Croissant (4 pcs),1,20000,20000
+5998473,Rani,10/8/2026 14:50,NCF007,Non-Coffee,Jasmine Tea,,Jasmine Tea,2,16000,32000
+16101707,Andi,10/8/2026 18:18,NCF005,Non-Coffee,Hazelnut,,Hazelnut,1,22000,22000
+18314008,Yoga,10/8/2026 20:00,NCF001,Non-Coffee,Chocolate,,Chocolate,1,22000,22000
+18314008,Yoga,10/8/2026 20:00,NCF007,Non-Coffee,Jasmine Tea,,Jasmine Tea,1,16000,16000
+1670480,Farhan,10/8/2026 20:02,KSU005,Coffee,Kopi Susu,Mocha,Kopi Susu Mocha,1,25000,25000
+9452059,Dinda,10/9/2026 13:38,NCF006,Non-Coffee,Avocado (Ice Blend),,Avocado (Ice Blend),1,25000,25000
+9452059,Dinda,10/9/2026 13:38,KSU002,Coffee,Kopi Susu,Caramel,Kopi Susu Caramel,1,25000,25000
+18169689,Malik,10/9/2026 15:07,NCF006,Non-Coffee,Avocado (Ice Blend),,Avocado (Ice Blend),1,25000,25000
+18169689,Malik,10/9/2026 15:07,PAS001,Pastry,Butter Croissant,4 pcs,Butter Croissant (4 pcs),1,20000,20000
+4496311,Jonathan,10/9/2026 16:40,KSU005,Coffee,Kopi Susu,Mocha,Kopi Susu Mocha,1,25000,25000
+14219362,Wulan,10/10/2026 9:40,NCF003,Non-Coffee,Green Tea,,Green Tea,1,22000,22000
+15482706,Indah,10/10/2026 10:52,COF006,Coffee,V60,,V60,1,25000,25000
+17419419,Alya,10/10/2026 15:54,KSU005,Coffee,Kopi Susu,Mocha,Kopi Susu Mocha,1,25000,25000
+13941594,Sheila,10/10/2026 19:04,NCF001,Non-Coffee,Chocolate,,Chocolate,1,22000,22000
+11177257,Laila,10/10/2026 21:01,NCF006,Non-Coffee,Avocado (Ice Blend),,Avocado (Ice Blend),1,25000,25000
+11177257,Laila,10/10/2026 21:01,KSU001,Coffee,Kopi Susu,Aren,Kopi Susu Aren,2,25000,50000
+3588789,Raka,10/11/2026 12:50,COF001,Coffee,Americano,,Americano,1,18000,18000
+3588789,Raka,10/11/2026 12:50,NCF003,Non-Coffee,Green Tea,,Green Tea,1,22000,22000
+3251301,Wulan,10/11/2026 13:36,COF002,Coffee,Cappuccino,,Cappuccino,2,23000,46000
+10266159,Dani,10/11/2026 13:56,COF003,Coffee,Coffee Latte,,Coffee Latte,1,23000,23000
+9250811,Ilham,10/11/2026 13:59,COF001,Coffee,Americano,,Americano,2,18000,36000
+9250811,Ilham,10/11/2026 13:59,NCF007,Non-Coffee,Jasmine Tea,,Jasmine Tea,1,16000,16000
+8073070,Zahra,10/11/2026 16:12,KSU002,Coffee,Kopi Susu,Caramel,Kopi Susu Caramel,2,25000,50000
+14696768,Dani,10/12/2026 16:17,NCF001,Non-Coffee,Chocolate,,Chocolate,1,22000,22000
+14696768,Dani,10/12/2026 16:17,NCF003,Non-Coffee,Green Tea,,Green Tea,2,22000,44000
+10585568,Zahra,10/12/2026 16:54,PAS001,Pastry,Butter Croissant,4 pcs,Butter Croissant (4 pcs),1,20000,20000
+8690963,Rizky,10/13/2026 15:02,COF003,Coffee,Coffee Latte,,Coffee Latte,1,23000,23000
+8690963,Rizky,10/13/2026 15:02,NCF002,Non-Coffee,Red Velvet,,Red Velvet,2,22000,44000
+1211966,Hana,10/14/2026 9:20,KSU002,Coffee,Kopi Susu,Caramel,Kopi Susu Caramel,1,25000,25000
+5564077,Jihan,10/14/2026 10:41,NCF007,Non-Coffee,Jasmine Tea,,Jasmine Tea,1,16000,16000
+18617254,Kris,10/14/2026 13:43,NCF005,Non-Coffee,Hazelnut,,Hazelnut,1,22000,22000
+2727672,Jihan,10/14/2026 15:10,KSU005,Coffee,Kopi Susu,Mocha,Kopi Susu Mocha,1,25000,25000
+6128763,Dani,10/14/2026 17:01,KSU001,Coffee,Kopi Susu,Aren,Kopi Susu Aren,1,25000,25000
+2046608,Citra,10/14/2026 17:05,COF001,Coffee,Americano,,Americano,1,18000,18000
+2046608,Citra,10/14/2026 17:05,KSU006,Coffee,Kopi Susu,Hazelnut,Kopi Susu Hazelnut,1,25000,25000
+13297128,Rafi,10/14/2026 18:07,KSU005,Coffee,Kopi Susu,Mocha,Kopi Susu Mocha,1,25000,25000
+19619639,Maya,10/14/2026 19:32,COF001,Coffee,Americano,,Americano,1,18000,18000
+19619639,Maya,10/14/2026 19:32,NCF004,Non-Coffee,Caramel,,Caramel,1,22000,22000
+19619639,Maya,10/14/2026 19:32,COF005,Coffee,Tubruk,,Tubruk,1,20000,20000
+16009656,Maya,10/14/2026 20:50,COF001,Coffee,Americano,,Americano,1,18000,18000
+5024609,Tania,10/14/2026 21:43,NCF002,Non-Coffee,Red Velvet,,Red Velvet,1,22000,22000
+17478918,Rafi,10/15/2026 18:49,NCF002,Non-Coffee,Red Velvet,,Red Velvet,1,22000,22000
+1729403,Nabila,10/15/2026 19:25,PAS001,Pastry,Butter Croissant,4 pcs,Butter Croissant (4 pcs),1,20000,20000
+1729403,Nabila,10/15/2026 19:25,COF002,Coffee,Cappuccino,,Cappuccino,2,23000,46000
+3791051,Dani,10/15/2026 19:46,KSU001,Coffee,Kopi Susu,Aren,Kopi Susu Aren,1,25000,25000
+2130354,Taufik,10/16/2026 11:39,NCF005,Non-Coffee,Hazelnut,,Hazelnut,1,22000,22000
+1219931,Akbar,10/16/2026 12:30,PAS001,Pastry,Butter Croissant,4 pcs,Butter Croissant (4 pcs),1,20000,20000
+1219931,Akbar,10/16/2026 12:30,COF004,Coffee,Vietnam Drip,,Vietnam Drip,1,23000,23000
+5689202,Dani,10/16/2026 18:17,COF001,Coffee,Americano,,Americano,2,18000,36000
+5689202,Dani,10/16/2026 18:17,COF004,Coffee,Vietnam Drip,,Vietnam Drip,1,23000,23000
+14769742,Kris,10/17/2026 13:52,NCF003,Non-Coffee,Green Tea,,Green Tea,1,22000,22000
+1832326,Nisa,10/17/2026 14:52,COF003,Coffee,Coffee Latte,,Coffee Latte,1,23000,23000
+1832326,Nisa,10/17/2026 14:52,NCF007,Non-Coffee,Jasmine Tea,,Jasmine Tea,2,16000,32000
+15883722,Naufal,10/17/2026 18:39,KSU006,Coffee,Kopi Susu,Hazelnut,Kopi Susu Hazelnut,1,25000,25000
+5770170,Fajar,10/18/2026 13:07,NCF003,Non-Coffee,Green Tea,,Green Tea,1,22000,22000
+8336639,Taufik,10/18/2026 18:54,NCF008,Non-Coffee,Lychee Tea,,Lychee Tea,1,20000,20000
+12595632,Zaki,10/18/2026 19:55,KSU001,Coffee,Kopi Susu,Aren,Kopi Susu Aren,2,25000,50000
+12595632,Zaki,10/18/2026 19:55,KSU006,Coffee,Kopi Susu,Hazelnut,Kopi Susu Hazelnut,1,25000,25000
+12595632,Zaki,10/18/2026 19:55,KSU003,Coffee,Kopi Susu,Matcha,Kopi Susu Matcha,1,25000,25000
+16535943,Radit,10/19/2026 13:39,COF001,Coffee,Americano,,Americano,1,18000,18000
+16535943,Radit,10/19/2026 13:39,KSU003,Coffee,Kopi Susu,Matcha,Kopi Susu Matcha,1,25000,25000
+7295703,Malik,10/19/2026 19:03,NCF006,Non-Coffee,Avocado (Ice Blend),,Avocado (Ice Blend),1,25000,25000
+7295703,Malik,10/19/2026 19:03,KSU001,Coffee,Kopi Susu,Aren,Kopi Susu Aren,1,25000,25000
+16804686,Iqbal,10/20/2026 16:31,COF001,Coffee,Americano,,Americano,1,18000,18000
+16804686,Iqbal,10/20/2026 16:31,NCF007,Non-Coffee,Jasmine Tea,,Jasmine Tea,1,16000,16000
+4197423,Gita,10/20/2026 18:00,COF003,Coffee,Coffee Latte,,Coffee Latte,2,23000,46000
+4197423,Gita,10/20/2026 18:00,COF004,Coffee,Vietnam Drip,,Vietnam Drip,1,23000,23000
+18182461,Hafiz,10/20/2026 18:45,COF001,Coffee,Americano,,Americano,1,18000,18000
+18182461,Hafiz,10/20/2026 18:45,NCF004,Non-Coffee,Caramel,,Caramel,1,22000,22000
+13007045,Dinda,10/20/2026 19:35,COF006,Coffee,V60,,V60,1,25000,25000
+1606868,Agnes,10/21/2026 9:56,COF002,Coffee,Cappuccino,,Cappuccino,1,23000,23000
+1606868,Agnes,10/21/2026 9:56,KSU002,Coffee,Kopi Susu,Caramel,Kopi Susu Caramel,1,25000,25000
+14523265,Iqbal,10/21/2026 14:50,COF001,Coffee,Americano,,Americano,1,18000,18000
+14376598,Nadia,10/21/2026 21:32,NCF003,Non-Coffee,Green Tea,,Green Tea,1,22000,22000
+17528143,Rizky,10/22/2026 10:40,COF003,Coffee,Coffee Latte,,Coffee Latte,1,23000,23000
+4079508,Nindy,10/22/2026 16:03,COF001,Coffee,Americano,,Americano,1,18000,18000
+15947316,Anwar,10/23/2026 9:52,COF001,Coffee,Americano,,Americano,1,18000,18000
+9503804,Nadia,10/23/2026 14:05,COF001,Coffee,Americano,,Americano,1,18000,18000
+5617234,Kris,10/24/2026 10:44,KSU001,Coffee,Kopi Susu,Aren,Kopi Susu Aren,1,25000,25000
+8948776,Rosa,10/24/2026 12:35,COF001,Coffee,Americano,,Americano,1,18000,18000
+8948776,Rosa,10/24/2026 12:35,COF005,Coffee,Tubruk,,Tubruk,1,20000,20000
+3915814,Hana,10/24/2026 17:34,COF001,Coffee,Americano,,Americano,1,18000,18000
+1830635,Amanda,10/24/2026 17:37,KSU006,Coffee,Kopi Susu,Hazelnut,Kopi Susu Hazelnut,1,25000,25000
+1830635,Amanda,10/24/2026 17:37,NCF008,Non-Coffee,Lychee Tea,,Lychee Tea,1,20000,20000
+1830635,Amanda,10/24/2026 17:37,COF004,Coffee,Vietnam Drip,,Vietnam Drip,1,23000,23000
+4549072,Dimas,10/24/2026 19:52,NCF004,Non-Coffee,Caramel,,Caramel,1,22000,22000
+9462469,Agnes,10/24/2026 21:03,COF003,Coffee,Coffee Latte,,Coffee Latte,1,23000,23000
+12975341,Bima,10/24/2026 21:42,COF001,Coffee,Americano,,Americano,1,18000,18000
+16429819,Adit,10/25/2026 12:35,COF001,Coffee,Americano,,Americano,1,18000,18000
+6220966,Satria,10/25/2026 13:08,NCF002,Non-Coffee,Red Velvet,,Red Velvet,1,22000,22000
+10269713,Aurel,10/25/2026 14:24,KSU002,Coffee,Kopi Susu,Caramel,Kopi Susu Caramel,1,25000,25000
+18508116,Rafi,10/25/2026 16:20,NCF006,Non-Coffee,Avocado (Ice Blend),,Avocado (Ice Blend),1,25000,25000
+2100163,Anwar,10/25/2026 20:04,NCF004,Non-Coffee,Caramel,,Caramel,1,22000,22000
+2100163,Anwar,10/25/2026 20:04,KSU005,Coffee,Kopi Susu,Mocha,Kopi Susu Mocha,1,25000,25000
+14950114,Putri,10/26/2026 13:59,NCF004,Non-Coffee,Caramel,,Caramel,1,22000,22000
+3818440,Anwar,10/26/2026 14:48,COF003,Coffee,Coffee Latte,,Coffee Latte,1,23000,23000
+6023831,Farah,10/27/2026 12:13,NCF003,Non-Coffee,Green Tea,,Green Tea,1,22000,22000
+12888769,Andi,10/27/2026 13:43,COF001,Coffee,Americano,,Americano,1,18000,18000
+12888769,Andi,10/27/2026 13:43,COF002,Coffee,Cappuccino,,Cappuccino,1,23000,23000
+1174437,Dani,10/27/2026 17:08,NCF006,Non-Coffee,Avocado (Ice Blend),,Avocado (Ice Blend),1,25000,25000
+1174437,Dani,10/27/2026 17:08,COF006,Coffee,V60,,V60,1,25000,25000
+12740887,Iqbal,10/27/2026 18:24,COF002,Coffee,Cappuccino,,Cappuccino,1,23000,23000
+11749468,Satria,10/27/2026 19:14,COF003,Coffee,Coffee Latte,,Coffee Latte,1,23000,23000
+11749468,Satria,10/27/2026 19:14,KSU006,Coffee,Kopi Susu,Hazelnut,Kopi Susu Hazelnut,1,25000,25000
+8077776,Salma,10/27/2026 19:21,NCF003,Non-Coffee,Green Tea,,Green Tea,1,22000,22000
+9824594,Bima,10/28/2026 10:16,COF003,Coffee,Coffee Latte,,Coffee Latte,1,23000,23000
+3208456,Rizky,10/28/2026 12:35,COF002,Coffee,Cappuccino,,Cappuccino,1,23000,23000
+3208456,Rizky,10/28/2026 12:35,KSU005,Coffee,Kopi Susu,Mocha,Kopi Susu Mocha,1,25000,25000
+4742754,Amanda,10/28/2026 17:31,COF004,Coffee,Vietnam Drip,,Vietnam Drip,1,23000,23000
+14922406,Nanda,10/28/2026 20:36,NCF008,Non-Coffee,Lychee Tea,,Lychee Tea,2,20000,40000
+2564398,Malik,10/29/2026 12:12,NCF001,Non-Coffee,Chocolate,,Chocolate,1,22000,22000
+4972866,Putri,10/29/2026 13:02,COF002,Coffee,Cappuccino,,Cappuccino,2,23000,46000
+4972866,Putri,10/29/2026 13:02,NCF003,Non-Coffee,Green Tea,,Green Tea,1,22000,22000
+13418263,Malik,10/29/2026 17:37,COF003,Coffee,Coffee Latte,,Coffee Latte,1,23000,23000
+13418263,Malik,10/29/2026 17:37,NCF007,Non-Coffee,Jasmine Tea,,Jasmine Tea,1,16000,16000
+8154374,Alya,10/29/2026 19:59,COF001,Coffee,Americano,,Americano,1,18000,18000
+8718863,Nanda,10/30/2026 14:58,NCF001,Non-Coffee,Chocolate,,Chocolate,1,22000,22000
+6250847,Laila,10/30/2026 18:17,KSU001,Coffee,Kopi Susu,Aren,Kopi Susu Aren,1,25000,25000
+2866761,Galang,10/30/2026 18:36,KSU001,Coffee,Kopi Susu,Aren,Kopi Susu Aren,1,25000,25000
+1328334,Salsa,10/30/2026 19:17,COF001,Coffee,Americano,,Americano,1,18000,18000
+1328334,Salsa,10/30/2026 19:17,KSU003,Coffee,Kopi Susu,Matcha,Kopi Susu Matcha,1,25000,25000
+9199693,Wulan,10/31/2026 10:30,COF003,Coffee,Coffee Latte,,Coffee Latte,1,23000,23000
+9425676,Bella,10/31/2026 18:28,NCF007,Non-Coffee,Jasmine Tea,,Jasmine Tea,1,16000,16000
+9425676,Bella,10/31/2026 18:28,NCF008,Non-Coffee,Lychee Tea,,Lychee Tea,1,20000,20000
+8377668,Salsa,10/31/2026 20:18,PAS001,Pastry,Butter Croissant,4 pcs,Butter Croissant (4 pcs),1,20000,20000
+8377668,Salsa,10/31/2026 20:18,COF005,Coffee,Tubruk,,Tubruk,1,20000,20000
+9254518,Dinda,11/1/2026 11:55,COF002,Coffee,Cappuccino,,Cappuccino,1,23000,23000
+9254518,Dinda,11/1/2026 11:55,NCF004,Non-Coffee,Caramel,,Caramel,1,22000,22000
+9254518,Dinda,11/1/2026 11:55,KSU001,Coffee,Kopi Susu,Aren,Kopi Susu Aren,1,25000,25000
+1657132,Fajar,11/1/2026 12:43,NCF006,Non-Coffee,Avocado (Ice Blend),,Avocado (Ice Blend),1,25000,25000
+1657132,Fajar,11/1/2026 12:43,NCF007,Non-Coffee,Jasmine Tea,,Jasmine Tea,1,16000,16000
+13068993,Nadia,11/1/2026 12:50,COF001,Coffee,Americano,,Americano,2,18000,36000
+13068993,Nadia,11/1/2026 12:50,KSU006,Coffee,Kopi Susu,Hazelnut,Kopi Susu Hazelnut,1,25000,25000
+9655660,Adit,11/1/2026 16:17,KSU003,Coffee,Kopi Susu,Matcha,Kopi Susu Matcha,1,25000,25000
+9655660,Adit,11/1/2026 16:17,NCF002,Non-Coffee,Red Velvet,,Red Velvet,1,22000,22000
+16214641,Raka,11/1/2026 17:05,COF006,Coffee,V60,,V60,1,25000,25000
+2126235,Tania,11/1/2026 17:44,COF005,Coffee,Tubruk,,Tubruk,1,20000,20000
+19112784,Jonathan,11/2/2026 11:25,KSU002,Coffee,Kopi Susu,Caramel,Kopi Susu Caramel,1,25000,25000
+10494232,Rizky,11/2/2026 11:37,KSU001,Coffee,Kopi Susu,Aren,Kopi Susu Aren,1,25000,25000
+14266662,Aisyah,11/2/2026 17:10,NCF007,Non-Coffee,Jasmine Tea,,Jasmine Tea,2,16000,32000
+9571478,Agnes,11/2/2026 19:30,COF002,Coffee,Cappuccino,,Cappuccino,2,23000,46000
+16642274,Alya,11/3/2026 13:37,KSU003,Coffee,Kopi Susu,Matcha,Kopi Susu Matcha,1,25000,25000
+1456310,Aisyah,11/3/2026 17:28,COF001,Coffee,Americano,,Americano,1,18000,18000
+1456310,Aisyah,11/3/2026 17:28,NCF006,Non-Coffee,Avocado (Ice Blend),,Avocado (Ice Blend),1,25000,25000
+1708932,Malik,11/3/2026 18:11,NCF003,Non-Coffee,Green Tea,,Green Tea,1,22000,22000
+18188807,Aisyah,11/3/2026 19:28,KSU002,Coffee,Kopi Susu,Caramel,Kopi Susu Caramel,1,25000,25000
+18188807,Aisyah,11/3/2026 19:28,NCF008,Non-Coffee,Lychee Tea,,Lychee Tea,1,20000,20000
+18188807,Aisyah,11/3/2026 19:28,COF006,Coffee,V60,,V60,1,25000,25000
+12533372,Bagas,11/4/2026 12:07,KSU001,Coffee,Kopi Susu,Aren,Kopi Susu Aren,1,25000,25000
+10674215,Nisa,11/4/2026 13:06,COF002,Coffee,Cappuccino,,Cappuccino,1,23000,23000
+6964065,Carissa,11/4/2026 16:24,COF002,Coffee,Cappuccino,,Cappuccino,1,23000,23000
+10270391,Laila,11/4/2026 19:17,NCF004,Non-Coffee,Caramel,,Caramel,1,22000,22000
+10270391,Laila,11/4/2026 19:17,NCF002,Non-Coffee,Red Velvet,,Red Velvet,1,22000,22000
+10270391,Laila,11/4/2026 19:17,COF006,Coffee,V60,,V60,1,25000,25000
+10618990,Ilham,11/4/2026 20:16,NCF001,Non-Coffee,Chocolate,,Chocolate,1,22000,22000
+10618990,Ilham,11/4/2026 20:16,COF004,Coffee,Vietnam Drip,,Vietnam Drip,1,23000,23000
+9990966,Hana,11/5/2026 14:31,COF001,Coffee,Americano,,Americano,1,18000,18000
+4011601,Raka,11/5/2026 16:45,COF001,Coffee,Americano,,Americano,2,18000,36000
+15691416,Zaki,11/5/2026 17:42,COF003,Coffee,Coffee Latte,,Coffee Latte,1,23000,23000
+15691416,Zaki,11/5/2026 17:42,NCF002,Non-Coffee,Red Velvet,,Red Velvet,1,22000,22000
+10126587,Radit,11/5/2026 18:12,COF001,Coffee,Americano,,Americano,1,18000,18000
+7412477,Jonathan,11/6/2026 14:39,COF003,Coffee,Coffee Latte,,Coffee Latte,1,23000,23000
+7412477,Jonathan,11/6/2026 14:39,NCF007,Non-Coffee,Jasmine Tea,,Jasmine Tea,1,16000,16000
+7412477,Jonathan,11/6/2026 14:39,KSU003,Coffee,Kopi Susu,Matcha,Kopi Susu Matcha,1,25000,25000
+19528133,Naufal,11/7/2026 11:09,KSU001,Coffee,Kopi Susu,Aren,Kopi Susu Aren,1,25000,25000
+19528133,Naufal,11/7/2026 11:09,NCF008,Non-Coffee,Lychee Tea,,Lychee Tea,1,20000,20000
+10247274,Hafiz,11/7/2026 18:42,KSU006,Coffee,Kopi Susu,Hazelnut,Kopi Susu Hazelnut,1,25000,25000
+11781140,Gita,11/7/2026 20:00,KSU001,Coffee,Kopi Susu,Aren,Kopi Susu Aren,1,25000,25000
+7339907,Jihan,11/8/2026 13:18,COF001,Coffee,Americano,,Americano,1,18000,18000
+10895800,Galang,11/8/2026 14:53,COF001,Coffee,Americano,,Americano,1,18000,18000
+12081425,Putri,11/8/2026 17:13,KSU003,Coffee,Kopi Susu,Matcha,Kopi Susu Matcha,1,25000,25000
+9937928,Taufik,11/8/2026 17:35,COF003,Coffee,Coffee Latte,,Coffee Latte,1,23000,23000
+9937928,Taufik,11/8/2026 17:35,NCF008,Non-Coffee,Lychee Tea,,Lychee Tea,1,20000,20000
+7074706,Dewi,11/8/2026 18:08,NCF001,Non-Coffee,Chocolate,,Chocolate,1,22000,22000
+7074706,Dewi,11/8/2026 18:08,NCF007,Non-Coffee,Jasmine Tea,,Jasmine Tea,1,16000,16000
+7074706,Dewi,11/8/2026 18:08,KSU001,Coffee,Kopi Susu,Aren,Kopi Susu Aren,2,25000,50000
+9350928,Carissa,11/8/2026 19:16,NCF008,Non-Coffee,Lychee Tea,,Lychee Tea,1,20000,20000
+3303305,Yoga,11/8/2026 20:00,COF003,Coffee,Coffee Latte,,Coffee Latte,1,23000,23000
+3303305,Yoga,11/8/2026 20:00,KSU001,Coffee,Kopi Susu,Aren,Kopi Susu Aren,1,25000,25000
+1748634,Kezia,11/8/2026 20:14,KSU002,Coffee,Kopi Susu,Caramel,Kopi Susu Caramel,1,25000,25000
+7942150,Arif,11/8/2026 21:37,COF004,Coffee,Vietnam Drip,,Vietnam Drip,1,23000,23000
+14752852,Aisyah,11/9/2026 12:33,COF001,Coffee,Americano,,Americano,1,18000,18000
+14752852,Aisyah,11/9/2026 12:33,KSU001,Coffee,Kopi Susu,Aren,Kopi Susu Aren,1,25000,25000
+14752852,Aisyah,11/9/2026 12:33,KSU002,Coffee,Kopi Susu,Caramel,Kopi Susu Caramel,1,25000,25000
+6015109,Salma,11/9/2026 19:19,NCF007,Non-Coffee,Jasmine Tea,,Jasmine Tea,1,16000,16000
+11758672,Nisa,11/10/2026 9:12,KSU006,Coffee,Kopi Susu,Hazelnut,Kopi Susu Hazelnut,1,25000,25000
+11758672,Nisa,11/10/2026 9:12,COF006,Coffee,V60,,V60,1,25000,25000
+1005192,Bima,11/10/2026 10:51,NCF008,Non-Coffee,Lychee Tea,,Lychee Tea,1,20000,20000
+1005192,Bima,11/10/2026 10:51,NCF002,Non-Coffee,Red Velvet,,Red Velvet,1,22000,22000
+9694714,Satria,11/10/2026 12:51,PAS001,Pastry,Butter Croissant,4 pcs,Butter Croissant (4 pcs),1,20000,20000
+8402654,Jihan,11/10/2026 14:51,COF003,Coffee,Coffee Latte,,Coffee Latte,1,23000,23000
+7676540,Hana,11/11/2026 12:37,PAS001,Pastry,Butter Croissant,4 pcs,Butter Croissant (4 pcs),1,20000,20000
+7676540,Hana,11/11/2026 12:37,KSU001,Coffee,Kopi Susu,Aren,Kopi Susu Aren,1,25000,25000
+7676540,Hana,11/11/2026 12:37,COF005,Coffee,Tubruk,,Tubruk,2,20000,40000
+3998705,Citra,11/11/2026 14:16,COF003,Coffee,Coffee Latte,,Coffee Latte,1,23000,23000
+9597661,Citra,11/11/2026 19:57,NCF003,Non-Coffee,Green Tea,,Green Tea,1,22000,22000
+5181165,Anwar,11/11/2026 20:14,COF005,Coffee,Tubruk,,Tubruk,1,20000,20000
+15568962,Daffa,11/12/2026 14:35,NCF008,Non-Coffee,Lychee Tea,,Lychee Tea,1,20000,20000
+6784550,Anwar,11/12/2026 17:51,KSU003,Coffee,Kopi Susu,Matcha,Kopi Susu Matcha,1,25000,25000
+6267984,Kris,11/12/2026 19:02,COF001,Coffee,Americano,,Americano,1,18000,18000
+3758884,Dewi,11/12/2026 19:54,COF001,Coffee,Americano,,Americano,1,18000,18000
+3758884,Dewi,11/12/2026 19:54,KSU002,Coffee,Kopi Susu,Caramel,Kopi Susu Caramel,1,25000,25000
+9245229,Jonathan,11/13/2026 13:47,NCF005,Non-Coffee,Hazelnut,,Hazelnut,2,22000,44000
+10964186,Malik,11/13/2026 14:59,KSU005,Coffee,Kopi Susu,Mocha,Kopi Susu Mocha,1,25000,25000
+18789569,Nadia,11/13/2026 18:28,NCF006,Non-Coffee,Avocado (Ice Blend),,Avocado (Ice Blend),1,25000,25000
+18789569,Nadia,11/13/2026 18:28,KSU002,Coffee,Kopi Susu,Caramel,Kopi Susu Caramel,1,25000,25000
+16342436,Vito,11/13/2026 19:49,KSU005,Coffee,Kopi Susu,Mocha,Kopi Susu Mocha,1,25000,25000
+9021048,Hana,11/14/2026 11:15,KSU004,Coffee,Kopi Susu,Avocado,Kopi Susu Avocado,1,25000,25000
+5670199,Arif,11/14/2026 11:55,NCF003,Non-Coffee,Green Tea,,Green Tea,1,22000,22000
+5670199,Arif,11/14/2026 11:55,COF004,Coffee,Vietnam Drip,,Vietnam Drip,1,23000,23000
+9277265,Iqbal,11/14/2026 13:29,COF002,Coffee,Cappuccino,,Cappuccino,1,23000,23000
+1502180,Zahra,11/15/2026 9:43,COF005,Coffee,Tubruk,,Tubruk,1,20000,20000
+10264675,Dewi,11/15/2026 14:24,COF005,Coffee,Tubruk,,Tubruk,1,20000,20000
+19043097,Farah,11/15/2026 17:24,COF001,Coffee,Americano,,Americano,1,18000,18000
+14598257,Ilham,11/15/2026 21:13,KSU003,Coffee,Kopi Susu,Matcha,Kopi Susu Matcha,1,25000,25000
+4794981,Nanda,11/16/2026 10:17,NCF008,Non-Coffee,Lychee Tea,,Lychee Tea,1,20000,20000
+12268405,Taufik,11/16/2026 17:02,COF001,Coffee,Americano,,Americano,1,18000,18000
+12268405,Taufik,11/16/2026 17:02,NCF007,Non-Coffee,Jasmine Tea,,Jasmine Tea,1,16000,16000
+12268405,Taufik,11/16/2026 17:02,COF005,Coffee,Tubruk,,Tubruk,1,20000,20000
+16168314,Sheila,11/16/2026 19:20,NCF006,Non-Coffee,Avocado (Ice Blend),,Avocado (Ice Blend),1,25000,25000
+12087013,Bima,11/17/2026 12:36,NCF003,Non-Coffee,Green Tea,,Green Tea,1,22000,22000
+11438925,Iqbal,11/18/2026 10:42,KSU002,Coffee,Kopi Susu,Caramel,Kopi Susu Caramel,1,25000,25000
+16048938,Bella,11/18/2026 11:21,PAS001,Pastry,Butter Croissant,4 pcs,Butter Croissant (4 pcs),1,20000,20000
+11757894,Daffa,11/18/2026 14:35,PAS001,Pastry,Butter Croissant,4 pcs,Butter Croissant (4 pcs),1,20000,20000
+11757894,Daffa,11/18/2026 14:35,KSU005,Coffee,Kopi Susu,Mocha,Kopi Susu Mocha,1,25000,25000
+1372171,Malik,11/18/2026 16:04,KSU005,Coffee,Kopi Susu,Mocha,Kopi Susu Mocha,1,25000,25000
+1765650,Farhan,11/18/2026 19:23,COF003,Coffee,Coffee Latte,,Coffee Latte,1,23000,23000
+5372334,Adit,11/19/2026 10:57,NCF005,Non-Coffee,Hazelnut,,Hazelnut,1,22000,22000
+10214135,Putri,11/19/2026 14:16,NCF008,Non-Coffee,Lychee Tea,,Lychee Tea,1,20000,20000
+12264767,Aurel,11/19/2026 15:20,PAS001,Pastry,Butter Croissant,4 pcs,Butter Croissant (4 pcs),1,20000,20000
+12264767,Aurel,11/19/2026 15:20,KSU006,Coffee,Kopi Susu,Hazelnut,Kopi Susu Hazelnut,1,25000,25000
+4541285,Iqbal,11/19/2026 16:25,KSU006,Coffee,Kopi Susu,Hazelnut,Kopi Susu Hazelnut,1,25000,25000
+4541285,Iqbal,11/19/2026 16:25,COF004,Coffee,Vietnam Drip,,Vietnam Drip,1,23000,23000
+12654628,Laila,11/19/2026 18:45,KSU006,Coffee,Kopi Susu,Hazelnut,Kopi Susu Hazelnut,1,25000,25000
+19538413,Rizky,11/19/2026 19:58,NCF003,Non-Coffee,Green Tea,,Green Tea,1,22000,22000
+1742655,Raka,11/20/2026 11:32,COF001,Coffee,Americano,,Americano,1,18000,18000
+4123852,Anwar,11/21/2026 10:38,PAS001,Pastry,Butter Croissant,4 pcs,Butter Croissant (4 pcs),1,20000,20000
+4123852,Anwar,11/21/2026 10:38,KSU003,Coffee,Kopi Susu,Matcha,Kopi Susu Matcha,1,25000,25000
+19913561,Salma,11/21/2026 11:50,COF002,Coffee,Cappuccino,,Cappuccino,1,23000,23000
+19913561,Salma,11/21/2026 11:50,COF006,Coffee,V60,,V60,1,25000,25000
+14880474,Daffa,11/21/2026 12:59,NCF008,Non-Coffee,Lychee Tea,,Lychee Tea,1,20000,20000
+6418553,Fikri,11/21/2026 13:04,KSU001,Coffee,Kopi Susu,Aren,Kopi Susu Aren,1,25000,25000
+12109355,Hafiz,11/21/2026 17:31,COF004,Coffee,Vietnam Drip,,Vietnam Drip,1,23000,23000
+14932129,Gita,11/21/2026 18:19,KSU001,Coffee,Kopi Susu,Aren,Kopi Susu Aren,2,25000,50000
+12281031,Putri,11/22/2026 11:34,COF001,Coffee,Americano,,Americano,1,18000,18000
+12281031,Putri,11/22/2026 11:34,KSU006,Coffee,Kopi Susu,Hazelnut,Kopi Susu Hazelnut,1,25000,25000
+11407718,Rosa,11/22/2026 15:07,NCF007,Non-Coffee,Jasmine Tea,,Jasmine Tea,1,16000,16000
+11407718,Rosa,11/22/2026 15:07,KSU002,Coffee,Kopi Susu,Caramel,Kopi Susu Caramel,1,25000,25000
+4016762,Dinda,11/22/2026 15:26,COF003,Coffee,Coffee Latte,,Coffee Latte,1,23000,23000
+4612720,Fikri,11/22/2026 20:03,NCF005,Non-Coffee,Hazelnut,,Hazelnut,1,22000,22000
+14703837,Agnes,11/23/2026 11:21,KSU002,Coffee,Kopi Susu,Caramel,Kopi Susu Caramel,1,25000,25000
+13137154,Yudha,11/23/2026 12:22,NCF008,Non-Coffee,Lychee Tea,,Lychee Tea,1,20000,20000
+233492,Farhan,11/23/2026 12:30,PAS001,Pastry,Butter Croissant,4 pcs,Butter Croissant (4 pcs),1,20000,20000
+233492,Farhan,11/23/2026 12:30,NCF007,Non-Coffee,Jasmine Tea,,Jasmine Tea,1,16000,16000
+233492,Farhan,11/23/2026 12:30,KSU002,Coffee,Kopi Susu,Caramel,Kopi Susu Caramel,1,25000,25000
+5556829,Vina,11/23/2026 12:30,COF006,Coffee,V60,,V60,1,25000,25000
+5556829,Vina,11/23/2026 12:30,COF004,Coffee,Vietnam Drip,,Vietnam Drip,1,23000,23000
+1454364,Farhan,11/23/2026 12:51,NCF006,Non-Coffee,Avocado (Ice Blend),,Avocado (Ice Blend),1,25000,25000
+1454364,Farhan,11/23/2026 12:51,NCF001,Non-Coffee,Chocolate,,Chocolate,1,22000,22000
+7781819,Maya,11/23/2026 14:34,NCF004,Non-Coffee,Caramel,,Caramel,1,22000,22000
+7781819,Maya,11/23/2026 14:34,COF003,Coffee,Coffee Latte,,Coffee Latte,1,23000,23000
+9081536,Adit,11/23/2026 18:08,KSU005,Coffee,Kopi Susu,Mocha,Kopi Susu Mocha,1,25000,25000
+3965356,Laila,11/23/2026 19:57,NCF008,Non-Coffee,Lychee Tea,,Lychee Tea,1,20000,20000
+10053582,Kezia,11/24/2026 10:13,NCF005,Non-Coffee,Hazelnut,,Hazelnut,1,22000,22000
+3402971,Malik,11/24/2026 12:26,NCF004,Non-Coffee,Caramel,,Caramel,1,22000,22000
+13676183,Anwar,11/24/2026 12:38,COF001,Coffee,Americano,,Americano,1,18000,18000
+10694617,Vito,11/24/2026 13:57,NCF007,Non-Coffee,Jasmine Tea,,Jasmine Tea,1,16000,16000
+13539897,Intan,11/24/2026 14:16,NCF002,Non-Coffee,Red Velvet,,Red Velvet,1,22000,22000
+9288901,Dewi,11/24/2026 15:20,COF003,Coffee,Coffee Latte,,Coffee Latte,1,23000,23000
+9288901,Dewi,11/24/2026 15:20,KSU001,Coffee,Kopi Susu,Aren,Kopi Susu Aren,1,25000,25000
+4413096,Maya,11/24/2026 17:01,NCF002,Non-Coffee,Red Velvet,,Red Velvet,1,22000,22000
+17984936,Andi,11/24/2026 19:12,KSU002,Coffee,Kopi Susu,Caramel,Kopi Susu Caramel,1,25000,25000
+17984936,Andi,11/24/2026 19:12,COF005,Coffee,Tubruk,,Tubruk,1,20000,20000
+3350854,Agnes,11/25/2026 11:32,NCF006,Non-Coffee,Avocado (Ice Blend),,Avocado (Ice Blend),1,25000,25000
+3350854,Agnes,11/25/2026 11:32,COF006,Coffee,V60,,V60,1,25000,25000
+15265622,Ilham,11/25/2026 14:10,COF001,Coffee,Americano,,Americano,1,18000,18000
+1366743,Nabila,11/25/2026 21:55,NCF001,Non-Coffee,Chocolate,,Chocolate,1,22000,22000
+4734306,Nabila,11/26/2026 9:46,KSU001,Coffee,Kopi Susu,Aren,Kopi Susu Aren,1,25000,25000
+16959746,Arif,11/27/2026 14:05,KSU002,Coffee,Kopi Susu,Caramel,Kopi Susu Caramel,1,25000,25000
+11599909,Farhan,11/27/2026 15:37,COF001,Coffee,Americano,,Americano,2,18000,36000
+11599909,Farhan,11/27/2026 15:37,NCF007,Non-Coffee,Jasmine Tea,,Jasmine Tea,1,16000,16000
+6350851,Alya,11/27/2026 19:34,COF001,Coffee,Americano,,Americano,1,18000,18000
+10455935,Bima,11/27/2026 19:48,COF003,Coffee,Coffee Latte,,Coffee Latte,1,23000,23000
+10455935,Bima,11/27/2026 19:48,NCF003,Non-Coffee,Green Tea,,Green Tea,1,22000,22000
+10455935,Bima,11/27/2026 19:48,KSU002,Coffee,Kopi Susu,Caramel,Kopi Susu Caramel,1,25000,25000
+12440989,Rani,11/27/2026 20:40,COF001,Coffee,Americano,,Americano,1,18000,18000
+17122980,Rani,11/28/2026 10:37,NCF007,Non-Coffee,Jasmine Tea,,Jasmine Tea,1,16000,16000
+17122980,Rani,11/28/2026 10:37,KSU001,Coffee,Kopi Susu,Aren,Kopi Susu Aren,1,25000,25000
+15228903,Vina,11/28/2026 13:55,COF001,Coffee,Americano,,Americano,1,18000,18000
+10793767,Hana,11/28/2026 14:09,COF001,Coffee,Americano,,Americano,1,18000,18000
+7092044,Yoga,11/28/2026 17:07,NCF004,Non-Coffee,Caramel,,Caramel,2,22000,44000
+7092044,Yoga,11/28/2026 17:07,COF003,Coffee,Coffee Latte,,Coffee Latte,1,23000,23000
+12466465,Laila,11/28/2026 18:26,KSU006,Coffee,Kopi Susu,Hazelnut,Kopi Susu Hazelnut,1,25000,25000
+16262043,Dani,11/28/2026 19:38,PAS001,Pastry,Butter Croissant,4 pcs,Butter Croissant (4 pcs),1,20000,20000
+14315572,Radit,11/28/2026 20:07,COF003,Coffee,Coffee Latte,,Coffee Latte,1,23000,23000
+14315572,Radit,11/28/2026 20:07,COF006,Coffee,V60,,V60,1,25000,25000
+11439076,Fajar,11/29/2026 10:35,KSU001,Coffee,Kopi Susu,Aren,Kopi Susu Aren,1,25000,25000
+11439076,Fajar,11/29/2026 10:35,KSU004,Coffee,Kopi Susu,Avocado,Kopi Susu Avocado,1,25000,25000
+7621836,Citra,11/29/2026 17:50,NCF007,Non-Coffee,Jasmine Tea,,Jasmine Tea,1,16000,16000
+16753213,Dani,11/30/2026 13:01,COF001,Coffee,Americano,,Americano,1,18000,18000
+5119190,Dani,11/30/2026 14:37,COF001,Coffee,Americano,,Americano,1,18000,18000
+18155698,Siska,11/30/2026 15:34,KSU002,Coffee,Kopi Susu,Caramel,Kopi Susu Caramel,1,25000,25000
+18155698,Siska,11/30/2026 15:34,KSU005,Coffee,Kopi Susu,Mocha,Kopi Susu Mocha,1,25000,25000
+18155698,Siska,11/30/2026 15:34,COF004,Coffee,Vietnam Drip,,Vietnam Drip,1,23000,23000
+5102079,Bella,11/30/2026 16:14,COF002,Coffee,Cappuccino,,Cappuccino,1,23000,23000
+5102079,Bella,11/30/2026 16:14,NCF001,Non-Coffee,Chocolate,,Chocolate,1,22000,22000
+5102079,Bella,11/30/2026 16:14,NCF005,Non-Coffee,Hazelnut,,Hazelnut,1,22000,22000
