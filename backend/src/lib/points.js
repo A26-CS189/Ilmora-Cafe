@@ -1,4 +1,5 @@
-// Tambah/kurangi poin & XP member, catat di ledger, lalu hitung ulang level.
+// Tambah/kurangi poin & XP member, catat di ledger, lalu hitung ulang level (tier).
+// XP yang masuk juga menambah pass_xp (progres Battle Pass musim berjalan).
 // Panggil di dalam withTx().
 export async function applyPoints(
   client,
@@ -11,7 +12,8 @@ export async function applyPoints(
     [memberId, type, points, xp, transactionId, note]
   );
   await client.query(
-    `UPDATE members SET points = points + $2, xp = xp + $3 WHERE user_id = $1`,
+    `UPDATE members SET points = points + $2, xp = xp + $3, pass_xp = pass_xp + $3
+     WHERE user_id = $1`,
     [memberId, points, xp]
   );
   await client.query(

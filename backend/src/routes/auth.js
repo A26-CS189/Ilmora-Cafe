@@ -1,7 +1,6 @@
 import { Router } from "express";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import crypto from "crypto";
 import { pool, query } from "../db.js";
 import { authenticate } from "../middleware/auth.js";
 
@@ -10,16 +9,15 @@ const router = Router();
 const sign = (u) =>
   jwt.sign({ id: u.id, role: u.role, name: u.name }, process.env.JWT_SECRET, { expiresIn: "7d" });
 
-const newMemberCode = () => "ILM" + crypto.randomBytes(4).toString("hex").toUpperCase();
-
-// POST /api/auth/register  -> selalu role member
+// POST /api/auth/register  -> selalu role member, kode member ILM-001, ILM-002, ...
 router.post("/register", async (req, res, next) => {
   const { name, email, phone, password } = req.body;
   if (!name || !email || !password || password.length < 6)
     return res.status(400).json({ error: "name, email, password (min 6 karakter) wajib" });
 
-  const client = await pool.connect();
+  let client;
   try {
+    client = await pool.connect();
     await client.query("BEGIN");
     const hash = await bcrypt.hash(password, 10);
     const u = await client.query(
@@ -27,19 +25,21 @@ router.post("/register", async (req, res, next) => {
        VALUES ($1, LOWER($2), $3, $4, 'member') RETURNING id, name, email, role`,
       [name, email, phone || null, hash]
     );
-    await client.query(
+    const m = await client.query(
       `INSERT INTO members (user_id, member_code, level_id)
-       VALUES ($1, $2, (SELECT id FROM levels ORDER BY min_xp LIMIT 1))`,
-      [u.rows[0].id, newMemberCode()]
+       VALUES ($1, 'ILM-' || LPAD(nextval('member_code_seq')::text, 3, '0'),
+               (SELECT id FROM levels ORDER BY min_xp LIMIT 1))
+       RETURNING member_code`,
+      [u.rows[0].id]
     );
     await client.query("COMMIT");
-    res.status(201).json({ token: sign(u.rows[0]), user: u.rows[0] });
+    res.status(201).json({ token: sign(u.rows[0]), user: { ...u.rows[0], member_code: m.rows[0].member_code } });
   } catch (e) {
-    await client.query("ROLLBACK");
+    await client?.query("ROLLBACK").catch(() => {});
     if (e.code === "23505") return res.status(409).json({ error: "Email sudah terdaftar" });
     next(e);
   } finally {
-    client.release();
+    client?.release();
   }
 });
 
