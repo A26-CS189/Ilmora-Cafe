@@ -1,24 +1,34 @@
 # -*- coding: utf-8 -*-
-"""Forecasting bahan baku — MA7 + regresi linear, alert stok kritis.
+"""Forecasting bahan baku F-09 — kandidat docs, dipilih lewat backtest.
 
-Diadaptasi dari prototipe lokal Minggu 1 (forecaster_prototype.py) ke
-bentuk kontrak tim: data masuk lewat badan request (usage_history dan
-current_stocks), bukan file CSV. Angka dihitung di sini (deterministik);
-narasi manajer dibuat terpisah — template di sini, atau Gemini lewat
-gemini_client bila API key tersedia (playbook: jangan minta LLM
-menghitung angka).
+Docs tim (docs/task.md Fase 4): kandidat model forecasting adalah
+`statsmodels` Holt-Winters / `scikit-learn` lag-features, dengan alert
+stok kritis <= 2 hari. Kontrak endpoint: docs/api-contract.md §4
+(`POST /ai/forecast/ingredients`, severity "CRITICAL").
 
-Metode utama: rata-rata bergerak 7 hari (MA7). Pada data dummy prototipe,
-MA7 dan regresi linear seri pada total porsi (MAE 3,41 keduanya); MA7
-dipilih karena lebih stabil dan tidak mengekstrapolasi tren acak.
-Perbandingan lengkap ada di README backend-ai.
+Implementasi ini mengikuti docs persis:
+- Pemakaian harian dari `usage_history` diagregasi MINGGUAN (seri
+  harian bahan sparse: ±6,2 unit menu/hari pada data DS).
+- Tiga kandidat dibandingkan dengan backtest pada riwayat yang masuk:
+  Holt-Winters (statsmodels ExponentialSmoothing), regresi Ridge
+  lag-features (scikit-learn), dan baseline rata-rata 4 minggu
+  terakhir (pengganti MA7 lama pada agregasi mingguan).
+- Metode dengan WAPE agregat terendah pada backtest dipakai untuk
+  forecast; bila riwayat terlalu pendek untuk backtest, dipakai
+  baseline rata-rata. Pilihan metode dilaporkan di meta router.
+- Alert: estimated_days_remaining <= 2 -> "CRITICAL" (requirement
+  F-09), <= 7 -> "WARNING".
 
-Alert: estimated_days_remaining <= 2 hari -> "critical" (requirement
-F-09); <= 7 hari -> "warning".
+Angka dihitung deterministik di sini; narasi manajer dirangkai
+terpisah (template, atau Gemini bila API key tersedia) — LLM tidak
+pernah menghitung angka.
 """
 
+import warnings
 from collections import defaultdict
-from datetime import date, timedelta
+from datetime import date
+
+import numpy as np
 
 from app.schemas.forecast import (
     CriticalAlert,
@@ -30,47 +40,122 @@ from app.schemas.forecast import (
 
 CRITICAL_DAYS = 2
 WARNING_DAYS = 7
+MIN_WEEKS_BACKTEST = 12
+BACKTEST_WEEKS = 4
 
 
-def _daily_series(
+def _weekly_series(
     usage_history: list[UsagePoint], ingredient_id: str
-) -> tuple[list[date], list[float]]:
+) -> list[float]:
+    """Agregasi pemakaian harian menjadi total per minggu (7 hari).
+
+    Minggu dihitung dari tanggal pertama riwayat bahan tersebut agar
+    tidak ada minggu parsial di awal; minggu tanpa pemakaian = 0.
+    """
     daily: dict[date, float] = defaultdict(float)
     for u in usage_history:
         if u.ingredient_id == ingredient_id:
             daily[date.fromisoformat(u.date)] += float(u.qty)
     if not daily:
-        return [], []
+        return []
     start, end = min(daily), max(daily)
-    days, vals = [], []
-    d = start
-    while d <= end:
-        days.append(d)
-        vals.append(daily.get(d, 0.0))
-        d += timedelta(days=1)
-    return days, vals
+    n_weeks = (end - start).days // 7 + 1
+    weekly = [0.0] * n_weeks
+    for d, q in daily.items():
+        weekly[(d - start).days // 7] += q
+    return weekly
 
 
-def _ma7_daily(vals: list[float]) -> float:
-    window = vals[-7:]
-    return sum(window) / len(window) if window else 0.0
+def _forecast_mean4(weekly: list[float]) -> float:
+    window = weekly[-4:]
+    return float(np.mean(window)) if window else 0.0
 
 
-def _linreg_daily(vals: list[float]) -> float:
-    """Regresi linear atas indeks hari — dipakai sebagai pembanding MA7."""
-    n = len(vals)
-    if n == 0:
-        return 0.0
-    if n < 2:
-        return vals[-1]
-    xs = list(range(n))
-    mx = sum(xs) / n
-    my = sum(vals) / n
-    sxy = sum((x - mx) * (y - my) for x, y in zip(xs, vals))
-    sxx = sum((x - mx) ** 2 for x in xs)
-    slope = sxy / sxx if sxx else 0.0
-    intercept = my - slope * mx
-    return intercept + slope * n
+def _forecast_holt_winters(weekly: list[float]) -> float:
+    from statsmodels.tsa.holtwinters import ExponentialSmoothing
+
+    if len(weekly) < 4 or float(np.sum(weekly)) == 0.0:
+        return _forecast_mean4(weekly)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        model = ExponentialSmoothing(
+            np.asarray(weekly, dtype=float),
+            trend="add",
+            damped_trend=True,
+            seasonal=None,
+            initialization_method="estimated",
+        ).fit(optimized=True)
+        pred = float(model.forecast(1)[0])
+    return max(pred, 0.0)
+
+
+def _lag_features(weekly: list[float], idx: int) -> list[float]:
+    lags = [weekly[idx - k] if idx - k >= 0 else 0.0 for k in (1, 2, 3, 4)]
+    rolling4 = float(np.mean(weekly[max(0, idx - 4):idx])) if idx > 0 else 0.0
+    return lags + [rolling4]
+
+
+def _forecast_lag_ridge(weekly: list[float]) -> float:
+    from sklearn.linear_model import Ridge
+
+    if len(weekly) < 8 or float(np.sum(weekly)) == 0.0:
+        return _forecast_mean4(weekly)
+    x = [_lag_features(weekly, i) for i in range(4, len(weekly))]
+    y = weekly[4:]
+    model = Ridge(alpha=1.0).fit(np.asarray(x), np.asarray(y))
+    pred = float(model.predict([_lag_features(weekly, len(weekly))])[0])
+    return max(pred, 0.0)
+
+
+METHODS = {
+    "holt_winters": _forecast_holt_winters,
+    "lag_ridge": _forecast_lag_ridge,
+    "mean4": _forecast_mean4,
+}
+METHOD_LABELS = {
+    "holt_winters": "Holt-Winters (statsmodels)",
+    "lag_ridge": "Ridge lag-features (scikit-learn)",
+    "mean4": "Rata-rata 4 minggu terakhir (baseline)",
+}
+
+
+def backtest(
+    series_by_ingredient: dict[str, list[float]],
+    test_weeks: int = BACKTEST_WEEKS,
+) -> dict[str, dict]:
+    """Backtest walk-forward: latih s.d. minggu t-1, ramal minggu t.
+
+    Mengembalikan per metode: WAPE agregat (total |error| / total
+    aktual, semua bahan) dan MAE rata-rata per bahan-minggu.
+    """
+    totals = {m: [0.0, 0.0, 0] for m in METHODS}  # abs_err, aktual, n
+    for weekly in series_by_ingredient.values():
+        if len(weekly) < MIN_WEEKS_BACKTEST:
+            continue
+        for t in range(len(weekly) - test_weeks, len(weekly)):
+            train, actual = weekly[:t], weekly[t]
+            for name, fn in METHODS.items():
+                pred = fn(train)
+                totals[name][0] += abs(pred - actual)
+                totals[name][1] += actual
+                totals[name][2] += 1
+    result = {}
+    for name, (abs_err, actual_sum, n) in totals.items():
+        result[name] = {
+            "wape": (abs_err / actual_sum) if actual_sum > 0 else None,
+            "mae": (abs_err / n) if n else None,
+            "n": n,
+        }
+    return result
+
+
+def select_method(series_by_ingredient: dict[str, list[float]]) -> tuple[str, dict]:
+    scores = backtest(series_by_ingredient)
+    candidates = {m: s for m, s in scores.items() if s["wape"] is not None}
+    if not candidates:
+        return "mean4", scores
+    best = min(candidates, key=lambda m: candidates[m]["wape"])
+    return best, scores
 
 
 def forecast(
@@ -78,12 +163,18 @@ def forecast(
     current_stocks: list[StockItem],
     horizon_days: int = 7,
 ) -> ForecastData:
+    series = {
+        s.ingredient_id: _weekly_series(usage_history, s.ingredient_id)
+        for s in current_stocks
+    }
+    method, _scores = select_method(series)
+    predict_week = METHODS[method]
+
     forecasts: list[ForecastItem] = []
     alerts: list[CriticalAlert] = []
-
     for s in current_stocks:
-        _days, vals = _daily_series(usage_history, s.ingredient_id)
-        daily_use = _ma7_daily(vals)
+        weekly_need = predict_week(series[s.ingredient_id])
+        daily_use = weekly_need / 7.0
         need = round(daily_use * horizon_days, 2)
         stock = float(s.stock)
         days_left = round(stock / daily_use, 1) if daily_use > 0 else None
@@ -96,30 +187,25 @@ def forecast(
                 estimated_days_remaining=days_left,
             )
         )
-        if days_left is not None:
-            if days_left <= CRITICAL_DAYS:
-                alerts.append(
-                    CriticalAlert(
-                        ingredient_id=s.ingredient_id,
-                        name=s.name,
-                        estimated_days_remaining=days_left,
-                        severity="critical",
-                    )
+        if days_left is not None and days_left <= WARNING_DAYS:
+            alerts.append(
+                CriticalAlert(
+                    ingredient_id=s.ingredient_id,
+                    name=s.name,
+                    estimated_days_remaining=days_left,
+                    severity=(
+                        "CRITICAL" if days_left <= CRITICAL_DAYS else "WARNING"
+                    ),
                 )
-            elif days_left <= WARNING_DAYS:
-                alerts.append(
-                    CriticalAlert(
-                        ingredient_id=s.ingredient_id,
-                        name=s.name,
-                        estimated_days_remaining=days_left,
-                        severity="warning",
-                    )
-                )
+            )
 
+    alerts.sort(key=lambda a: a.estimated_days_remaining)
     summary = build_manager_summary(forecasts, alerts, horizon_days)
-    return ForecastData(
+    data = ForecastData(
         forecasts=forecasts, critical_alerts=alerts, manager_summary=summary
     )
+    data.method = method  # dilaporkan router di meta
+    return data
 
 
 def build_manager_summary(
@@ -132,14 +218,14 @@ def build_manager_summary(
         return "Belum ada data stok untuk diramal."
     parts = []
     if alerts:
-        kritis = [a for a in alerts if a.severity == "critical"]
+        kritis = [a for a in alerts if a.severity == "CRITICAL"]
         if kritis:
             daftar = ", ".join(
                 f"{a.name or a.ingredient_id} ({a.estimated_days_remaining} hari)"
                 for a in kritis
             )
             parts.append(f"Segera restock: {daftar}.")
-        warning = [a for a in alerts if a.severity == "warning"]
+        warning = [a for a in alerts if a.severity == "WARNING"]
         if warning:
             daftar = ", ".join(
                 f"{a.name or a.ingredient_id} ({a.estimated_days_remaining} hari)"

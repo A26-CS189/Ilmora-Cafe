@@ -2,7 +2,7 @@
 
 Perkiraan kebutuhan bahan memakai pemakaian harian (usage_history) dan
 stok saat ini (current_stocks). Alert kritis: stok diprediksi habis
-dalam <= 2 hari (sesuai requirement F-09); <= 7 hari jadi "warning".
+dalam <= 2 hari (sesuai requirement F-09); <= 7 hari jadi "WARNING".
 """
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -43,10 +43,11 @@ class CriticalAlert(BaseModel):
     ingredient_id: str
     name: str = ""
     estimated_days_remaining: float
-    severity: str  # "critical" (<=2 hari) | "warning" (<=7 hari)
+    severity: str  # "CRITICAL" (<=2 hari) | "WARNING" (<=7 hari), kontrak §4
 
 
 class ForecastData(BaseModel):
     forecasts: list[ForecastItem]
     critical_alerts: list[CriticalAlert]
     manager_summary: str
+    method: str = ""  # metode terpilih hasil backtest, dilaporkan di meta

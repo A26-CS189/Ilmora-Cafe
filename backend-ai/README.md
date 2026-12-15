@@ -121,16 +121,31 @@ Tea, Coffee Latte, Cappuccino). Catatan integrasi: data DS belum punya
 member_id unik (pelanggan = nama depan); kontrak `member_id` tetap
 string sehingga backend-web tinggal mengirim member_code aslinya.
 
-### Forecasting (MA7 vs regresi linear, hold-out 7 hari terakhir)
+### Forecasting F-09 (kandidat docs, backtest data DS asli)
 
-| Konfigurasi | MAE total porsi | MAE porsi kopi |
+Pemakaian bahan diturunkan dari `detail_order` x BOM resep DS
+(`app/services/ingredients.py`), diagregasi mingguan (seri harian
+sparse, ±6,2 unit/hari). Kandidat sesuai docs/task.md dibandingkan
+dengan backtest walk-forward 4 minggu terakhir (latih s.d. akhir
+Oktober 2026, uji November; 22 bahan, n=88 bahan-minggu;
+`python scripts/evaluasi_f09.py <folder-data-ds>`):
+
+| Konfigurasi | WAPE agregat | MAE per bahan-minggu |
 | --- | --- | --- |
-| MA7 (rata-rata bergerak 7 hari) | 3,41 | 1,27 |
-| Regresi linear (indeks hari) | 3,41 | 1,42 |
+| Ridge lag-features (scikit-learn) — terpilih | 0,404 | 186,68 |
+| Rata-rata 4 minggu terakhir (baseline) | 0,413 | 190,80 |
+| Holt-Winters (statsmodels) | 0,418 | 193,15 |
 
-Dipakai: **MA7** — seri pada total porsi, lebih baik pada kopi, dan tidak
-mengekstrapolasi tren acak. Rencana: bandingkan lagi dengan Holt-Winters
-(statsmodels) begitu data DS tiba.
+Metode dipilih otomatis per request dari WAPE backtest terendah pada
+riwayat yang masuk. WAPE ±40% jujur apa adanya: volume transaksi
+kecil membuat kebutuhan mingguan per bahan bergejolak.
+
+**Stok awal DUMMY:** data DS belum punya stok awal bahan, jadi stok
+contoh diturunkan dari laju pemakaian rata-rata asli (sebagian bahan
+kritis <=2 hari, sebagian warning <=7 hari) agar alert terpicu untuk
+demo — ini BUKAN stok asli kafe. Ganti payload `current_stocks`
+dengan stok sebenarnya begitu tersedia; model tidak berubah.
+Alert: `CRITICAL` <=2 hari, `WARNING` <=7 hari (kontrak §4).
 
 ### Chatbot intent (Naive Bayes vs TF-IDF centroid, 80 contoh, 16 uji)
 

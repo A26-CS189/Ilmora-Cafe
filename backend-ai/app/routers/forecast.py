@@ -52,5 +52,5 @@ async def post_forecast_ingredients(body: ForecastRequest) -> dict:
 
     return ok(
         data.model_dump(),
-        meta={"model": "MA7 (rata-rata bergerak 7 hari)"},
+        meta={"model": forecaster.METHOD_LABELS.get(data.method, data.method)},
     )
