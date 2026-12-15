@@ -5,6 +5,12 @@ import authRoutes from "./routes/auth.js";
 import menuRoutes from "./routes/menu.js";
 import memberRoutes from "./routes/members.js";
 import trxRoutes from "./routes/transactions.js";
+import missionRoutes from "./routes/missions.js";
+import rewardRoutes from "./routes/rewards.js";
+import spinRoutes from "./routes/spin.js";
+import ingredientRoutes from "./routes/ingredients.js";
+import recipeRoutes from "./routes/recipes.js";
+import productionRoutes from "./routes/production.js";
 import dsRoutes from "./routes/ds.js";
 
 const app = express();
@@ -16,10 +22,17 @@ app.use("/api/auth", authRoutes);
 app.use("/api/menu", menuRoutes);
 app.use("/api/members", memberRoutes);
 app.use("/api/transactions", trxRoutes);
+app.use("/api/missions", missionRoutes);
+app.use("/api/rewards", rewardRoutes);
+app.use("/api/spin", spinRoutes);
+app.use("/api/ingredients", ingredientRoutes);
+app.use("/api/recipes", recipeRoutes);
+app.use("/api/production", productionRoutes);
 app.use("/api/ds", dsRoutes);
 
 app.use((_req, res) => res.status(404).json({ error: "Endpoint tidak ditemukan" }));
 app.use((err, _req, res, _next) => {
+  if (err.status) return res.status(err.status).json({ error: err.message });
   console.error(err);
   res.status(500).json({ error: "Terjadi kesalahan server" });
 });
