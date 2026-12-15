@@ -92,15 +92,34 @@ tolak sopan (guardrail) dengan `intent: "lainnya"`.
 Angka di bawah dari prototipe lokal Minggu 1 — arah, bukan putusan
 final. Model final dibandingkan ulang pada data DS.
 
-### Rekomendasi (content-based vs popular fallback)
+### Rekomendasi F-08 (data asli DS, branch `data`, 15 Des 2026)
 
-| Konfigurasi | precision@5 | recall@5 |
+Metode sesuai docs/task.md: hybrid lightweight scikit-learn Cosine
+Similarity + popular cold-start fallback; kontrak docs/api-contract.md
+§4 (`POST /ai/recommendations`, strategy `content_based` |
+`popular_fallback`). Katalog dibangun `app/services/catalog.py` dari
+data DS: tag = kategori (`coffee|non|pastry`) + Penyajian resmi
+(Iced/Hot/Blended/Baked), `popularity` = total_qty best seller resmi.
+ID 6 menu Kopi Susu tidak selaras antar-berkas (KSU001–006 vs
+COF007–012) dipetakan via nama menu, 21/21 terpetakan.
+
+Evaluasi leave-last-order-out, 500 order/69 pelanggan, n=42 pelanggan
+yang order terakhirnya memuat menu baru
+(`python scripts/evaluasi_f08.py <folder-data-ds>`):
+
+| Konfigurasi | hit@5 | MRR |
 | --- | --- | --- |
-| Content-based (cosine similarity atas tag) | 0,100 | 0,301 |
-| Popular fallback (member baru) | — | — |
+| Kategori saja | 42,9% | 0,186 |
+| Kategori (bobot 2x) + Penyajian — dipakai | 40,5% | 0,177 |
+| Kategori + Penyajian bobot sama | 35,7% | 0,167 |
+| Populer saja (best seller) | 26,2% | 0,105 |
 
-Dipakai: content-based untuk member berriwayat, fallback populer untuk
-member baru. Precision rendah karena data sintetis berpola acak.
+Bobot kategori 2x dipilih sebagai kompromi akurasi vs alasan
+rekomendasi yang bisa dijelaskan (tag Penyajian resmi). Fallback member
+baru = urutan best seller resmi (Americano, Kopi Susu Aren, Jasmine
+Tea, Coffee Latte, Cappuccino). Catatan integrasi: data DS belum punya
+member_id unik (pelanggan = nama depan); kontrak `member_id` tetap
+string sehingga backend-web tinggal mengirim member_code aslinya.
 
 ### Forecasting (MA7 vs regresi linear, hold-out 7 hari terakhir)
 
