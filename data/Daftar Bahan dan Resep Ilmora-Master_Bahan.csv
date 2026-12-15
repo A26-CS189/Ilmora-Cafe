@@ -1,0 +1,23 @@
+Nama_Bahan,Kategori_Bahan,Satuan_Standar,Catatan
+Biji kopi,Coffee,g,Satu bahan stok; grind size/metode seduh dapat berbeda per menu.
+Air,Utilities,ml,Gunakan air layak minum/filtrasi; dipanaskan sesuai metode seduh.
+Es batu,Utilities,g,Kuantitas asumsi untuk menu dingin/blended.
+Susu segar,Dairy,ml,Susu cair; jenis dan merek perlu dikonfirmasi.
+Susu kental manis,Dairy,g,Merek dan kadar manis perlu dikonfirmasi.
+Gula pasir,Sweetener,g,Termasuk komponen opsional pada resep tubruk.
+Kertas filter V60,Consumable,pcs,Bahan habis pakai; satu lembar per sajian.
+Sirup gula aren,Syrup,ml,Untuk varian Kopi Susu Aren.
+Sirup caramel,Syrup,ml,Untuk varian caramel.
+Bubuk matcha,Powder,g,Untuk varian Kopi Susu Matcha.
+Simple syrup,Sweetener,ml,Larutan gula; konsentrasi perlu ditetapkan.
+Puree alpukat,Fruit/Puree,g,Puree/avocado base; perlu konfirmasi apakah dibuat sendiri atau dibeli siap pakai.
+Saus cokelat,Sauce,g,Untuk varian mocha.
+Sirup hazelnut,Syrup,ml,Untuk varian hazelnut.
+Bubuk cokelat,Powder,g,Untuk minuman Chocolate.
+Bubuk red velvet,Powder,g,Premix/bubuk minuman red velvet.
+Bubuk green tea,Powder,g,Premix/bubuk green tea.
+Teh melati kering,Tea,g,Untuk Jasmine Tea.
+Teh hitam kering,Tea,g,Basis teh untuk Lychee Tea; perlu konfirmasi jenis teh.
+Sirup leci,Syrup,ml,Untuk Lychee Tea.
+Buah leci,Fruit,g,Topping/isi Lychee Tea.
+Mini butter croissant siap panggang,Pastry,pcs,"Diasumsikan produk frozen/ready-to-bake, 4 pcs per sajian."
