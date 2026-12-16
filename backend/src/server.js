@@ -12,6 +12,7 @@ import ingredientRoutes from "./routes/ingredients.js";
 import recipeRoutes from "./routes/recipes.js";
 import productionRoutes from "./routes/production.js";
 import dsRoutes from "./routes/ds.js";
+import aiRoutes from "./routes/ai.js";
 
 const app = express();
 app.use(cors({ origin: process.env.CORS_ORIGIN?.split(",") || true }));
@@ -29,6 +30,7 @@ app.use("/api/ingredients", ingredientRoutes);
 app.use("/api/recipes", recipeRoutes);
 app.use("/api/production", productionRoutes);
 app.use("/api/ds", dsRoutes);
+app.use("/api", aiRoutes); // /api/recommendations, /api/admin/forecast, /api/chat
 
 app.use((_req, res) => res.status(404).json({ error: "Endpoint tidak ditemukan" }));
 app.use((err, _req, res, _next) => {
