@@ -18,8 +18,8 @@ export function CustomerRewardsPage() {
 
   if (!currentMember) return null;
 
-  const handleRedeem = (rewardId) => {
-    const res = redeemCatalogReward(rewardId);
+  const handleRedeem = async (rewardId) => {
+    const res = await redeemCatalogReward(rewardId);
     if (res.ok && res.voucher) {
       setQrVoucher(res.voucher);
     }

@@ -31,6 +31,9 @@ services:
       DATABASE_URL: postgres://${POSTGRES_USER:-ilmora}:${POSTGRES_PASSWORD:-ilmora_dev_pass}@postgres:5432/${POSTGRES_DB:-ilmora_cafe}
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET}
       BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://localhost:3000}
+      JWT_SECRET: ${JWT_SECRET:-ganti-dengan-teks-acak-minimal-32-karakter}
+      DS_API_KEY: ${DS_API_KEY:-ilmora-ds-dev-key}
+      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:5173}
       AI_SERVICE_URL: http://backend-ai:8000
       AI_ENABLED: ${AI_ENABLED:-false}
     ports:

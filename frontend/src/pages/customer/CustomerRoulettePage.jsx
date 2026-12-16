@@ -115,6 +115,7 @@ export function CustomerRoulettePage() {
   const [now, setNow] = useState(() => new Date());
   const [error, setError] = useState("");
   const spinTimerRef = useRef(null);
+  const spinLockRef = useRef(false);
   const modalTimerRef = useRef(null);
 
   useEffect(() => {
@@ -179,13 +180,15 @@ export function CustomerRoulettePage() {
     [soundEnabled]
   );
 
-  const handleSpin = useCallback(() => {
-    if (mustSpin || tileCount === 0 || !currentMember) return;
+  const handleSpin = useCallback(async () => {
+    if (mustSpin || spinLockRef.current || tileCount === 0 || !currentMember) return;
+    spinLockRef.current = true; // cegah klik ganda selama menunggu server
     setError("");
     setActiveTileIdx(null);
     setSelectedResult(null);
 
-    const res = spinRoulette();
+    const res = await spinRoulette();
+    spinLockRef.current = false;
     if (!res.ok) {
       setError(res.error);
       return;

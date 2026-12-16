@@ -50,8 +50,8 @@ export function CustomerLayout() {
     <div className="min-h-screen bg-canvas flex flex-col">
       {/* Top Navbar */}
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-sm border-b border-primary/10">
-        <div className="max-w-[1200px] mx-auto px-4 h-16 flex items-center justify-between gap-3">
-          <Link to="/app/beranda" className="flex items-center gap-2.5 shrink-0">
+        <div className="max-w-[1200px] mx-auto px-4 h-16 flex items-center justify-between gap-2">
+          <Link to="/app/beranda" className="flex items-center gap-2 shrink-0">
             <img
               src="/logo-ilmora.png"
               alt="Ilmora Cafe"
@@ -72,7 +72,7 @@ export function CustomerLayout() {
           {/* Desktop Primary Nav */}
           <nav
             aria-label="Navigasi Member"
-            className="hidden lg:flex items-center gap-1 rounded-full bg-canvas-warm/90 border border-primary/12 p-1"
+            className="hidden lg:flex items-center gap-0.5 rounded-full bg-canvas-warm/90 border border-primary/12 p-1"
           >
             {[...PRIMARY_NAV, ...SECONDARY_NAV.slice(0, 3)].map((item) => (
               <NavLink
@@ -80,7 +80,7 @@ export function CustomerLayout() {
                 to={item.to}
                 className={({ isActive }) =>
                   cn(
-                    "inline-flex items-center justify-center h-9 px-3.5 rounded-full text-xs font-jakarta font-semibold transition-all duration-150 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-primary",
+                    "inline-flex items-center justify-center h-8 px-2.5 rounded-full text-xs font-jakarta font-semibold transition-all duration-150 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-primary",
                     isActive
                       ? "bg-primary text-white shadow-sm"
                       : "text-espresso/85 hover:bg-cream/65 hover:text-primary-dark"
@@ -93,14 +93,14 @@ export function CustomerLayout() {
           </nav>
 
           {/* Right Status & Menu */}
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 shrink-0">
             {currentMember && (
-              <div className="flex items-center gap-1.5 rounded-full bg-cream px-3 py-1.5 border border-cream-dark/20">
+              <div className="flex items-center gap-1.5 rounded-full bg-cream px-2.5 py-1.5 border border-cream-dark/20">
                 <Coins className="w-3.5 h-3.5 text-espresso" aria-hidden="true" />
                 <span className="font-jakarta font-extrabold text-xs text-espresso tabular-nums">
                   {fmtNumber(currentMember.points)} Poin
                 </span>
-                <Badge variant={tierBadgeVariant(currentMember.tier)} className="hidden sm:inline-flex py-0 px-2 text-[10px]">
+                <Badge variant={tierBadgeVariant(currentMember.tier)} className="hidden xl:inline-flex py-0 px-2 text-[10px]">
                   {currentMember.tier}
                 </Badge>
               </div>
@@ -108,18 +108,29 @@ export function CustomerLayout() {
 
             <NavLink
               to="/app/profil"
+              title="Profil Member"
               aria-label="Profil Member"
               className={({ isActive }) =>
                 cn(
-                  "hidden sm:inline-flex h-10 w-10 rounded-full items-center justify-center border transition-colors",
+                  "hidden sm:inline-flex h-9 w-9 rounded-full items-center justify-center border transition-colors",
                   isActive
                     ? "bg-primary text-white border-primary"
                     : "bg-white text-espresso border-primary/20 hover:bg-primary-soft"
                 )
               }
             >
-              <UserCircle2 className="w-5 h-5" aria-hidden="true" />
+              <UserCircle2 className="w-4 h-4" aria-hidden="true" />
             </NavLink>
+
+            <button
+              type="button"
+              onClick={handleLogout}
+              title="Keluar Akun"
+              aria-label="Keluar Akun"
+              className="hidden lg:inline-flex h-9 w-9 rounded-full items-center justify-center border border-danger/25 bg-white text-danger hover:bg-danger-soft/50 transition-colors"
+            >
+              <LogOut className="w-4 h-4" aria-hidden="true" />
+            </button>
 
             <Button
               variant="outline"

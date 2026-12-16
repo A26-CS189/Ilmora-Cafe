@@ -49,9 +49,9 @@ export function AdminAnalyticsPage() {
       {/* Banner Kejujuran Sumber Data */}
       <div className="rounded-2xl border border-primary/15 bg-primary-soft/60 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
         <span className="text-espresso font-medium">
-          Seluruh angka di bawah dihitung langsung dari data transaksi, member, dan voucher aktif pada sesi simulasi saat ini.
+          Seluruh angka di bawah dihitung langsung dari data transaksi, member, dan voucher yang tersimpan di database server.
         </span>
-        <Badge variant="primary">Data Simulasi Lokal</Badge>
+        <Badge variant="primary">Data Server</Badge>
       </div>
 
       {/* KPI Row */}

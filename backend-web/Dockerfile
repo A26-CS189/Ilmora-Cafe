@@ -1,5 +1,5 @@
-# Template Dockerfile untuk backend-web (Express + Better Auth + Sequelize)
-# Aktif setelah package.json dan src/server.js diinisialisasi pada fase Backend Web.
+# Backend Web Ilmora Cafe: Node.js + Express + JWT + PostgreSQL (pg)
+# `npm start` menyiapkan database (schema + migrasi + data contoh, aman diulang) lalu menjalankan server.
 FROM node:20-alpine
 WORKDIR /app
 

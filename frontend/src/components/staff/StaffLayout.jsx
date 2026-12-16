@@ -168,7 +168,7 @@ function SidebarContent({ session, onNavigate, onLogout, onReset }) {
             title="Kembalikan data demo awal"
           >
             <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-            Reset Demo
+            Muat Ulang Data
           </Button>
           <Button
             variant="ghost"
