@@ -7,7 +7,7 @@ import fs from "fs";
 import pg from "pg";
 import { fileURLToPath } from "url";
 
-const read = (f) => fs.readFileSync(fileURLToPath(new URL(`../${f}`, import.meta.url)), "utf8");
+const read = (f) => fs.readFileSync(fileURLToPath(new URL(`../sql/${f}`, import.meta.url)), "utf8");
 const client = new pg.Client({ connectionString: process.env.DATABASE_URL });
 
 async function run(file) {

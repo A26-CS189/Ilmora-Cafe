@@ -7,10 +7,9 @@ Capstone Project Asah 2026 — **Tim A26-CS189 (Ilmora Dev)** untuk mitra UMKM *
 ## Struktur Direktori
 
 - `docs/` — Pedoman **Spec-Driven Development (SDD)** (`requirement.md`, `architecture.md`, `api-contract.md`, `design.md`, `task.md`, `agents.md`, `skills.md`). Mulai dari [docs/README.md](./docs/README.md).
-- `frontend/` — Aplikasi web React + Vite + Tailwind CSS (prototipe UI aktif, akan diselaraskan ke Google Stitch & `shadcn/ui`).
-- `backend/` — Server Express.js + PostgreSQL 16 (auth JWT, menu, transaksi, poin, resep/stok, integrasi AI). Ini backend yang dijalankan `docker-compose.yml`.
-- `backend-web/` — Kerangka lama (Better Auth + Sequelize), **tidak dipakai** docker-compose saat ini.
-- `backend-ai/` — Microservice AI Python + FastAPI (rekomendasi, forecasting bahan baku, chatbot). Stateless: payload dikirim backend.
+- `frontend/` — Aplikasi web React + Vite + Tailwind CSS + Recharts (UI Customer, Kasir, & Admin terhubung ke `backend-web`).
+- `backend-web/` — Server Express.js + JWT + PostgreSQL 16 (auth RBAC, menu, transaksi, gamifikasi, bahan/resep, integrasi AI). Ini backend yang dijalankan `docker-compose.yml`.
+- `backend-ai/` — Microservice AI Python + FastAPI (rekomendasi, forecasting bahan baku, chatbot). Stateless: payload dikirim `backend-web`.
 - `data/` — Workspace Data Science: data sintetis menu, resep/BOM, dan order untuk demo/forecast.
 
 ---
@@ -32,15 +31,14 @@ Empat service yang naik:
 | Service | Alamat lokal | Keterangan |
 |---|---|---|
 | `frontend` | http://localhost:5173 | UI (nginx) |
-| `backend` | http://localhost:5000 | API Express (`GET /` untuk cek hidup) |
+| `backend-web` | http://localhost:3000 | API Express (`GET /health` untuk cek hidup) |
 | `backend-ai` | http://localhost:8000/health | FastAPI (dokumentasi di `/docs`) |
 | `postgres` | localhost:5432 | PostgreSQL 16, database `ilmora_cafe` |
 
-Saat volume `pgdata` masih kosong, PostgreSQL otomatis menjalankan
-`backend/schema.sql` lalu `backend/seed.sql` (misi, reward, roulette,
-bahan/menu contoh). Inisialisasi ini **hanya terjadi sekali**: bila volume
-sudah ada dari menjalankan compose versi lama, skema/seed tidak diulang.
-Untuk mulai bersih dari nol (menghapus seluruh isi database lokal):
+Saat `backend-web` dijalankan (`npm start`), `scripts/db-setup.js` otomatis
+menjalankan seluruh skrip di `backend-web/sql/` (`schema.sql`, `patch-ds-view.sql`,
+`seed.sql`, `migrate-002.sql`, `seed-002.sql`, `migrate-003.sql`) secara aman dan
+idempoten. Untuk mulai bersih dari nol (menghapus seluruh isi database lokal):
 
 ```bash
 docker compose down -v   # PERINGATAN: menghapus volume pgdata
@@ -52,7 +50,7 @@ docker compose up -d --build
 Setelah stack naik, isi database dengan data tim DS dari folder `data/`:
 
 ```bash
-docker compose exec backend node scripts/seed-ds.js
+docker compose exec backend-web node scripts/seed-ds.js
 ```
 
 Skrip ini mengisi 21 menu, 22 bahan, resep/BOM per menu, dan riwayat
@@ -66,10 +64,10 @@ tidak diduplikasi dan riwayat order hanya dimasukkan sekali.
 
 ### Akun demo dan admin
 
-Belum ada akun bawaan. Buat akun member lewat register (atau form di UI):
+Akun demo bawaan dari `backend-web/sql/seed.sql`: `admin@ilmora.id` / `admin123`, `kasir@ilmora.id` / `kasir123`, `andara@student.ac.id` / `member123`. Anda juga dapat mendaftarkan member baru lewat UI `/login` atau endpoint register:
 
 ```bash
-curl -X POST http://localhost:5000/api/auth/register \
+curl -X POST http://localhost:3000/api/auth/register \
   -H 'Content-Type: application/json' \
   -d '{"name":"Demo Member","email":"demo@ilmora.local","password":"demo123456"}'
 ```
@@ -91,10 +89,11 @@ lokal/demo. Ganti lewat `.env` sebelum dipakai di luar mesin lokal.
 ### Pengembangan lokal tanpa Docker penuh
 
 ```bash
-docker compose up postgres -d     # database saja
-cd backend && npm ci              # isi backend/.env dari backend/.env.example
-node scripts/seed-ds.js           # seed data DS (membaca ../data)
-npm run dev                       # API di http://localhost:5000
+docker compose up postgres -d          # database saja
+cd backend-web && npm ci              # isi backend-web/.env dari backend-web/.env.example
+npm run db:setup                      # jalankan schema, migrasi, & seed di sql/
+node scripts/seed-ds.js               # opsional: seed data sintetis DS (membaca ../data)
+npm run dev                           # API di http://localhost:3000
 cd ../frontend && npm install && npm run dev   # UI di http://localhost:5173
 ```
 

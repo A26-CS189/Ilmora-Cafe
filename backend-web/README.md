@@ -28,5 +28,5 @@ npm run test:api            # 73 skenario black box (server harus menyala di POR
 - `src/routes/` — endpoint per domain (auth, me, kasir, admin, battlepass, roulette, ...)
 - `src/lib/` — logika inti: poin/XP, transaksi, misi, voucher, achievement, validasi Joi, format respons
 - `src/middleware/` — autentikasi JWT dan RBAC
-- `schema.sql`, `migrate-00x.sql`, `seed*.sql` — basis data PostgreSQL (dijalankan oleh `scripts/db-setup.js`)
+- `sql/` — `schema.sql`, `migrate-00x.sql`, `seed*.sql` basis data PostgreSQL (dijalankan oleh `scripts/db-setup.js`)
 - `scripts/smoke-test.mjs` — uji fungsional otomatis
