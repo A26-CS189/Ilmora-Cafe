@@ -1,0 +1,24 @@
+Matriks Resep: qty bahan per 1 porsi menu (dari sheet Resep_Per_Menu file sumber),,,,,,,,,,,,,,,,,,,,,,,
+,Satuan,g,ml,g,ml,g,g,pcs,ml,ml,g,ml,g,g,ml,g,g,g,g,g,ml,g,pcs
+Menu_ID,Nama Menu,Biji kopi,Air,Es batu,Susu segar,Susu kental manis,Gula pasir,Kertas filter V60,Sirup gula aren,Sirup caramel,Bubuk matcha,Simple syrup,Puree alpukat,Saus cokelat,Sirup hazelnut,Bubuk cokelat,Bubuk red velvet,Bubuk green tea,Teh melati kering,Teh hitam kering,Sirup leci,Buah leci,Mini butter croissant siap panggang
+COF001,Americano,18,150,120,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-
+COF002,Cappuccino,18,-,-,150,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-
+COF003,Coffee Latte,18,-,120,180,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-
+COF004,Vietnam Drip,20,120,120,-,30,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-
+COF005,Tubruk,12,180,-,-,-,8,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-
+COF006,V60,15,225,-,-,-,-,1,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-
+COF007,Kopi Susu Aren,18,-,120,100,-,-,-,25,-,-,-,-,-,-,-,-,-,-,-,-,-,-
+COF008,Kopi Susu Caramel,18,-,120,100,-,-,-,-,20,-,-,-,-,-,-,-,-,-,-,-,-,-
+COF009,Kopi Susu Matcha,18,-,120,100,-,-,-,-,-,4,15,-,-,-,-,-,-,-,-,-,-,-
+COF010,Kopi Susu Avocado,18,-,120,100,-,-,-,-,-,-,15,30,-,-,-,-,-,-,-,-,-,-
+COF011,Kopi Susu Mocha,18,-,120,100,-,-,-,-,-,-,-,-,20,-,-,-,-,-,-,-,-,-
+COF012,Kopi Susu Hazelnut,18,-,120,100,-,-,-,-,-,-,-,-,-,20,-,-,-,-,-,-,-,-
+NCF001,Chocolate,-,-,120,180,-,-,-,-,-,-,10,-,-,-,25,-,-,-,-,-,-,-
+NCF002,Red Velvet,-,-,120,180,-,-,-,-,-,-,10,-,-,-,-,25,-,-,-,-,-,-
+NCF003,Green Tea,-,-,120,180,-,-,-,-,-,-,15,-,-,-,-,-,8,-,-,-,-,-
+NCF004,Caramel,-,-,120,180,-,-,-,-,25,-,-,-,-,-,-,-,-,-,-,-,-,-
+NCF005,Hazelnut,-,-,120,180,-,-,-,-,-,-,-,-,-,20,-,-,-,-,-,-,-,-
+NCF006,Avocado (Ice Blend),-,-,150,150,25,-,-,-,-,-,-,60,-,-,-,-,-,-,-,-,-,-
+NCF007,Jasmine Tea,-,200,120,-,-,-,-,-,-,-,10,-,-,-,-,-,-,4,-,-,-,-
+NCF008,Lychee Tea,-,180,120,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,3,25,20,-
+PAS001,Butter Croissant (4 pcs),-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,-,4
