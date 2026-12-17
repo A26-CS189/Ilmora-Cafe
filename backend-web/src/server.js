@@ -11,6 +11,7 @@ import missionRoutes from "./routes/missions.js";
 import rewardRoutes from "./routes/rewards.js";
 import rouletteRoutes from "./routes/roulette.js";
 import recommendationRoutes from "./routes/recommendations.js";
+import chatRoutes from "./routes/chat.js";
 import kasirRoutes from "./routes/kasir.js";
 import adminRoutes from "./routes/admin.js";
 import ingredientRoutes from "./routes/ingredients.js";
@@ -41,6 +42,7 @@ app.use("/api/missions", missionRoutes);
 app.use("/api/rewards", rewardRoutes);
 app.use("/api/roulette", rouletteRoutes);
 app.use("/api/recommendations", recommendationRoutes);
+app.use("/api/chat", chatRoutes);
 app.use("/api/kasir", kasirRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/ingredients", ingredientRoutes);       // stok bahan (kasir/admin)

@@ -92,26 +92,60 @@ tolak sopan (guardrail) dengan `intent: "lainnya"`.
 Angka di bawah dari prototipe lokal Minggu 1 — arah, bukan putusan
 final. Model final dibandingkan ulang pada data DS.
 
-### Rekomendasi (content-based vs popular fallback)
+### Rekomendasi F-08 (data asli DS, branch `data`, 15 Des 2026)
 
-| Konfigurasi | precision@5 | recall@5 |
+Metode sesuai docs/task.md: hybrid lightweight scikit-learn Cosine
+Similarity + popular cold-start fallback; kontrak docs/api-contract.md
+§4 (`POST /ai/recommendations`, strategy `content_based` |
+`popular_fallback`). Katalog dibangun `app/services/catalog.py` dari
+data DS: tag = kategori (`coffee|non|pastry`) + Penyajian resmi
+(Iced/Hot/Blended/Baked), `popularity` = total_qty best seller resmi.
+ID 6 menu Kopi Susu tidak selaras antar-berkas (KSU001–006 vs
+COF007–012) dipetakan via nama menu, 21/21 terpetakan.
+
+Evaluasi leave-last-order-out, 500 order/69 pelanggan, n=42 pelanggan
+yang order terakhirnya memuat menu baru
+(`python scripts/evaluasi_f08.py <folder-data-ds>`):
+
+| Konfigurasi | hit@5 | MRR |
 | --- | --- | --- |
-| Content-based (cosine similarity atas tag) | 0,100 | 0,301 |
-| Popular fallback (member baru) | — | — |
+| Kategori saja | 42,9% | 0,186 |
+| Kategori (bobot 2x) + Penyajian — dipakai | 40,5% | 0,177 |
+| Kategori + Penyajian bobot sama | 35,7% | 0,167 |
+| Populer saja (best seller) | 26,2% | 0,105 |
 
-Dipakai: content-based untuk member berriwayat, fallback populer untuk
-member baru. Precision rendah karena data sintetis berpola acak.
+Bobot kategori 2x dipilih sebagai kompromi akurasi vs alasan
+rekomendasi yang bisa dijelaskan (tag Penyajian resmi). Fallback member
+baru = urutan best seller resmi (Americano, Kopi Susu Aren, Jasmine
+Tea, Coffee Latte, Cappuccino). Catatan integrasi: data DS belum punya
+member_id unik (pelanggan = nama depan); kontrak `member_id` tetap
+string sehingga backend-web tinggal mengirim member_code aslinya.
 
-### Forecasting (MA7 vs regresi linear, hold-out 7 hari terakhir)
+### Forecasting F-09 (kandidat docs, backtest data DS asli)
 
-| Konfigurasi | MAE total porsi | MAE porsi kopi |
+Pemakaian bahan diturunkan dari `detail_order` x BOM resep DS
+(`app/services/ingredients.py`), diagregasi mingguan (seri harian
+sparse, ±6,2 unit/hari). Kandidat sesuai docs/task.md dibandingkan
+dengan backtest walk-forward 4 minggu terakhir (latih s.d. akhir
+Oktober 2026, uji November; 22 bahan, n=88 bahan-minggu;
+`python scripts/evaluasi_f09.py <folder-data-ds>`):
+
+| Konfigurasi | WAPE agregat | MAE per bahan-minggu |
 | --- | --- | --- |
-| MA7 (rata-rata bergerak 7 hari) | 3,41 | 1,27 |
-| Regresi linear (indeks hari) | 3,41 | 1,42 |
+| Ridge lag-features (scikit-learn) — terpilih | 0,404 | 186,68 |
+| Rata-rata 4 minggu terakhir (baseline) | 0,413 | 190,80 |
+| Holt-Winters (statsmodels) | 0,418 | 193,15 |
 
-Dipakai: **MA7** — seri pada total porsi, lebih baik pada kopi, dan tidak
-mengekstrapolasi tren acak. Rencana: bandingkan lagi dengan Holt-Winters
-(statsmodels) begitu data DS tiba.
+Metode dipilih otomatis per request dari WAPE backtest terendah pada
+riwayat yang masuk. WAPE ±40% jujur apa adanya: volume transaksi
+kecil membuat kebutuhan mingguan per bahan bergejolak.
+
+**Stok awal DUMMY:** data DS belum punya stok awal bahan, jadi stok
+contoh diturunkan dari laju pemakaian rata-rata asli (sebagian bahan
+kritis <=2 hari, sebagian warning <=7 hari) agar alert terpicu untuk
+demo — ini BUKAN stok asli kafe. Ganti payload `current_stocks`
+dengan stok sebenarnya begitu tersedia; model tidak berubah.
+Alert: `CRITICAL` <=2 hari, `WARNING` <=7 hari (kontrak §4).
 
 ### Chatbot intent (Naive Bayes vs TF-IDF centroid, 80 contoh, 16 uji)
 
