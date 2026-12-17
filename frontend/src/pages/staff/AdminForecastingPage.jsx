@@ -1,8 +1,20 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { AlertTriangle, CheckCircle2, Info } from "lucide-react";
 import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Input } from "../../components/ui/primitives";
+import { BackendLoginForm } from "../../components/BackendLoginForm";
+import { getForecast, hasBackendToken } from "../../services/api";
 import { useLoyalty } from "../../services/loyaltyStore";
+
+// Bentuk item forecasts dari backend-ai belum dirinci di kontrak, jadi
+// tampilkan defensif: nama bahan + field skalar apa adanya.
+function forecastDetail(f) {
+  const skip = new Set(["ingredient_id", "name", "daily", "series", "forecast_daily"]);
+  return Object.entries(f || {})
+    .filter(([k, v]) => !skip.has(k) && (typeof v === "number" || typeof v === "string"))
+    .map(([k, v]) => `${k}: ${typeof v === "number" ? Number(v.toFixed(2)) : v}`)
+    .join(" · ");
+}
 
 function evaluateStockStatus(ing) {
   const daysRemaining = ing.avgDailyUsage > 0 ? Number((ing.currentStock / ing.avgDailyUsage).toFixed(1)) : 99;
@@ -17,6 +29,44 @@ export function AdminForecastingPage() {
   const [stockDrafts, setStockDrafts] = useState(() =>
     Object.fromEntries(ingredients.map((i) => [i.id, String(i.currentStock)]))
   );
+  // status: "no-token" | "loading" | "ok" | "error"
+  const [api, setApi] = useState({
+    status: "no-token",
+    forecasts: [],
+    alerts: [],
+    summary: null,
+    error: "",
+  });
+
+  const loadForecast = useCallback(async () => {
+    if (!hasBackendToken()) {
+      setApi({ status: "no-token", forecasts: [], alerts: [], summary: null, error: "" });
+      return;
+    }
+    setApi((prev) => ({ ...prev, status: "loading", error: "" }));
+    try {
+      const data = await getForecast(7);
+      setApi({
+        status: "ok",
+        forecasts: data.forecasts,
+        alerts: data.critical_alerts,
+        summary: data.manager_summary,
+        error: "",
+      });
+    } catch (err) {
+      setApi({
+        status: "error",
+        forecasts: [],
+        alerts: [],
+        summary: null,
+        error: err?.message || "Gagal memuat forecast dari backend.",
+      });
+    }
+  }, []);
+
+  useEffect(() => {
+    loadForecast();
+  }, [loadForecast]);
 
   useEffect(() => {
     setStockDrafts(Object.fromEntries(ingredients.map((i) => [i.id, String(i.currentStock)])));
@@ -39,18 +89,100 @@ export function AdminForecastingPage() {
 
   return (
     <div className="space-y-6">
-      {/* Honest MVP Simulation Notice (antislop R-36 / R-38) */}
+      {/* Sumber forecast dinyatakan terbuka: API backend atau simulasi seed */}
       <div className="rounded-2xl border border-primary/20 bg-primary-soft/70 px-4 py-3 flex items-start gap-3 text-xs text-espresso">
         <Info className="w-4 h-4 text-primary shrink-0 mt-0.5" aria-hidden="true" />
-        <div>
-          <p className="font-jakarta font-bold text-primary-dark">
-            Mode Simulasi UI MVP (Fase 2 AI FastAPI Belum Terhubung)
-          </p>
-          <p className="text-mutedslate mt-0.5">
-            Grafik di bawah menampilkan data simulasi kebutuhan mingguan. Anda dapat mengubah stok aktual untuk menguji pemicu peringatan stok kritis 1-2 hari secara langsung.
-          </p>
+        <div className="space-y-2.5 flex-1">
+          <div>
+            <p className="font-jakarta font-bold text-primary-dark">
+              {api.status === "ok"
+                ? "Sumber: API backend (GET /api/admin/forecast)"
+                : api.status === "loading"
+                ? "Memuat forecast dari API backend…"
+                : "Mode Simulasi Data Lokal (Fallback)"}
+            </p>
+            <p className="text-mutedslate mt-0.5">
+              {api.status === "ok"
+                ? "Tabel forecast dan alert di bawah berasal dari backend. Grafik simulasi lokal tetap ditampilkan di bawahnya untuk uji alert manual."
+                : api.status === "error"
+                ? `API backend gagal dihubungi (${api.error}) Grafik dan tabel di bawah adalah simulasi data lokal.`
+                : api.status === "loading"
+                ? "Menghubungi backend; bila gagal, simulasi data lokal ditampilkan sebagai fallback."
+                : "Belum login backend sebagai admin, jadi grafik di bawah adalah simulasi data lokal. Login backend di bawah untuk forecast dari API."}
+            </p>
+          </div>
+          <BackendLoginForm roleHint="admin" onAuthenticated={loadForecast} />
         </div>
       </div>
+
+      {/* Forecast + alert dari API backend */}
+      {api.status === "ok" && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Forecast 7 Hari dari API Backend</CardTitle>
+            <CardDescription>
+              {api.summary || "Hasil GET /api/admin/forecast?horizon_days=7."}
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {api.alerts.length > 0 ? (
+              <div
+                role="alert"
+                className="rounded-2xl border border-danger/35 bg-danger-soft/60 p-4 flex items-start gap-3"
+              >
+                <AlertTriangle className="w-5 h-5 text-danger shrink-0 mt-0.5" aria-hidden="true" />
+                <div className="text-xs text-danger-foreground">
+                  <p className="font-jakarta font-bold text-sm">Alert Stok dari API</p>
+                  <p className="mt-0.5">
+                    {api.alerts
+                      .map(
+                        (a) =>
+                          `${a.name || a.ingredient_id}${
+                            a.estimated_days_remaining != null
+                              ? ` (${a.estimated_days_remaining} hari tersisa)`
+                              : ""
+                          }${a.severity ? ` [${a.severity}]` : ""}`
+                      )
+                      .join(" · ")}
+                  </p>
+                </div>
+              </div>
+            ) : (
+              <p className="text-xs text-mutedslate">API tidak melaporkan alert stok kritis.</p>
+            )}
+
+            {api.forecasts.length > 0 ? (
+              <div className="overflow-x-auto">
+                <table className="w-full text-xs text-espresso">
+                  <thead>
+                    <tr className="text-left border-b border-primary/15">
+                      <th className="py-2 pr-3 font-jakarta">Bahan</th>
+                      <th className="py-2 font-jakarta">Detail Forecast API</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {api.forecasts.map((f, idx) => (
+                      <tr key={f.ingredient_id || idx} className="border-b border-primary/10">
+                        <td className="py-2 pr-3 font-semibold whitespace-nowrap">
+                          {f.name || f.ingredient_id || `Bahan ${idx + 1}`}
+                        </td>
+                        <td className="py-2 text-mutedslate tabular-nums">
+                          {forecastDetail(f) || "—"}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <p className="text-xs text-mutedslate">
+                API tidak mengembalikan baris forecast (mis. backend-ai nonaktif; hanya alert
+                stok minimum dari database).
+              </p>
+            )}
+          </CardContent>
+        </Card>
+      )}
 
       {/* Peringatan Stok Kritis 1-2 Hari */}
       {criticalItems.length > 0 ? (

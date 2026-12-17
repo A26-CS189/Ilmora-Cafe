@@ -1,488 +1,702 @@
-import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
-import {
-  INITIAL_ACHIEVEMENTS,
-  INITIAL_BATTLE_PASS,
-  INITIAL_INGREDIENTS_FORECAST,
-  INITIAL_MEMBERS,
-  INITIAL_MISSIONS,
-  INITIAL_OPERATIONAL_CLOSINGS,
-  INITIAL_PROMOS,
-  INITIAL_REWARDS,
-  INITIAL_ROULETTE_PRIZES,
-  INITIAL_STAFFS,
-  INITIAL_TRANSACTIONS,
-  INITIAL_VOUCHERS,
-  MENU_CATALOG
-} from "../data/seedData";
-import {
-  calculateRecipeNeeds,
-  convertToBaseUnit,
-  fmtDate,
-  formatBaseQuantity,
-  formatIngredientEquivalent,
-  getDefaultConversion,
-  isVoucherExpired,
-  parseIlmoraQR,
-  tierFromXp,
-  uid
-} from "../lib/utils";
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { api, getToken, setToken, setUnauthorizedHandler } from "./api";
+import { convertToBaseUnit, fmtDate, parseIlmoraQR, uid } from "../lib/utils";
 
-const STORAGE_KEY = "ilmora_loyalty_portal_v2";
+// Store ini adalah satu-satunya lapisan yang berbicara dengan backend (REST API).
+// Halaman membaca state secara reaktif; aksi mutasi berjalan asinkron (await) ke backend-web.
 export const ROULETTE_SPIN_COST = 50;
 
-function forecastUnitFromPurchase(purchaseUnit) {
-  if (purchaseUnit === "liter") return "L";
-  return purchaseUnit || "pcs";
+const STAFF_META_STORAGE_KEY = "ilmora_staff_meta_v1";
+
+function loadStaffMeta() {
+  try {
+    const raw = localStorage.getItem(STAFF_META_STORAGE_KEY);
+    if (!raw) return { ingredientMeta: {}, operationalClosings: [] };
+    const parsed = JSON.parse(raw);
+    return {
+      ingredientMeta: parsed?.ingredientMeta || {},
+      operationalClosings: Array.isArray(parsed?.operationalClosings) ? parsed.operationalClosings : []
+    };
+  } catch {
+    return { ingredientMeta: {}, operationalClosings: [] };
+  }
 }
 
-function buildDefaultDailySeries(dailyEstimate = 1) {
-  const days = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"];
-  return days.map((day) => ({ day, forecast: Number(dailyEstimate.toFixed(2)) }));
+function saveStaffMeta(meta) {
+  try {
+    localStorage.setItem(STAFF_META_STORAGE_KEY, JSON.stringify(meta));
+  } catch {
+    /* abaikan jika storage penuh */
+  }
 }
 
-function normalizeIngredient(ing) {
-  const seedMatch = INITIAL_INGREDIENTS_FORECAST.find((s) => s.id === ing.id);
-  const purchaseUnit = ing.purchaseUnit || seedMatch?.purchaseUnit || (ing.unit === "L" ? "liter" : ing.unit || "pcs");
-  const baseUnit = ing.baseUnit || seedMatch?.baseUnit || (purchaseUnit === "liter" ? "ml" : purchaseUnit === "kg" ? "gram" : "pcs");
-  const conversionFactor = Math.max(
-    1,
-    Number(ing.conversionFactor ?? seedMatch?.conversionFactor ?? getDefaultConversion(purchaseUnit, baseUnit)) || 1
-  );
-  const stockBase =
-    ing.stockBase !== undefined
-      ? Math.max(0, Number(ing.stockBase) || 0)
-      : convertToBaseUnit(ing.currentStock ?? seedMatch?.currentStock ?? 0, conversionFactor);
-  const minStockBase =
-    ing.minStockBase !== undefined
-      ? Math.max(0, Number(ing.minStockBase) || 0)
-      : seedMatch?.minStockBase ?? convertToBaseUnit(1, conversionFactor);
-  const currentStock = Number((stockBase / conversionFactor).toFixed(2));
-  const unit = ing.unit || seedMatch?.unit || forecastUnitFromPurchase(purchaseUnit);
+function forecastUnitFromPurchase(purchaseUnit, baseUnit) {
+  if (purchaseUnit === "liter" || baseUnit === "ml") return "L";
+  if (purchaseUnit === "kg" || baseUnit === "gram") return "kg";
+  return baseUnit || "pcs";
+}
+
+function inferUnits(dbUnit, meta = {}) {
+  const baseUnit = meta.baseUnit || dbUnit || "gram";
+  const purchaseUnit =
+    meta.purchaseUnit ||
+    (baseUnit === "ml" ? "liter" : baseUnit === "gram" ? "kg" : "pcs");
+  const conversionFactor =
+    Number(meta.conversionFactor) > 0
+      ? Number(meta.conversionFactor)
+      : purchaseUnit === "liter" || purchaseUnit === "kg"
+        ? 1000
+        : 1;
+  return { baseUnit, purchaseUnit, conversionFactor };
+}
+
+const EMPTY_PASS = {
+  id: null,
+  name: "",
+  description: "",
+  startDate: "",
+  endDate: "",
+  maxLevel: 10,
+  xpPerLevel: 250,
+  isActive: true,
+  tiers: []
+};
+
+const DEFAULT_STATE = {
+  session: null,
+  customerSession: null,
+  staffs: [],
+  members: [],
+  menus: [],
+  battlePass: EMPTY_PASS,
+  missions: [],
+  achievements: [],
+  rewards: [],
+  roulettePrizes: [],
+  vouchers: [],
+  rouletteLogs: [],
+  promos: [],
+  transactions: [],
+  ingredients: [],
+  ingredientLogs: [],
+  operationalClosings: [],
+  conversionRatio: { idrPerUnit: 1000, pointsPerUnit: 1, xpPerUnit: 2 }
+};
+
+// ---------- Pemetaan respons API (snake_case) -> bentuk data yang dipakai halaman ----------
+const ms = (iso) => (iso ? Date.parse(iso) : null);
+const dateOnly = (v) => (v ? String(v).slice(0, 10) : "");
+
+const mapMember = (m) => ({
+  id: m.member_code,
+  name: m.name,
+  email: m.email || "",
+  phone: m.phone || "-",
+  tier: m.tier || "Bronze",
+  points: m.points ?? 0,
+  xp: m.xp ?? 0,
+  passXp: m.pass_xp ?? 0,
+  dailyXp: m.daily_xp ?? 0,
+  monthlyXp: m.monthly_xp ?? 0,
+  visits: m.visits ?? 0,
+  joinDate: m.joined_at ? fmtDate(ms(m.joined_at)) : "-",
+  active: m.is_active !== false,
+  claimedTierIds: [],
+  missionProgress: {},
+  unlockedAchievements: []
+});
+
+const mapMenu = (m, ratio, recipe = []) => ({
+  id: String(m.id),
+  cat: m.category,
+  name: m.name,
+  desc: m.description || "",
+  price: Number(m.price),
+  poin: Math.floor(Number(m.price) / Math.max(1, ratio.idrPerUnit)) * ratio.pointsPerUnit,
+  popularRank: m.popular_rank ?? 99,
+  img: m.image_url || "",
+  recipe
+});
+
+const mapPromo = (p) => ({
+  id: String(p.id),
+  tag: p.tag || "Promo",
+  code: p.code,
+  title: p.title,
+  desc: p.description || "",
+  bonusPoints: p.bonus_points || 0,
+  startDate: dateOnly(p.start_date),
+  expiresAt: dateOnly(p.end_date),
+  isActive: p.is_active !== false
+});
+
+const mapTier = (t) => ({
+  id: String(t.id),
+  level: t.level,
+  requiredXp: t.required_xp,
+  rewardType: t.reward_type,
+  rewardLabel: t.reward_label,
+  rewardValue: t.reward_value
+});
+
+const mapPass = (p) => ({
+  id: String(p.id),
+  name: p.name,
+  description: p.description || "",
+  startDate: dateOnly(p.start_date),
+  endDate: dateOnly(p.end_date),
+  maxLevel: p.max_level,
+  xpPerLevel: p.xp_per_level,
+  isActive: p.is_active !== false,
+  tiers: (p.tiers || []).map(mapTier)
+});
+
+const mapMission = (m, passId = null) => ({
+  id: String(m.id),
+  passId,
+  cadence: m.cadence,
+  title: m.title,
+  desc: m.description || "",
+  ruleType: m.rule_type,
+  targetValue: m.target_value,
+  rewardPoints: m.reward_points,
+  rewardXp: m.reward_xp,
+  isActive: m.is_active !== false
+});
+
+const mapReward = (r) => ({
+  id: String(r.id),
+  name: r.name,
+  cost: r.points_cost,
+  validDays: r.valid_days,
+  isActive: r.is_active !== false
+});
+
+const mapPrize = (p) => ({
+  id: String(p.id),
+  label: p.label,
+  type: p.prize_type,
+  value: p.value,
+  weight: p.weight,
+  colorHex: p.color_hex || "#286B80",
+  textColor: p.text_color || "#FFFFFF",
+  isActive: p.is_active !== false
+});
+
+const mapVoucher = (v, memberId) => ({
+  id: String(v.id ?? v.code),
+  code: v.code,
+  qrPayload: `ILMORA-VOUCHER:${v.code}`,
+  label: v.label,
+  memberId: v.member_code || memberId || null,
+  memberName: v.member_name || "",
+  sourceType: v.source,
+  used: Boolean(v.used_at),
+  expiresAt: ms(v.expires_at),
+  usedAt: ms(v.used_at),
+  redeemedBy: v.redeemed_by || null
+});
+
+const mapTx = (t, memberId, memberName) => ({
+  id: String(t.id),
+  receiptNo: t.receipt_no,
+  memberId: t.member_code || memberId || null,
+  memberName: t.member_name || memberName || "Pelanggan Non-Member",
+  isGuest: t.is_guest === true,
+  itemsSummary: t.items_summary,
+  amount: Number(t.amount),
+  pointsEarned: t.points_earned,
+  xpEarned: t.xp_earned,
+  cashierName: t.cashier_name,
+  createdAt: ms(t.created_at)
+});
+
+const mapAchievement = (a) => ({
+  id: a.code,
+  title: a.title,
+  desc: a.description || "",
+  badge: a.badge || ""
+});
+
+const mapStaff = (s, i) => ({
+  id: String(s.id),
+  code: String(i + 1).padStart(2, "0"),
+  name: s.name,
+  email: s.email,
+  role: s.role,
+  active: s.is_active !== false,
+  servedCount: s.served_count || 0
+});
+
+const mapIngredient = (raw, forecastItem = null, meta = {}) => {
+  const id = String(raw.id);
+  const { baseUnit, purchaseUnit, conversionFactor } = inferUnits(raw.unit, meta);
+  const stockBase = Number(raw.current_stock ?? 0);
+  const minStockBase = Number(raw.min_stock ?? 0);
+  const factor = forecastItem?.factor || conversionFactor;
 
   return {
-    ...seedMatch,
-    ...ing,
-    category: ing.category || seedMatch?.category || "Umum",
-    unit,
+    id,
+    name: raw.name,
+    category: meta.category || "Umum",
     purchaseUnit,
     baseUnit,
     conversionFactor,
     stockBase,
     minStockBase,
-    currentStock,
-    avgDailyUsage: Number(ing.avgDailyUsage ?? seedMatch?.avgDailyUsage ?? 1) || 1,
-    weeklyNeedEstimate: Number(ing.weeklyNeedEstimate ?? seedMatch?.weeklyNeedEstimate ?? 7) || 7,
-    dailySeries: Array.isArray(ing.dailySeries) && ing.dailySeries.length > 0
-      ? ing.dailySeries
-      : seedMatch?.dailySeries || buildDefaultDailySeries(1)
+    unit: forecastItem?.unit || forecastUnitFromPurchase(purchaseUnit, baseUnit),
+    factor,
+    minStock: forecastItem?.min_stock ?? Number((minStockBase / factor).toFixed(2)),
+    currentStock: forecastItem?.current_stock ?? Number((stockBase / factor).toFixed(2)),
+    avgDailyUsage: forecastItem?.avg_daily_usage ?? 0,
+    weeklyNeedEstimate: forecastItem?.weekly_need_estimate ?? 0,
+    daysLeft: forecastItem?.days_left ?? null,
+    lowStock: Boolean(raw.low_stock ?? forecastItem?.low_stock),
+    dailySeries: forecastItem?.daily_series ?? []
   };
-}
+};
 
-function normalizeLoadedState(rawSaved) {
-  if (!rawSaved) return DEFAULT_STATE;
-  const merged = { ...DEFAULT_STATE, ...rawSaved };
-  const isLegacySchema = !Array.isArray(rawSaved.ingredientLogs);
+const mapIngredientLog = (sm, ing) => ({
+  id: String(sm.id),
+  ingredientId: ing.id,
+  ingredientName: ing.name,
+  baseUnit: ing.baseUnit,
+  type: sm.type === "in" ? "restock" : sm.type === "out" ? "usage" : "opname",
+  deltaBase: Number(sm.qty || 0),
+  afterBase: ing.stockBase,
+  note: sm.note || sm.reference || "Mutasi stok",
+  actorName: sm.by_user || "Staf",
+  createdAt: ms(sm.created_at) || Date.now()
+});
 
-  let normalizedIngredients = (merged.ingredients || INITIAL_INGREDIENTS_FORECAST).map(normalizeIngredient);
-  if (isLegacySchema) {
-    const existingIds = new Set(normalizedIngredients.map((i) => i.id));
-    for (const seedIng of INITIAL_INGREDIENTS_FORECAST) {
-      if (!existingIds.has(seedIng.id)) {
-        normalizedIngredients.push(normalizeIngredient(seedIng));
-      }
-    }
-  }
+const mapSession = (u) => ({
+  id: String(u.id),
+  name: u.name,
+  email: u.email,
+  role: u.role,
+  code: String(u.id).padStart(2, "0")
+});
 
-  const normalizedMenus = (merged.menus || MENU_CATALOG).map((m) => {
-    if (Array.isArray(m.recipe)) return m;
-    const seedMenu = MENU_CATALOG.find((sm) => sm.id === m.id);
-    return { ...m, recipe: seedMenu?.recipe || [] };
-  });
-
-  const normalizedMembers = (merged.members || INITIAL_MEMBERS).map((m) => ({
-    ...m,
-    pass: m.pass || "member123"
-  }));
-
-  const normalizedStaffs = (merged.staffs || INITIAL_STAFFS).map((s) => ({
-    ...s,
-    pass: s.pass || (s.role === "admin" ? "admin123" : "kasir123")
-  }));
-
-  return {
-    ...merged,
-    members: normalizedMembers,
-    staffs: normalizedStaffs,
-    ingredients: normalizedIngredients,
-    menus: normalizedMenus,
-    ingredientLogs: Array.isArray(merged.ingredientLogs) ? merged.ingredientLogs : [],
-    operationalClosings: Array.isArray(merged.operationalClosings)
-      ? merged.operationalClosings
-      : INITIAL_OPERATIONAL_CLOSINGS
+const boardToMembers = (daily, monthly) => {
+  const map = new Map();
+  const put = (e, key) => {
+    const cur = map.get(e.member_code) || {
+      id: e.member_code,
+      name: e.name,
+      email: "",
+      phone: "-",
+      tier: e.tier,
+      points: 0,
+      xp: 0,
+      passXp: 0,
+      dailyXp: 0,
+      monthlyXp: 0,
+      visits: e.visits,
+      joinDate: "-",
+      active: true,
+      claimedTierIds: [],
+      missionProgress: {},
+      unlockedAchievements: []
+    };
+    cur[key] = e.xp;
+    cur.xp = Math.max(cur.xp, e.xp);
+    map.set(e.member_code, cur);
   };
-}
-
-function loadInitialState() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) return JSON.parse(raw);
-  } catch {
-    // fallback to default
-  }
-  return null;
-}
-
-const DEFAULT_STATE = {
-  session: null,
-  customerSession: null,
-  staffs: INITIAL_STAFFS,
-  members: INITIAL_MEMBERS,
-  menus: MENU_CATALOG,
-  battlePass: INITIAL_BATTLE_PASS,
-  missions: INITIAL_MISSIONS,
-  achievements: INITIAL_ACHIEVEMENTS,
-  rewards: INITIAL_REWARDS,
-  roulettePrizes: INITIAL_ROULETTE_PRIZES,
-  vouchers: INITIAL_VOUCHERS,
-  rouletteLogs: [],
-  promos: INITIAL_PROMOS,
-  transactions: INITIAL_TRANSACTIONS,
-  ingredients: INITIAL_INGREDIENTS_FORECAST,
-  ingredientLogs: [],
-  operationalClosings: INITIAL_OPERATIONAL_CLOSINGS,
-  conversionRatio: {
-    idrPerUnit: 1000,
-    pointsPerUnit: 1,
-    xpPerUnit: 2
-  }
+  daily.entries.forEach((e) => put(e, "dailyXp"));
+  monthly.entries.forEach((e) => put(e, "monthlyXp"));
+  return [...map.values()];
 };
 
 const LoyaltyContext = createContext(null);
 
 export function LoyaltyProvider({ children }) {
-  const saved = useMemo(() => loadInitialState(), []);
-  const [state, setState] = useState(() => normalizeLoadedState(saved));
+  const initialMeta = useMemo(() => loadStaffMeta(), []);
+  const [state, setState] = useState(() => ({
+    ...DEFAULT_STATE,
+    operationalClosings: initialMeta.operationalClosings
+  }));
+  const [booting, setBooting] = useState(true);
   const [toasts, setToasts] = useState([]);
+  const ratioRef = useRef(DEFAULT_STATE.conversionRatio);
+  const roleRef = useRef(null);
+  const staffMetaRef = useRef(initialMeta);
 
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch {
-      // ignore storage quota errors
-    }
-  }, [state]);
+  const persistMeta = useCallback((updater) => {
+    const nextMeta = updater(staffMetaRef.current);
+    staffMetaRef.current = nextMeta;
+    saveStaffMeta(nextMeta);
+    return nextMeta;
+  }, []);
 
   const pushToast = (message, variant = "success") => {
     const id = uid("toast");
     setToasts((prev) => [...prev, { id, message, variant }]);
-    setTimeout(() => {
-      setToasts((prev) => prev.filter((t) => t.id !== id));
-    }, 3800);
+    setTimeout(() => setToasts((prev) => prev.filter((t) => t.id !== id)), 3800);
   };
 
-  // --- STAFF AUTH ---
-  const loginStaff = (email, password) => {
-    const cleanEmail = String(email || "").trim().toLowerCase();
-    const cleanPass = String(password || "");
-    if (!cleanEmail || !cleanPass) {
+  const patch = (partial) => setState((prev) => ({ ...prev, ...partial }));
+
+  const call = async (path, opts) => {
+    try {
+      return { ok: true, data: await api(path, opts) };
+    } catch (e) {
+      return { ok: false, error: e.message, code: e.code, status: e.status };
+    }
+  };
+
+  // ---------- Hidrasi data ----------
+  const hydratePublic = useCallback(async () => {
+    const [settings, menus, promos, pass, prizes, daily, monthly] = await Promise.all([
+      api("/api/settings"),
+      api("/api/menu"),
+      api("/api/promos"),
+      api("/api/battle-pass/active").catch(() => null),
+      api("/api/roulette/prizes"),
+      api("/api/leaderboard?period=daily"),
+      api("/api/leaderboard?period=monthly")
+    ]);
+    ratioRef.current = settings.conversion;
+    patch({
+      conversionRatio: settings.conversion,
+      menus: menus.map((m) => mapMenu(m, settings.conversion)),
+      promos: promos.map(mapPromo),
+      battlePass: pass ? mapPass(pass) : EMPTY_PASS,
+      roulettePrizes: prizes.prizes.map(mapPrize),
+      members: boardToMembers(daily, monthly)
+    });
+  }, []);
+
+  const hydrateCustomer = useCallback(async () => {
+    const [dash, pass, rewards, vouchers, txs, ach, hist, daily, monthly] = await Promise.all([
+      api("/api/me/dashboard"),
+      api("/api/battle-pass/active"),
+      api("/api/rewards"),
+      api("/api/me/vouchers"),
+      api("/api/me/transactions?limit=100"),
+      api("/api/me/achievements"),
+      api("/api/roulette/history"),
+      api("/api/leaderboard?period=daily"),
+      api("/api/leaderboard?period=monthly")
+    ]);
+    const me = {
+      ...mapMember(dash.profile),
+      claimedTierIds: pass.tiers.filter((t) => t.status === "claimed").map((t) => String(t.id)),
+      missionProgress: Object.fromEntries(
+        pass.missions.map((m) => [String(m.id), { current: m.progress, claimed: m.status === "claimed" }])
+      ),
+      unlockedAchievements: ach.filter((a) => a.unlocked).map((a) => a.code)
+    };
+    const others = boardToMembers(daily, monthly).filter((m) => m.id !== me.id);
+    patch({
+      members: [me, ...others],
+      battlePass: mapPass(pass),
+      missions: pass.missions.map((m) => mapMission(m, String(pass.id))),
+      rewards: rewards.map(mapReward),
+      vouchers: vouchers.map((v) => mapVoucher(v, me.id)),
+      transactions: txs.map((t) => mapTx(t, me.id, me.name)),
+      achievements: ach.map(mapAchievement),
+      rouletteLogs: hist.map((h) => ({
+        id: String(h.id),
+        memberId: me.id,
+        prizeId: String(h.prize_id),
+        label: h.label,
+        type: h.prize_type,
+        value: h.value,
+        colorHex: h.color_hex || "#286B80",
+        textColor: "#FFFFFF",
+        createdAt: ms(h.spun_at)
+      })),
+      promos: dash.promos.map(mapPromo)
+    });
+  }, []);
+
+  const hydrateStaff = useCallback(async (role) => {
+    const isAdmin = role === "admin";
+    const [members, txs, vouchers, rawIngredients, recipeSummaries, rawMenus] = await Promise.all([
+      api("/api/kasir/members"),
+      api("/api/kasir/transactions?limit=1000"),
+      api("/api/kasir/vouchers"),
+      api("/api/ingredients").catch(() => []),
+      api("/api/recipes").catch(() => []),
+      api("/api/menu").catch(() => null)
+    ]);
+
+    // Ambil detail resep per menu aktif yang punya bahan terdaftar
+    const recipeDetails = {};
+    const withRecipe = (recipeSummaries || []).filter((r) => Number(r.ingredient_count) > 0);
+    if (withRecipe.length > 0) {
+      const resolved = await Promise.all(
+        withRecipe.map((r) => api(`/api/recipes/${r.menu_item_id}`).catch(() => null))
+      );
+      for (const rec of resolved) {
+        if (rec?.menu_item_id) {
+          recipeDetails[String(rec.menu_item_id)] = (rec.items || []).map((it) => ({
+            ingredientId: String(it.ingredient_id),
+            amount: Number(it.qty_per_serving)
+          }));
+        }
+      }
+    }
+
+    const next = {
+      members: members.map(mapMember),
+      transactions: txs.map((t) => mapTx(t)),
+      vouchers: vouchers.map((v) => mapVoucher(v))
+    };
+
+    if (Array.isArray(rawMenus)) {
+      next.menus = rawMenus.map((m) => mapMenu(m, ratioRef.current, recipeDetails[String(m.id)] || []));
+    }
+
+    let forecastById = {};
+    if (isAdmin) {
+      const [staffs, passes, missions, rewards, prizes, promos, forecast] = await Promise.all([
+        api("/api/admin/staff"),
+        api("/api/admin/battle-passes"),
+        api("/api/admin/missions"),
+        api("/api/admin/rewards"),
+        api("/api/admin/roulette-prizes"),
+        api("/api/admin/promos"),
+        api("/api/admin/forecast").catch(() => ({ items: [] }))
+      ]);
+      forecastById = Object.fromEntries((forecast.items || []).map((f) => [String(f.id), f]));
+      const active = passes.find((p) => p.is_active) || passes[0];
+      Object.assign(next, {
+        staffs: staffs.map(mapStaff),
+        battlePass: active ? mapPass(active) : EMPTY_PASS,
+        missions: missions.map((m) => mapMission(m, active ? String(active.id) : null)),
+        rewards: rewards.map(mapReward),
+        roulettePrizes: prizes.map(mapPrize),
+        promos: promos.map(mapPromo)
+      });
+    }
+
+    const metaMap = staffMetaRef.current.ingredientMeta || {};
+    const mappedIngredients = (rawIngredients || []).map((ing) =>
+      mapIngredient(ing, forecastById[String(ing.id)], metaMap[String(ing.id)] || {})
+    );
+    next.ingredients = mappedIngredients;
+
+    if (mappedIngredients.length > 0) {
+      const moveLists = await Promise.all(
+        mappedIngredients.slice(0, 25).map((ing) =>
+          api(`/api/ingredients/${ing.id}/movements`)
+            .then((rows) => rows.map((sm) => mapIngredientLog(sm, ing)))
+            .catch(() => [])
+        )
+      );
+      next.ingredientLogs = moveLists
+        .flat()
+        .sort((a, b) => b.createdAt - a.createdAt || Number(b.id) - Number(a.id))
+        .slice(0, 100);
+    } else {
+      next.ingredientLogs = [];
+    }
+
+    patch(next);
+  }, []);
+
+  const refresh = useCallback(async () => {
+    try {
+      if (roleRef.current === "customer") await hydrateCustomer();
+      else if (roleRef.current === "admin" || roleRef.current === "kasir") await hydrateStaff(roleRef.current);
+      else await hydratePublic();
+    } catch (e) {
+      pushToast(e.message, "error");
+    }
+  }, [hydrateCustomer, hydratePublic, hydrateStaff]);
+
+  const clearSession = useCallback(() => {
+    setToken(null);
+    roleRef.current = null;
+    setState((prev) => ({
+      ...DEFAULT_STATE,
+      menus: prev.menus,
+      promos: prev.promos,
+      battlePass: prev.battlePass,
+      roulettePrizes: prev.roulettePrizes,
+      operationalClosings: prev.operationalClosings,
+      conversionRatio: prev.conversionRatio
+    }));
+  }, []);
+
+  // Pulihkan sesi saat halaman dimuat ulang
+  useEffect(() => {
+    setUnauthorizedHandler(() => {
+      clearSession();
+      pushToast("Sesi berakhir, silakan login kembali.", "error");
+    });
+    (async () => {
+      try {
+        await hydratePublic();
+      } catch (e) {
+        pushToast(e.message, "error");
+      }
+      if (getToken()) {
+        try {
+          const me = await api("/api/auth/me", { silent401: true });
+          if (me.role === "member") {
+            roleRef.current = "customer";
+            await hydrateCustomer();
+            patch({ customerSession: { memberId: me.member_code, email: me.email, role: "customer" } });
+          } else {
+            roleRef.current = me.role;
+            await hydrateStaff(me.role);
+            patch({ session: mapSession(me) });
+          }
+        } catch {
+          clearSession();
+        }
+      }
+      setBooting(false);
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // ---------- AUTH STAF ----------
+  const loginStaff = async (email, password) => {
+    if (!String(email || "").trim() || !String(password || "")) {
       return { ok: false, error: "Email dan kata sandi wajib diisi." };
     }
-    const staff = state.staffs.find(
-      (s) => s.email.toLowerCase() === cleanEmail && s.pass === cleanPass
-    );
-    if (!staff) return { ok: false, error: "Email atau kata sandi staff tidak valid." };
-    if (!staff.active) return { ok: false, error: "Akun staff sedang dinonaktifkan oleh Admin." };
-
-    const session = {
-      id: staff.id,
-      name: staff.name,
-      email: staff.email,
-      role: staff.role,
-      code: staff.code
-    };
-    setState((prev) => ({ ...prev, session }));
-    pushToast(`Masuk sebagai ${staff.name} (${staff.role.toUpperCase()}).`);
+    const r = await call("/api/auth/login", {
+      method: "POST",
+      body: { email: String(email).trim(), password },
+      silent401: true
+    });
+    if (!r.ok) return { ok: false, error: r.status === 401 ? "Email atau kata sandi staff tidak valid." : r.error };
+    if (r.data.user.role === "member") return { ok: false, error: "Email atau kata sandi staff tidak valid." };
+    setToken(r.data.token);
+    roleRef.current = r.data.user.role;
+    const session = mapSession(r.data.user);
+    try {
+      await hydrateStaff(r.data.user.role);
+    } catch (e) {
+      pushToast(e.message, "error");
+    }
+    patch({ session });
+    pushToast(`Masuk sebagai ${session.name} (${session.role.toUpperCase()}).`);
     return { ok: true, session };
   };
 
   const logoutStaff = () => {
-    setState((prev) => ({ ...prev, session: null }));
+    clearSession();
+    hydratePublic().catch(() => {});
     pushToast("Sesi staff ditutup.");
   };
 
-  // --- CUSTOMER AUTH & PROFILE ---
-  const loginCustomer = (email, password) => {
-    const cleanEmail = String(email || "").trim().toLowerCase();
-    const cleanPass = String(password || "");
-    if (!cleanEmail || !cleanPass) {
-      return { ok: false, error: "Email dan kata sandi wajib diisi." };
-    }
-    const member = state.members.find(
-      (m) => m.email.toLowerCase() === cleanEmail && (m.pass || "member123") === cleanPass
-    );
-    if (!member) return { ok: false, error: "Email atau kata sandi member tidak sesuai." };
-    if (member.active === false) return { ok: false, error: "Akun member sedang dinonaktifkan." };
-
-    const customerSession = { memberId: member.id, email: member.email, role: "customer" };
-    setState((prev) => ({ ...prev, customerSession }));
-    pushToast(`Selamat datang kembali, ${member.name}.`);
-    return { ok: true, member };
+  // ---------- AUTH & PROFIL CUSTOMER ----------
+  const startCustomerSession = async (data) => {
+    setToken(data.token);
+    roleRef.current = "customer";
+    await hydrateCustomer();
+    patch({ customerSession: { memberId: data.user.member_code, email: data.user.email, role: "customer" } });
   };
 
-  const registerCustomer = ({ name, email, phone, password }) => {
-    const cleanName = String(name || "").trim();
-    const cleanEmail = String(email || "").trim().toLowerCase();
-    const cleanPhone = String(phone || "").trim();
-    const cleanPass = String(password || "");
-
-    if (!cleanName || !cleanEmail.includes("@") || cleanPass.length < 6) {
-      return { ok: false, error: "Nama lengkap, email valid, dan kata sandi min. 6 karakter wajib diisi." };
+  const loginCustomer = async (email, password) => {
+    if (!String(email || "").trim() || !String(password || "")) {
+      return { ok: false, error: "Email dan kata sandi wajib diisi." };
     }
-    if (state.members.some((m) => m.email.toLowerCase() === cleanEmail)) {
-      return { ok: false, error: "Email sudah terdaftar sebagai member Ilmora Cafe." };
+    const r = await call("/api/auth/login", {
+      method: "POST",
+      body: { email: String(email).trim(), password },
+      silent401: true
+    });
+    if (!r.ok) return { ok: false, error: r.status === 401 ? "Email atau kata sandi member tidak sesuai." : r.error };
+    if (r.data.user.role !== "member") return { ok: false, error: "Email atau kata sandi member tidak sesuai." };
+    try {
+      await startCustomerSession(r.data);
+    } catch (e) {
+      return { ok: false, error: e.message };
     }
+    pushToast(`Selamat datang kembali, ${r.data.user.name}.`);
+    return { ok: true };
+  };
 
-    const nextNum = state.members.length + 1;
-    const newId = `ILM-${String(nextNum).padStart(3, "0")}`;
-    const newMember = {
-      id: newId,
-      name: cleanName,
-      email: cleanEmail,
-      pass: cleanPass,
-      phone: cleanPhone || "-",
-      tier: "Bronze",
-      points: 100,
-      xp: 0,
-      passXp: 0,
-      dailyXp: 0,
-      monthlyXp: 0,
-      visits: 0,
-      joinDate: fmtDate(Date.now()),
-      active: true,
-      claimedTierIds: [],
-      missionProgress: {},
-      unlockedAchievements: ["ach-1"]
-    };
-
-    const customerSession = { memberId: newId, email: cleanEmail, role: "customer" };
-    setState((prev) => ({
-      ...prev,
-      members: [...prev.members, newMember],
-      customerSession
-    }));
-    pushToast(`Pendaftaran berhasil! Bonus +100 Poin untuk member baru (${newId}).`);
-    return { ok: true, member: newMember };
+  const registerCustomer = async ({ name, email, phone, password }) => {
+    const r = await call("/api/auth/register", {
+      method: "POST",
+      silent401: true,
+      body: {
+        name: String(name || "").trim(),
+        email: String(email || "").trim(),
+        phone: String(phone || "").trim(),
+        password: String(password || "")
+      }
+    });
+    if (!r.ok) return { ok: false, error: r.error };
+    try {
+      await startCustomerSession(r.data);
+    } catch (e) {
+      return { ok: false, error: e.message };
+    }
+    pushToast(`Pendaftaran berhasil! Bonus +${r.data.bonus_points} Poin untuk member baru (${r.data.user.member_code}).`);
+    return { ok: true };
   };
 
   const logoutCustomer = () => {
-    setState((prev) => ({ ...prev, customerSession: null }));
+    clearSession();
+    hydratePublic().catch(() => {});
     pushToast("Anda telah keluar dari portal member.");
   };
 
-  const updateCustomerProfile = ({ name, phone }) => {
-    const memberId = state.customerSession?.memberId;
-    if (!memberId) return { ok: false, error: "Sesi member tidak ditemukan." };
-    if (!String(name || "").trim()) {
-      return { ok: false, error: "Nama tampilan tidak boleh kosong." };
-    }
-    setState((prev) => ({
-      ...prev,
-      members: prev.members.map((m) =>
-        m.id === memberId ? { ...m, name: name.trim(), phone: String(phone || "").trim() || "-" } : m
-      )
-    }));
+  const updateCustomerProfile = async ({ name, phone }) => {
+    if (!String(name || "").trim()) return { ok: false, error: "Nama tampilan tidak boleh kosong." };
+    const r = await call("/api/me/profile", {
+      method: "PATCH",
+      body: { name: name.trim(), phone: String(phone || "").trim() }
+    });
+    if (!r.ok) return { ok: false, error: r.error };
+    await refresh();
     pushToast("Profil member berhasil diperbarui.");
     return { ok: true };
   };
 
-  // --- CUSTOMER GAMIFICATION ACTIONS ---
-  const claimMission = (missionId) => {
-    const memberId = state.customerSession?.memberId;
-    const member = state.members.find((m) => m.id === memberId);
-    const mission = state.missions.find((ms) => ms.id === missionId);
-    if (!member || !mission) return { ok: false, error: "Data misi atau member tidak ditemukan." };
-
-    const prog = member.missionProgress?.[missionId] || { current: 0, claimed: false };
-    if (prog.claimed) return { ok: false, error: "Hadiah misi ini sudah diklaim pada periode berjalan." };
-    if (prog.current < mission.targetValue) {
-      return { ok: false, error: "Syarat misi belum terpenuhi." };
+  // ---------- GAMIFIKASI CUSTOMER ----------
+  const claimMission = async (missionId) => {
+    const r = await call(`/api/missions/${missionId}/claim`, { method: "POST" });
+    if (!r.ok) {
+      pushToast(r.error, "error");
+      return { ok: false, error: r.error };
     }
-
-    setState((prev) => ({
-      ...prev,
-      members: prev.members.map((m) => {
-        if (m.id !== memberId) return m;
-        const nextXp = m.xp + mission.rewardXp;
-        return {
-          ...m,
-          points: m.points + mission.rewardPoints,
-          xp: nextXp,
-          passXp: (m.passXp || 0) + mission.rewardXp,
-          dailyXp: (m.dailyXp || 0) + mission.rewardXp,
-          monthlyXp: (m.monthlyXp || 0) + mission.rewardXp,
-          tier: tierFromXp(nextXp),
-          missionProgress: {
-            ...(m.missionProgress || {}),
-            [missionId]: { ...prog, claimed: true }
-          }
-        };
-      })
-    }));
-
-    pushToast(`Misi selesai! +${mission.rewardPoints} Poin dan +${mission.rewardXp} Pass XP masuk ke akun.`);
+    await refresh();
+    pushToast(`Misi selesai! +${r.data.points_awarded} Poin dan +${r.data.xp_awarded} Pass XP masuk ke akun.`);
     return { ok: true };
   };
 
-  const claimBattlePassTier = (tierId) => {
-    const memberId = state.customerSession?.memberId;
-    const member = state.members.find((m) => m.id === memberId);
-    const tier = state.battlePass.tiers.find((t) => t.id === tierId);
-    if (!member || !tier) return { ok: false, error: "Level Battle Pass tidak ditemukan." };
-
-    if ((member.claimedTierIds || []).includes(tierId)) {
-      return { ok: false, error: "Reward level ini sudah pernah diklaim." };
+  const claimBattlePassTier = async (tierId) => {
+    const r = await call(`/api/battle-pass/tiers/${tierId}/claim`, { method: "POST" });
+    if (!r.ok) {
+      pushToast(r.error, "error");
+      return { ok: false, error: r.error };
     }
-    if ((member.passXp || 0) < tier.requiredXp) {
-      return { ok: false, error: `Pass XP belum mencukupi (butuh ${tier.requiredXp} XP).` };
-    }
-
-    let issuedVoucher = null;
-    if (tier.rewardType === "voucher") {
-      issuedVoucher = {
-        id: uid("vc"),
-        code: `ILM-BP${tier.level}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`,
-        label: tier.rewardLabel,
-        memberId: member.id,
-        memberName: member.name,
-        sourceType: "battle_pass",
-        used: false,
-        expiresAt: Date.now() + 21 * 86400000,
-        usedAt: null,
-        redeemedBy: null
-      };
-    }
-
-    setState((prev) => ({
-      ...prev,
-      members: prev.members.map((m) => {
-        if (m.id !== memberId) return m;
-        return {
-          ...m,
-          points: tier.rewardType === "points" ? m.points + Number(tier.rewardValue || 0) : m.points,
-          claimedTierIds: [...(m.claimedTierIds || []), tierId]
-        };
-      }),
-      vouchers: issuedVoucher ? [issuedVoucher, ...prev.vouchers] : prev.vouchers
-    }));
-
-    pushToast(`Reward Level ${tier.level} (${tier.rewardLabel}) berhasil diklaim!`);
-    return { ok: true, voucher: issuedVoucher };
-  };
-
-  const spinRoulette = () => {
-    const memberId = state.customerSession?.memberId;
-    const member = state.members.find((m) => m.id === memberId);
-    if (!member) return { ok: false, error: "Silakan login sebagai member terlebih dahulu." };
-    if (member.points < ROULETTE_SPIN_COST) {
-      return { ok: false, error: `Poin tidak mencukupi. Dibutuhkan ${ROULETTE_SPIN_COST} Poin untuk memutar roda.` };
-    }
-    if (!state.roulettePrizes.length) {
-      return { ok: false, error: "Belum ada segmen hadiah Roulette aktif." };
-    }
-
-    // Server-authoritative weighted selection
-    const totalWeight = state.roulettePrizes.reduce((s, p) => s + Number(p.weight || 1), 0);
-    let roll = Math.random() * totalWeight;
-    let winningIndex = 0;
-    for (let i = 0; i < state.roulettePrizes.length; i++) {
-      roll -= Number(state.roulettePrizes[i].weight || 1);
-      if (roll <= 0) {
-        winningIndex = i;
-        break;
-      }
-    }
-    const prize = state.roulettePrizes[winningIndex];
-    let issuedVoucher = null;
-
-    if (prize.type === "voucher") {
-      issuedVoucher = {
-        id: uid("vc"),
-        code: `ILM-WHL-${Math.random().toString(36).slice(2, 6).toUpperCase()}`,
-        label: prize.label,
-        memberId: member.id,
-        memberName: member.name,
-        sourceType: "roulette",
-        used: false,
-        expiresAt: Date.now() + 14 * 86400000,
-        usedAt: null,
-        redeemedBy: null
-      };
-    }
-
-    const spinEntry = {
-      id: uid("spin"),
-      memberId: member.id,
-      prizeId: prize.id,
-      label: prize.label,
-      type: prize.type,
-      value: prize.value,
-      colorHex: prize.colorHex || "#286B80",
-      textColor: prize.textColor || "#FFFFFF",
-      createdAt: Date.now()
+    await refresh();
+    pushToast(`Reward Level ${r.data.level} (${r.data.reward_label}) berhasil diklaim!`);
+    return {
+      ok: true,
+      voucher: r.data.voucher ? mapVoucher(r.data.voucher, state.customerSession?.memberId) : null
     };
-
-    setState((prev) => ({
-      ...prev,
-      members: prev.members.map((m) => {
-        if (m.id !== memberId) return m;
-        const bonusPts = prize.type === "points" ? Number(prize.value || 0) : 0;
-        return {
-          ...m,
-          points: m.points - ROULETTE_SPIN_COST + bonusPts
-        };
-      }),
-      vouchers: issuedVoucher ? [issuedVoucher, ...prev.vouchers] : prev.vouchers,
-      rouletteLogs: [spinEntry, ...(prev.rouletteLogs || [])].slice(0, 20)
-    }));
-
-    return { ok: true, winningIndex, prize, voucher: issuedVoucher };
   };
 
-  const redeemCatalogReward = (rewardId) => {
-    const memberId = state.customerSession?.memberId;
-    const member = state.members.find((m) => m.id === memberId);
-    const reward = state.rewards.find((r) => r.id === rewardId);
-    if (!member || !reward) return { ok: false, error: "Data reward atau member tidak ditemukan." };
-    if (member.points < reward.cost) {
-      return { ok: false, error: `Poin Anda kurang (${member.points} / ${reward.cost} Poin).` };
+  const spinRoulette = async () => {
+    const r = await call("/api/roulette/spin", { method: "POST" });
+    if (!r.ok) return { ok: false, error: r.error };
+    const voucher = r.data.voucher ? mapVoucher(r.data.voucher, state.customerSession?.memberId) : null;
+    refresh();
+    return { ok: true, winningIndex: r.data.winning_index, prize: mapPrize(r.data.prize), voucher };
+  };
+
+  const redeemCatalogReward = async (rewardId) => {
+    const r = await call(`/api/rewards/${rewardId}/redeem`, { method: "POST" });
+    if (!r.ok) {
+      pushToast(r.error, "error");
+      return { ok: false, error: r.error };
     }
-
-    const voucher = {
-      id: uid("vc"),
-      code: `ILM-CAT-${Math.random().toString(36).slice(2, 6).toUpperCase()}`,
-      label: reward.name,
-      memberId: member.id,
-      memberName: member.name,
-      sourceType: "redeem",
-      used: false,
-      expiresAt: Date.now() + Number(reward.validDays || 14) * 86400000,
-      usedAt: null,
-      redeemedBy: null
-    };
-
-    setState((prev) => ({
-      ...prev,
-      members: prev.members.map((m) =>
-        m.id === memberId ? { ...m, points: m.points - reward.cost } : m
-      ),
-      vouchers: [voucher, ...prev.vouchers]
-    }));
-
-    pushToast(`Penukaran ${reward.name} berhasil. Voucher QR siap dipakai di kasir.`);
-    return { ok: true, voucher };
+    await refresh();
+    pushToast(`Penukaran ${r.data.reward} berhasil. Voucher QR siap dipakai di kasir.`);
+    return { ok: true, voucher: mapVoucher(r.data.voucher, state.customerSession?.memberId) };
   };
 
-  // --- KASIR & ADMIN ACTIONS ---
+  // ---------- KASIR & ADMIN ----------
   const findMember = (query) => {
     const q = String(query || "").trim();
     if (!q) return null;
@@ -498,183 +712,48 @@ export function LoyaltyProvider({ children }) {
     );
   };
 
-  const createTransaction = ({ memberId, isGuest, cartItems, customAmount }) => {
+  const createTransaction = async ({ memberId, isGuest, cartItems, customAmount }) => {
     const totalFromCart = cartItems.reduce((sum, item) => sum + item.price * item.qty, 0);
     const amount = Number(customAmount) > 0 ? Number(customAmount) : totalFromCart;
-
     if (!amount || amount <= 0) {
       return { ok: false, error: "Pilih minimal 1 menu atau masukkan nominal transaksi lebih dari Rp 0." };
     }
 
-    const member = !isGuest ? state.members.find((m) => m.id === memberId) : null;
-    if (!isGuest && !member) {
-      return { ok: false, error: "Member tidak ditemukan. Periksa ID Member atau aktifkan mode Non-Member." };
-    }
-
-    const { idrPerUnit, pointsPerUnit, xpPerUnit } = state.conversionRatio;
-    const units = Math.floor(amount / Math.max(1, idrPerUnit));
-    const pointsEarned = isGuest ? 0 : units * pointsPerUnit;
-    const xpEarned = isGuest ? 0 : units * xpPerUnit;
-
-    // Validasi ketersediaan stok bahan baku berdasarkan resep item menu di keranjang
-    const neededByIngredient = calculateRecipeNeeds(cartItems, state.menus);
-    const neededEntries = Object.entries(neededByIngredient);
-    const insufficientList = [];
-    const lowAfterTxList = [];
-
-    for (const [ingId, needed] of neededEntries) {
-      const ing = state.ingredients.find((item) => item.id === ingId);
-      if (!ing) {
-        insufficientList.push(`Bahan baku (${ingId}) tidak ditemukan`);
-        continue;
+    const r = await call("/api/kasir/transactions", {
+      method: "POST",
+      body: {
+        member_code: isGuest ? null : memberId,
+        payment: "cash",
+        custom_amount: Number(customAmount) > 0 ? Number(customAmount) : 0,
+        items: cartItems.map((i) => ({ menu_item_id: i.id, qty: i.qty }))
       }
-      const available = Number(ing.stockBase ?? 0);
-      if (available < needed) {
-        insufficientList.push(
-          `${ing.name} (butuh ${formatBaseQuantity(needed, ing.baseUnit)}, sisa ${formatBaseQuantity(available, ing.baseUnit)})`
-        );
-      } else {
-        const afterStock = available - needed;
-        const minStock = Number(ing.minStockBase ?? 0);
-        if (afterStock === 0 || (minStock > 0 && afterStock <= minStock)) {
-          lowAfterTxList.push(
-            `${ing.name} sisa ${formatBaseQuantity(afterStock, ing.baseUnit)}`
-          );
-        }
-      }
-    }
-
-    if (insufficientList.length > 0) {
-      return {
-        ok: false,
-        error: `Stok bahan baku tidak mencukupi: ${insufficientList.join("; ")}. Silakan restok terlebih dahulu di menu Bahan Baku.`
-      };
-    }
-
-    const itemsSummary =
-      cartItems.length > 0
-        ? cartItems.map((i) => `${i.qty}x ${i.name}`).join(", ")
-        : "Transaksi Nominal Kasir";
-
-    const receiptNo = `TRX-${new Date().toISOString().slice(2, 10).replace(/-/g, "")}-${String(state.transactions.length + 1).padStart(2, "0")}`;
-    const cashierName = state.session?.name || "Kasir Ilmora";
-    const now = Date.now();
-
-    const ingredientDeductions = neededEntries
-      .map(([ingId, needed]) => {
-        const ing = state.ingredients.find((item) => item.id === ingId);
-        if (!ing) return null;
-        const beforeBase = Number(ing.stockBase ?? 0);
-        const afterBase = Math.max(0, Math.round((beforeBase - needed) * 100) / 100);
-        return {
-          ingredientId: ing.id,
-          ingredientName: ing.name,
-          baseUnit: ing.baseUnit,
-          purchaseUnit: ing.purchaseUnit,
-          conversionFactor: ing.conversionFactor,
-          deductedBase: needed,
-          beforeBase,
-          afterBase
-        };
-      })
-      .filter(Boolean);
-
-    const tx = {
-      id: uid("tx"),
-      receiptNo,
-      memberId: member ? member.id : null,
-      memberName: member ? member.name : "Pelanggan Non-Member",
-      isGuest: Boolean(isGuest),
-      itemsSummary,
-      amount,
-      pointsEarned,
-      xpEarned,
-      cashierName,
-      ingredientDeductions,
-      createdAt: now
-    };
-
-    let updatedMember = null;
-    setState((prev) => {
-      const nextMembers = prev.members.map((m) => {
-        if (!member || m.id !== member.id) return m;
-        const nextXp = m.xp + xpEarned;
-        const nextProg = { ...(m.missionProgress || {}) };
-        for (const ms of prev.missions) {
-          const cur = nextProg[ms.id] || { current: 0, claimed: false };
-          if (cur.claimed) continue;
-          if (ms.ruleType === "tx_count") {
-            nextProg[ms.id] = { ...cur, current: Math.min(ms.targetValue, cur.current + 1) };
-          } else if (ms.ruleType === "min_spend" && amount >= ms.targetValue) {
-            nextProg[ms.id] = { ...cur, current: ms.targetValue };
-          } else if (ms.ruleType === "category_combo" && cartItems.length > 0) {
-            const hasCoffee = cartItems.some((c) => c.cat === "coffee");
-            const hasPastry = cartItems.some((c) => c.cat === "pastry");
-            if (hasCoffee && hasPastry) {
-              nextProg[ms.id] = { ...cur, current: ms.targetValue };
-            }
-          }
-        }
-        updatedMember = {
-          ...m,
-          points: m.points + pointsEarned,
-          xp: nextXp,
-          passXp: (m.passXp || 0) + xpEarned,
-          dailyXp: (m.dailyXp || 0) + xpEarned,
-          monthlyXp: (m.monthlyXp || 0) + xpEarned,
-          tier: tierFromXp(nextXp),
-          visits: m.visits + 1,
-          missionProgress: nextProg
-        };
-        return updatedMember;
-      });
-      const nextStaffs = prev.staffs.map((s) =>
-        s.id === prev.session?.id ? { ...s, servedCount: (s.servedCount || 0) + 1 } : s
-      );
-      const nextIngredients = prev.ingredients.map((ing) => {
-        const needed = neededByIngredient[ing.id];
-        if (!needed) return ing;
-        const nextBase = Math.max(0, Math.round((Number(ing.stockBase ?? 0) - needed) * 100) / 100);
-        const factor = Math.max(1, Number(ing.conversionFactor) || 1);
-        return {
-          ...ing,
-          stockBase: nextBase,
-          currentStock: Number((nextBase / factor).toFixed(2))
-        };
-      });
-      const newLogs = ingredientDeductions.map((d) => ({
-        id: uid("ilog"),
-        ingredientId: d.ingredientId,
-        ingredientName: d.ingredientName,
-        type: "usage",
-        deltaBase: -d.deductedBase,
-        afterBase: d.afterBase,
-        baseUnit: d.baseUnit,
-        note: `Pemakaian transaksi ${receiptNo} (${itemsSummary})`,
-        actorName: cashierName,
-        createdAt: now
-      }));
-      return {
-        ...prev,
-        members: nextMembers,
-        staffs: nextStaffs,
-        ingredients: nextIngredients,
-        ingredientLogs: [...newLogs, ...(prev.ingredientLogs || [])].slice(0, 60),
-        transactions: [tx, ...prev.transactions]
-      };
     });
-
+    if (!r.ok) return { ok: false, error: r.error };
+    const d = r.data;
+    const transaction = {
+      id: String(d.id),
+      receiptNo: d.receipt_no,
+      memberId: d.member_after?.member_code || null,
+      memberName: d.member_after?.name || "Pelanggan Non-Member",
+      isGuest: d.is_guest,
+      itemsSummary: cartItems.length ? cartItems.map((i) => `${i.qty}x ${i.name}`).join(", ") : "Transaksi Nominal Kasir",
+      amount: Number(d.total),
+      pointsEarned: d.points_earned,
+      xpEarned: d.xp_earned,
+      cashierName: state.session?.name || "Kasir",
+      createdAt: ms(d.created_at)
+    };
+    const m = d.member_after;
+    const memberAfter = m
+      ? { id: m.member_code, name: m.name, tier: m.tier, points: m.points, xp: m.xp, passXp: m.pass_xp, visits: m.visits }
+      : null;
+    await refresh();
     pushToast(
-      isGuest
+      d.is_guest
         ? "Transaksi Non-Member berhasil dicatat."
-        : `Transaksi berhasil. +${pointsEarned} Poin & +${xpEarned} XP masuk ke ${member.name}.`
+        : `Transaksi berhasil. +${d.points_earned} Poin & +${d.xp_earned} XP masuk ke ${m.name}.`
     );
-
-    if (lowAfterTxList.length > 0) {
-      pushToast(`Peringatan stok menipis: ${lowAfterTxList.join(", ")}.`, "error");
-    }
-
-    return { ok: true, transaction: tx, memberAfter: updatedMember, ingredientDeductions };
+    return { ok: true, transaction, memberAfter };
   };
 
   const lookupVoucher = (rawInput) => {
@@ -684,693 +763,461 @@ export function LoyaltyProvider({ children }) {
     return state.vouchers.find((v) => v.code.toUpperCase() === code) || null;
   };
 
-  const redeemVoucher = (rawInput) => {
-    const voucher = lookupVoucher(rawInput);
-    if (!voucher) return { ok: false, error: "Kode voucher tidak ditemukan di sistem." };
-    if (voucher.used) return { ok: false, error: `Voucher ${voucher.code} sudah pernah dipakai.` };
-    if (isVoucherExpired(voucher)) return { ok: false, error: `Voucher ${voucher.code} sudah kedaluwarsa.` };
-
-    const updated = {
-      ...voucher,
+  const redeemVoucher = async (rawInput) => {
+    const parsed = parseIlmoraQR(rawInput);
+    const code = parsed?.code ? parsed.code : String(rawInput || "").trim();
+    if (!code) return { ok: false, error: "Kode voucher tidak ditemukan di sistem." };
+    const r = await call("/api/kasir/vouchers/redeem", { method: "POST", body: { code } });
+    if (!r.ok) return { ok: false, error: r.error };
+    await refresh();
+    const voucher = {
+      code: r.data.code,
+      label: r.data.label,
+      memberId: r.data.member_code,
+      memberName: r.data.member_name,
       used: true,
-      usedAt: Date.now(),
-      redeemedBy: state.session?.name || "Kasir"
+      usedAt: ms(r.data.used_at),
+      redeemedBy: r.data.redeemed_by
     };
-
-    setState((prev) => ({
-      ...prev,
-      vouchers: prev.vouchers.map((v) => (v.id === voucher.id ? updated : v))
-    }));
     pushToast(`Voucher ${voucher.label} (${voucher.code}) berhasil digunakan.`);
-    return { ok: true, voucher: updated };
+    return { ok: true, voucher };
   };
 
-  const adjustMember = (memberId, { deltaPoints = 0, deltaXp = 0, active, newPassword }) => {
-    const cleanPass = typeof newPassword === "string" ? newPassword.trim() : "";
-    if (cleanPass && cleanPass.length < 6) {
-      return { ok: false, error: "Kata sandi member minimal 6 karakter." };
+  const runAdmin = async (path, opts, okMessage) => {
+    const r = await call(path, opts);
+    if (!r.ok) {
+      pushToast(r.error, "error");
+      return { ok: false, error: r.error };
     }
+    await refresh();
+    if (okMessage) pushToast(okMessage);
+    return { ok: true, data: r.data };
+  };
 
-    setState((prev) => ({
-      ...prev,
-      members: prev.members.map((m) => {
-        if (m.id !== memberId) return m;
-        const nextPoints = Math.max(0, m.points + Number(deltaPoints || 0));
-        const nextXp = Math.max(0, m.xp + Number(deltaXp || 0));
-        return {
-          ...m,
-          points: nextPoints,
-          xp: nextXp,
-          tier: tierFromXp(nextXp),
-          active: typeof active === "boolean" ? active : m.active,
-          pass: cleanPass || m.pass || "member123"
-        };
-      })
-    }));
-    pushToast(
-      cleanPass
-        ? `Data & kata sandi member ${memberId} diperbarui.`
-        : `Data member ${memberId} diperbarui.`
+  const adjustMember = (memberId, { deltaPoints = 0, deltaXp = 0, active }) =>
+    runAdmin(
+      `/api/admin/members/${encodeURIComponent(memberId)}`,
+      {
+        method: "PATCH",
+        body: {
+          delta_points: Number(deltaPoints) || 0,
+          delta_xp: Number(deltaXp) || 0,
+          ...(typeof active === "boolean" && { is_active: active })
+        }
+      },
+      `Data member ${memberId} diperbarui.`
     );
-    return { ok: true };
+
+  const addStaff = async ({ name, email, pass, role }) => {
+    const r = await runAdmin("/api/admin/staff", {
+      method: "POST",
+      body: {
+        name: String(name || "").trim(),
+        email: String(email || "").trim(),
+        password: String(pass || ""),
+        role: role === "admin" ? "admin" : "kasir"
+      }
+    });
+    if (r.ok) pushToast(`Akun ${role === "admin" ? "admin" : "kasir"} untuk ${String(name).trim()} ditambahkan.`);
+    return { ok: r.ok, error: r.error };
   };
 
-  const addStaff = ({ name, email, pass, role }) => {
-    const cleanEmail = String(email || "").trim().toLowerCase();
-    if (!name.trim() || !cleanEmail.includes("@") || String(pass || "").length < 6) {
-      return { ok: false, error: "Nama, email valid, dan kata sandi min. 6 karakter wajib diisi." };
-    }
-    if (state.staffs.some((s) => s.email.toLowerCase() === cleanEmail)) {
-      return { ok: false, error: "Email staff sudah terdaftar." };
-    }
-    const newStaff = {
-      id: uid("st"),
-      code: String(state.staffs.length + 1).padStart(2, "0"),
-      name: name.trim(),
-      email: cleanEmail,
-      pass,
-      role: role === "admin" ? "admin" : "kasir",
-      active: true,
-      servedCount: 0
-    };
-    setState((prev) => ({ ...prev, staffs: [...prev.staffs, newStaff] }));
-    pushToast(`Akun ${newStaff.role} untuk ${newStaff.name} ditambahkan.`);
-    return { ok: true };
+  const updateStaff = async (staffId, { role, active }) => {
+    const body = {};
+    if (role === "admin" || role === "kasir") body.role = role;
+    if (typeof active === "boolean") body.is_active = active;
+    if (Object.keys(body).length === 0) return { ok: false, error: "Tidak ada perubahan yang dikirim." };
+    return runAdmin(`/api/admin/staff/${staffId}`, { method: "PATCH", body }, "Data akun staff diperbarui.");
   };
 
-  const updateStaff = (staffId, { name, pass, role }) => {
-    const target = state.staffs.find((s) => s.id === staffId);
-    if (!target) return { ok: false, error: "Akun staff tidak ditemukan." };
-
-    const cleanName = String(name ?? target.name).trim();
-    const cleanPass = String(pass ?? "").trim();
-
-    if (!cleanName) {
-      return { ok: false, error: "Nama lengkap staff wajib diisi." };
-    }
-    if (cleanPass && cleanPass.length < 6) {
-      return { ok: false, error: "Kata sandi minimal 6 karakter." };
-    }
-
-    const nextRole =
-      staffId === state.session?.id
-        ? target.role
-        : role === "admin"
-        ? "admin"
-        : role === "kasir"
-        ? "kasir"
-        : target.role;
-
-    const nextPass = cleanPass || target.pass;
-
-    setState((prev) => ({
-      ...prev,
-      staffs: prev.staffs.map((s) =>
-        s.id === staffId
-          ? { ...s, name: cleanName, pass: nextPass, role: nextRole }
-          : s
-      ),
-      session:
-        prev.session?.id === staffId
-          ? { ...prev.session, name: cleanName }
-          : prev.session
-    }));
-
-    pushToast(`Akun staff ${cleanName} berhasil diperbarui.`);
-    return { ok: true };
-  };
-
-  const deleteStaff = (staffId) => {
+  const deleteStaff = async (staffId) => {
     if (staffId === state.session?.id) {
-      pushToast("Tidak dapat menghapus akun yang sedang dipakai login.", "error");
-      return { ok: false, error: "Tidak dapat menghapus akun yang sedang dipakai login." };
+      pushToast("Tidak dapat menonaktifkan akun yang sedang dipakai login.", "error");
+      return { ok: false, error: "Tidak dapat menonaktifkan akun sendiri." };
     }
-    const target = state.staffs.find((s) => s.id === staffId);
-    if (!target) return { ok: false, error: "Akun staff tidak ditemukan." };
-    setState((prev) => ({
-      ...prev,
-      staffs: prev.staffs.filter((s) => s.id !== staffId)
-    }));
-    pushToast(`Akun staff "${target.name}" dihapus.`);
-    return { ok: true };
+    return runAdmin(
+      `/api/admin/staff/${staffId}`,
+      { method: "PATCH", body: { is_active: false } },
+      "Akun staff dinonaktifkan."
+    );
   };
 
   const toggleStaffActive = (staffId) => {
     if (staffId === state.session?.id) {
       pushToast("Tidak dapat menonaktifkan akun yang sedang dipakai login.", "error");
-      return;
+      return Promise.resolve();
     }
-    setState((prev) => ({
-      ...prev,
-      staffs: prev.staffs.map((s) => (s.id === staffId ? { ...s, active: !s.active } : s))
-    }));
-    pushToast("Status akun staff diperbarui.");
+    const staff = state.staffs.find((s) => s.id === staffId);
+    return runAdmin(
+      `/api/admin/staff/${staffId}`,
+      { method: "PATCH", body: { is_active: !staff?.active } },
+      "Status akun staff diperbarui."
+    );
   };
 
-  const updateBattlePass = (payload) => {
-    if (!payload.name?.trim() || !payload.startDate || !payload.endDate) {
+  const updateBattlePass = async (p) => {
+    if (!p.name?.trim() || !p.startDate || !p.endDate) {
       return { ok: false, error: "Nama Season, tanggal mulai, dan deadline wajib diisi." };
     }
-    if (payload.endDate <= payload.startDate) {
-      return { ok: false, error: "Tanggal berakhir harus lebih besar dari tanggal mulai." };
-    }
-    setState((prev) => ({ ...prev, battlePass: { ...prev.battlePass, ...payload } }));
-    pushToast("Pengaturan Season Battle Pass disimpan.");
-    return { ok: true };
+    if (p.endDate <= p.startDate) return { ok: false, error: "Tanggal berakhir harus lebih besar dari tanggal mulai." };
+    const r = await runAdmin(
+      `/api/admin/battle-passes/${state.battlePass.id}`,
+      {
+        method: "PATCH",
+        body: {
+          name: p.name.trim(),
+          description: p.description || "",
+          start_date: p.startDate,
+          end_date: p.endDate,
+          max_level: Number(p.maxLevel) || 10,
+          xp_per_level: Number(p.xpPerLevel) || 250
+        }
+      },
+      "Pengaturan Season Battle Pass disimpan."
+    );
+    return { ok: r.ok, error: r.error };
   };
 
-  const savePassTier = (tier) => {
+  const savePassTier = async (tier) => {
     if (!tier.level || Number(tier.level) < 1 || !tier.rewardLabel?.trim()) {
       return { ok: false, error: "Level dan label hadiah wajib diisi." };
     }
-    setState((prev) => {
-      const existing = prev.battlePass.tiers.some((t) => t.id === tier.id);
-      const nextTiers = existing
-        ? prev.battlePass.tiers.map((t) => (t.id === tier.id ? tier : t))
-        : [...prev.battlePass.tiers, { ...tier, id: uid("tier") }];
-      nextTiers.sort((a, b) => Number(a.level) - Number(b.level));
-      return { ...prev, battlePass: { ...prev.battlePass, tiers: nextTiers } };
-    });
-    pushToast("Reward level Battle Pass disimpan.");
-    return { ok: true };
+    const body = {
+      level: Number(tier.level),
+      required_xp: Number(tier.requiredXp),
+      reward_type: tier.rewardType,
+      reward_label: tier.rewardLabel.trim(),
+      reward_value: Number(tier.rewardValue) || 0
+    };
+    const exists = tier.id && state.battlePass.tiers.some((t) => t.id === tier.id);
+    const r = await runAdmin(
+      exists ? `/api/admin/battle-passes/tiers/${tier.id}` : `/api/admin/battle-passes/${state.battlePass.id}/tiers`,
+      { method: exists ? "PATCH" : "POST", body },
+      "Reward level Battle Pass disimpan."
+    );
+    return { ok: r.ok, error: r.error };
   };
 
-  const deletePassTier = (tierId) => {
-    setState((prev) => ({
-      ...prev,
-      battlePass: {
-        ...prev.battlePass,
-        tiers: prev.battlePass.tiers.filter((t) => t.id !== tierId)
-      }
-    }));
-    pushToast("Reward level Battle Pass dihapus.");
-  };
+  const deletePassTier = (tierId) =>
+    runAdmin(`/api/admin/battle-passes/tiers/${tierId}`, { method: "DELETE" }, "Reward level Battle Pass dihapus.");
 
-  const saveMission = (mission) => {
-    if (!mission.title?.trim() || Number(mission.targetValue) <= 0) {
+  const saveMission = async (m) => {
+    if (!m.title?.trim() || Number(m.targetValue) <= 0) {
       return { ok: false, error: "Judul misi dan target > 0 wajib diisi." };
     }
-    setState((prev) => {
-      const exists = prev.missions.some((m) => m.id === mission.id);
-      const next = exists
-        ? prev.missions.map((m) => (m.id === mission.id ? mission : m))
-        : [...prev.missions, { ...mission, id: uid("m") }];
-      return { ...prev, missions: next };
-    });
-    pushToast("Konfigurasi misi disimpan.");
-    return { ok: true };
+    const exists = m.id && state.missions.some((x) => x.id === m.id);
+    const body = {
+      title: m.title.trim(),
+      description: m.desc || "",
+      cadence: m.cadence,
+      rule_type: m.ruleType,
+      target_value: Number(m.targetValue),
+      reward_points: Number(m.rewardPoints) || 0,
+      reward_xp: Number(m.rewardXp) || 0,
+      is_active: m.isActive !== false
+    };
+    const r = await runAdmin(
+      exists ? `/api/admin/missions/${m.id}` : "/api/admin/missions",
+      { method: exists ? "PATCH" : "POST", body },
+      "Konfigurasi misi disimpan."
+    );
+    return { ok: r.ok, error: r.error };
   };
+  const deleteMission = (id) => runAdmin(`/api/admin/missions/${id}`, { method: "DELETE" }, "Misi dihapus.");
 
-  const deleteMission = (id) => {
-    setState((prev) => ({ ...prev, missions: prev.missions.filter((m) => m.id !== id) }));
-    pushToast("Misi dihapus.");
-  };
-
-  const saveReward = (reward) => {
-    if (!reward.name?.trim() || Number(reward.cost) <= 0) {
+  const saveReward = async (rw) => {
+    if (!rw.name?.trim() || Number(rw.cost) <= 0) {
       return { ok: false, error: "Nama reward dan biaya poin > 0 wajib diisi." };
     }
-    setState((prev) => {
-      const exists = prev.rewards.some((r) => r.id === reward.id);
-      const next = exists
-        ? prev.rewards.map((r) => (r.id === reward.id ? reward : r))
-        : [...prev.rewards, { ...reward, id: uid("rw") }];
-      return { ...prev, rewards: next };
-    });
-    pushToast("Katalog reward diperbarui.");
-    return { ok: true };
+    const exists = rw.id && state.rewards.some((x) => x.id === rw.id);
+    const body = {
+      name: rw.name.trim(),
+      points_cost: Number(rw.cost),
+      valid_days: Number(rw.validDays) || 14,
+      is_active: rw.isActive !== false
+    };
+    const r = await runAdmin(
+      exists ? `/api/admin/rewards/${rw.id}` : "/api/admin/rewards",
+      { method: exists ? "PATCH" : "POST", body },
+      "Katalog reward diperbarui."
+    );
+    return { ok: r.ok, error: r.error };
   };
+  const deleteReward = (id) => runAdmin(`/api/admin/rewards/${id}`, { method: "DELETE" }, "Reward dihapus dari katalog.");
 
-  const deleteReward = (id) => {
-    setState((prev) => ({ ...prev, rewards: prev.rewards.filter((r) => r.id !== id) }));
-    pushToast("Reward dihapus dari katalog.");
-  };
-
-  const saveRoulettePrize = (prize) => {
-    if (!prize.label?.trim() || Number(prize.weight) <= 0) {
+  const saveRoulettePrize = async (p) => {
+    if (!p.label?.trim() || Number(p.weight) <= 0) {
       return { ok: false, error: "Label hadiah dan bobot probabilitas > 0 wajib diisi." };
     }
-    setState((prev) => {
-      const exists = prev.roulettePrizes.some((p) => p.id === prize.id);
-      const next = exists
-        ? prev.roulettePrizes.map((p) => (p.id === prize.id ? prize : p))
-        : [...prev.roulettePrizes, { ...prize, id: uid("rp") }];
-      return { ...prev, roulettePrizes: next };
-    });
-    pushToast("Segmen hadiah Roulette disimpan.");
-    return { ok: true };
+    const exists = p.id && state.roulettePrizes.some((x) => x.id === p.id);
+    const body = {
+      label: p.label.trim(),
+      prize_type: p.type,
+      value: Number(p.value) || 0,
+      weight: Number(p.weight),
+      color_hex: p.colorHex || "#286B80",
+      text_color: p.textColor || "#FFFFFF"
+    };
+    const r = await runAdmin(
+      exists ? `/api/admin/roulette-prizes/${p.id}` : "/api/admin/roulette-prizes",
+      { method: exists ? "PATCH" : "POST", body },
+      "Segmen hadiah Roulette disimpan."
+    );
+    return { ok: r.ok, error: r.error };
   };
+  const deleteRoulettePrize = (id) =>
+    runAdmin(`/api/admin/roulette-prizes/${id}`, { method: "DELETE" }, "Segmen Roulette dihapus.");
 
-  const deleteRoulettePrize = (id) => {
-    setState((prev) => ({
-      ...prev,
-      roulettePrizes: prev.roulettePrizes.filter((p) => p.id !== id)
-    }));
-    pushToast("Segmen Roulette dihapus.");
-  };
-
-  const updateConversionRatio = (ratio) => {
+  const updateConversionRatio = async (ratio) => {
     if (Number(ratio.idrPerUnit) <= 0 || Number(ratio.pointsPerUnit) < 0 || Number(ratio.xpPerUnit) < 0) {
       return { ok: false, error: "Nilai rasio konversi tidak valid." };
     }
-    setState((prev) => ({ ...prev, conversionRatio: ratio }));
-    pushToast("Rasio perolehan Poin & XP diperbarui.");
-    return { ok: true };
+    const r = await runAdmin(
+      "/api/admin/settings/conversion",
+      {
+        method: "PUT",
+        body: {
+          idr_per_unit: Number(ratio.idrPerUnit),
+          points_per_unit: Number(ratio.pointsPerUnit),
+          xp_per_unit: Number(ratio.xpPerUnit)
+        }
+      },
+      "Rasio perolehan Poin & XP diperbarui."
+    );
+    if (r.ok) patch({ conversionRatio: r.data });
+    return { ok: r.ok, error: r.error };
   };
 
-  const savePromo = (promo) => {
-    if (!promo.title?.trim() || !promo.code?.trim() || !promo.startDate || !promo.expiresAt) {
+  const savePromo = async (p) => {
+    if (!p.title?.trim() || !p.code?.trim() || !p.startDate || !p.expiresAt) {
       return { ok: false, error: "Judul promo, kode, tanggal mulai, dan tanggal kedaluwarsa wajib diisi." };
     }
-    if (promo.expiresAt < promo.startDate) {
+    if (p.expiresAt < p.startDate) {
       return { ok: false, error: "Tanggal kedaluwarsa tidak boleh lebih awal dari tanggal mulai." };
     }
-    const todayStr = new Date().toISOString().slice(0, 10);
-    if (!promo.id && promo.expiresAt < todayStr) {
-      return { ok: false, error: "Tanggal kedaluwarsa promo baru tidak boleh sudah lewat." };
-    }
-    setState((prev) => {
-      const exists = prev.promos.some((p) => p.id === promo.id);
-      const clean = { ...promo, code: promo.code.trim().toUpperCase() };
-      const next = exists
-        ? prev.promos.map((p) => (p.id === promo.id ? clean : p))
-        : [{ ...clean, id: uid("pr") }, ...prev.promos];
-      return { ...prev, promos: next };
-    });
-    pushToast("Promo dan siaran informasi berhasil disimpan.");
-    return { ok: true };
+    const exists = p.id && state.promos.some((x) => x.id === p.id);
+    const body = {
+      code: p.code.trim().toUpperCase(),
+      tag: p.tag || "Promo",
+      title: p.title.trim(),
+      description: p.desc || "",
+      bonus_points: Number(p.bonusPoints) || 0,
+      start_date: p.startDate,
+      end_date: p.expiresAt,
+      is_active: p.isActive !== false
+    };
+    const r = await runAdmin(
+      exists ? `/api/admin/promos/${p.id}` : "/api/admin/promos",
+      { method: exists ? "PATCH" : "POST", body },
+      "Promo dan siaran informasi berhasil disimpan."
+    );
+    return { ok: r.ok, error: r.error };
   };
+  const deletePromo = (id) => runAdmin(`/api/admin/promos/${id}`, { method: "DELETE" }, "Promo dihapus.");
 
-  const deletePromo = (id) => {
-    setState((prev) => ({ ...prev, promos: prev.promos.filter((p) => p.id !== id) }));
-    pushToast("Promo dihapus.");
-  };
-
-  const updateIngredientStock = (id, nextStock) => {
+  // ---------- BAHAN BAKU, RESEP MENU, & TUTUP OPERASIONAL (Terhubung ke backend-web) ----------
+  const updateIngredientStock = async (id, nextStock) => {
     const val = Number(nextStock);
-    if (Number.isNaN(val) || val < 0) {
-      return { ok: false, error: "Stok tidak boleh negatif." };
-    }
-    setState((prev) => ({
-      ...prev,
-      ingredients: prev.ingredients.map((ing) => {
-        if (ing.id !== id) return ing;
-        const factor = Math.max(1, Number(ing.conversionFactor) || 1);
-        return {
-          ...ing,
-          currentStock: val,
-          stockBase: convertToBaseUnit(val, factor)
-        };
-      })
-    }));
-    pushToast("Simulasi stok bahan baku diperbarui.");
-    return { ok: true };
+    if (Number.isNaN(val) || val < 0) return { ok: false, error: "Stok tidak boleh negatif." };
+    const ing = state.ingredients.find((i) => i.id === id);
+    const r = await runAdmin(
+      `/api/ingredients/${id}/stock`,
+      { method: "POST", body: { type: "adjust", qty: val * (ing?.factor || 1), note: "Opname stok dari dashboard admin" } },
+      "Stok bahan baku diperbarui."
+    );
+    return { ok: r.ok, error: r.error };
   };
 
-  const addIngredient = ({
+  const addIngredient = async ({
     name,
     category = "Umum",
-    purchaseUnit = "liter",
-    baseUnit = "ml",
+    purchaseUnit = "kg",
+    baseUnit = "gram",
     conversionFactor = 1000,
     initialPurchaseQty = 0,
     initialBaseQty = null,
     minStockBase = 0
   }) => {
-    const cleanName = String(name || "").trim();
-    const factor = Number(conversionFactor);
-    const minBase = Number(minStockBase);
-
-    if (!cleanName) {
-      return { ok: false, error: "Nama bahan baku wajib diisi." };
-    }
-    if (Number.isNaN(factor) || factor < 1) {
-      return { ok: false, error: "Nilai konversi harus minimal 1." };
-    }
-    if (state.ingredients.some((i) => i.name.toLowerCase() === cleanName.toLowerCase())) {
-      return { ok: false, error: `Bahan baku "${cleanName}" sudah terdaftar.` };
-    }
-
-    const stockBase =
-      initialBaseQty !== null && initialBaseQty !== "" && !Number.isNaN(Number(initialBaseQty))
-        ? Math.max(0, Math.round(Number(initialBaseQty) * 100) / 100)
-        : Math.max(0, convertToBaseUnit(initialPurchaseQty, factor));
-
-    const newIng = normalizeIngredient({
-      id: uid("ing"),
-      name: cleanName,
-      category: String(category || "Umum").trim() || "Umum",
-      unit: forecastUnitFromPurchase(purchaseUnit),
-      purchaseUnit,
-      baseUnit,
-      conversionFactor: factor,
-      stockBase,
-      minStockBase: Number.isNaN(minBase) || minBase < 0 ? 0 : minBase,
-      avgDailyUsage: 1,
-      weeklyNeedEstimate: 7,
-      dailySeries: buildDefaultDailySeries(1)
+    if (!String(name || "").trim()) return { ok: false, error: "Nama bahan baku wajib diisi." };
+    const factor = Math.max(1, Number(conversionFactor) || 1);
+    const currentStock =
+      initialBaseQty !== null && initialBaseQty !== undefined
+        ? Math.max(0, Number(initialBaseQty) || 0)
+        : convertToBaseUnit(initialPurchaseQty, factor);
+    const r = await call("/api/ingredients", {
+      method: "POST",
+      body: {
+        name: String(name).trim(),
+        unit: baseUnit || "gram",
+        current_stock: currentStock,
+        min_stock: Math.max(0, Number(minStockBase) || 0),
+        cost_per_unit: 0
+      }
     });
-
-    const logEntry =
-      stockBase > 0
-        ? {
-            id: uid("ilog"),
-            ingredientId: newIng.id,
-            ingredientName: newIng.name,
-            type: "restock",
-            deltaBase: stockBase,
-            afterBase: stockBase,
-            baseUnit: newIng.baseUnit,
-            note: `Stok awal (${formatIngredientEquivalent(stockBase, newIng)})`,
-            actorName: state.session?.name || "Staff",
-            createdAt: Date.now()
-          }
-        : null;
-
-    setState((prev) => ({
+    if (!r.ok) return { ok: false, error: r.error };
+    const createdId = String(r.data.id);
+    persistMeta((prev) => ({
       ...prev,
-      ingredients: [newIng, ...prev.ingredients],
-      ingredientLogs: logEntry
-        ? [logEntry, ...(prev.ingredientLogs || [])].slice(0, 60)
-        : prev.ingredientLogs || []
+      ingredientMeta: {
+        ...prev.ingredientMeta,
+        [createdId]: { category, purchaseUnit, baseUnit, conversionFactor: factor }
+      }
     }));
-    pushToast(`Bahan baku "${newIng.name}" ditambahkan (${formatBaseQuantity(stockBase, newIng.baseUnit)}).`);
-    return { ok: true, ingredient: newIng };
+    await refresh();
+    pushToast(`Bahan baku "${String(name).trim()}" berhasil ditambahkan.`);
+    return { ok: true };
   };
 
-  const updateIngredient = (id, payload) => {
-    const target = state.ingredients.find((i) => i.id === id);
-    if (!target) return { ok: false, error: "Bahan baku tidak ditemukan." };
-
-    const cleanName = String(payload.name ?? target.name).trim();
-    const purchaseUnit = payload.purchaseUnit ?? target.purchaseUnit;
-    const baseUnit = payload.baseUnit ?? target.baseUnit;
-    const factor = Number(payload.conversionFactor ?? target.conversionFactor);
-    const nextStockBase =
-      payload.stockBase !== undefined ? Number(payload.stockBase) : Number(target.stockBase);
-    const nextMinBase =
-      payload.minStockBase !== undefined ? Number(payload.minStockBase) : Number(target.minStockBase);
-
-    if (!cleanName) return { ok: false, error: "Nama bahan baku tidak boleh kosong." };
-    if (Number.isNaN(factor) || factor < 1) {
-      return { ok: false, error: "Nilai konversi harus minimal 1." };
-    }
-    if (Number.isNaN(nextStockBase) || nextStockBase < 0) {
-      return { ok: false, error: "Stok tidak boleh bernilai negatif." };
-    }
-    if (Number.isNaN(nextMinBase) || nextMinBase < 0) {
-      return { ok: false, error: "Batas stok minimum tidak boleh bernilai negatif." };
-    }
-    if (
-      state.ingredients.some(
-        (i) => i.id !== id && i.name.toLowerCase() === cleanName.toLowerCase()
-      )
-    ) {
-      return { ok: false, error: `Nama bahan baku "${cleanName}" sudah digunakan.` };
-    }
-
-    const delta = Math.round((nextStockBase - Number(target.stockBase ?? 0)) * 100) / 100;
-    const updated = normalizeIngredient({
-      ...target,
-      name: cleanName,
-      category: String(payload.category ?? target.category ?? "Umum").trim() || "Umum",
-      unit: forecastUnitFromPurchase(purchaseUnit),
-      purchaseUnit,
-      baseUnit,
-      conversionFactor: factor,
-      stockBase: Math.round(nextStockBase * 100) / 100,
-      minStockBase: Math.round(nextMinBase * 100) / 100
+  const updateIngredient = async (
+    id,
+    { name, category = "Umum", purchaseUnit = "kg", baseUnit = "gram", conversionFactor = 1000, stockBase, minStockBase }
+  ) => {
+    if (!String(name || "").trim()) return { ok: false, error: "Nama bahan baku wajib diisi." };
+    const factor = Math.max(1, Number(conversionFactor) || 1);
+    const r = await call(`/api/ingredients/${id}`, {
+      method: "PUT",
+      body: {
+        name: String(name).trim(),
+        unit: baseUnit || "gram",
+        min_stock: Math.max(0, Number(minStockBase) || 0)
+      }
     });
+    if (!r.ok) return { ok: false, error: r.error };
 
-    const logEntry =
-      delta !== 0
-        ? {
-            id: uid("ilog"),
-            ingredientId: updated.id,
-            ingredientName: updated.name,
-            type: "adjustment",
-            deltaBase: delta,
-            afterBase: updated.stockBase,
-            baseUnit: updated.baseUnit,
-            note: payload.note?.trim() || "Penyesuaian data / stok bahan baku",
-            actorName: state.session?.name || "Staff",
-            createdAt: Date.now()
-          }
-        : null;
+    const existing = state.ingredients.find((i) => i.id === id);
+    if (stockBase !== undefined && existing && Number(stockBase) !== Number(existing.stockBase)) {
+      const stockRes = await call(`/api/ingredients/${id}/stock`, {
+        method: "POST",
+        body: { type: "adjust", qty: Math.max(0, Number(stockBase)), note: "Pembaruan master bahan baku" }
+      });
+      if (!stockRes.ok) return { ok: false, error: stockRes.error };
+    }
 
-    setState((prev) => ({
+    persistMeta((prev) => ({
       ...prev,
-      ingredients: prev.ingredients.map((i) => (i.id === id ? updated : i)),
-      ingredientLogs: logEntry
-        ? [logEntry, ...(prev.ingredientLogs || [])].slice(0, 60)
-        : prev.ingredientLogs || []
+      ingredientMeta: {
+        ...prev.ingredientMeta,
+        [String(id)]: { category, purchaseUnit, baseUnit, conversionFactor: factor }
+      }
     }));
-    pushToast(`Data bahan baku "${updated.name}" berhasil diperbarui.`);
-    return { ok: true, ingredient: updated };
+    await refresh();
+    pushToast(`Data bahan "${String(name).trim()}" diperbarui.`);
+    return { ok: true };
   };
 
-  const restockIngredient = (id, { amount, inputMode = "purchase", note = "" }) => {
-    const ing = state.ingredients.find((i) => i.id === id);
-    if (!ing) return { ok: false, error: "Bahan baku tidak ditemukan." };
-
+  const restockIngredient = async (id, { amount, inputMode = "purchase", note = "" }) => {
     const qty = Number(amount);
-    if (Number.isNaN(qty) || qty <= 0) {
-      return { ok: false, error: "Jumlah pembelian/restok harus lebih dari 0." };
-    }
-
-    const factor = Math.max(1, Number(ing.conversionFactor) || 1);
-    const addedBase =
+    if (!Number.isFinite(qty) || qty <= 0) return { ok: false, error: "Jumlah restok harus lebih dari 0." };
+    const ing = state.ingredients.find((i) => i.id === id);
+    const qtyBase =
       inputMode === "base"
         ? Math.round(qty * 100) / 100
-        : convertToBaseUnit(qty, factor);
-    const nextBase = Math.round((Number(ing.stockBase ?? 0) + addedBase) * 100) / 100;
-    const nextCurrent = Number((nextBase / factor).toFixed(2));
-
-    const unitLabel = inputMode === "base" ? ing.baseUnit : ing.purchaseUnit;
-    const defaultNote =
-      inputMode === "base"
-        ? `Restok +${formatBaseQuantity(addedBase, ing.baseUnit)}`
-        : `Pembelian ${qty} ${unitLabel} (+${formatBaseQuantity(addedBase, ing.baseUnit)})`;
-
-    const logEntry = {
-      id: uid("ilog"),
-      ingredientId: ing.id,
-      ingredientName: ing.name,
-      type: "restock",
-      deltaBase: addedBase,
-      afterBase: nextBase,
-      baseUnit: ing.baseUnit,
-      note: note.trim() || defaultNote,
-      actorName: state.session?.name || "Staff",
-      createdAt: Date.now()
-    };
-
-    setState((prev) => ({
-      ...prev,
-      ingredients: prev.ingredients.map((item) =>
-        item.id === id
-          ? { ...item, stockBase: nextBase, currentStock: nextCurrent }
-          : item
-      ),
-      ingredientLogs: [logEntry, ...(prev.ingredientLogs || [])].slice(0, 60)
-    }));
-
-    pushToast(
-      `Restok ${ing.name} berhasil: +${formatBaseQuantity(addedBase, ing.baseUnit)} (Total: ${formatBaseQuantity(nextBase, ing.baseUnit)}).`
-    );
-    return { ok: true, addedBase, nextBase };
+        : convertToBaseUnit(qty, Math.max(1, Number(ing?.conversionFactor) || 1));
+    const r = await call(`/api/ingredients/${id}/stock`, {
+      method: "POST",
+      body: { type: "in", qty: qtyBase, note: String(note || "").trim() || "Pembelian / Restok bahan baku" }
+    });
+    if (!r.ok) return { ok: false, error: r.error };
+    await refresh();
+    pushToast(`Stok ${ing?.name || "bahan"} berhasil ditambah.`);
+    return { ok: true };
   };
 
-  const deleteIngredient = (id) => {
-    const ing = state.ingredients.find((i) => i.id === id);
-    if (!ing) return;
-    setState((prev) => ({
-      ...prev,
-      ingredients: prev.ingredients.filter((i) => i.id !== id),
-      menus: prev.menus.map((m) => ({
-        ...m,
-        recipe: Array.isArray(m.recipe)
-          ? m.recipe.filter((r) => r.ingredientId !== id)
-          : []
-      }))
-    }));
-    pushToast(`Bahan baku "${ing.name}" dihapus.`);
+  const deleteIngredient = async (id) => {
+    const r = await call(`/api/ingredients/${id}`, { method: "DELETE" });
+    if (!r.ok) {
+      pushToast(r.error, "error");
+      return { ok: false, error: r.error };
+    }
+    await refresh();
+    pushToast("Bahan baku dinonaktifkan.");
+    return { ok: true };
   };
 
-  const updateMenuRecipe = (menuId, recipeItems = []) => {
-    const menu = state.menus.find((m) => m.id === menuId);
-    if (!menu) return { ok: false, error: "Menu tidak ditemukan." };
-
-    const mergedMap = new Map();
-    for (const item of recipeItems) {
-      if (!item?.ingredientId) continue;
-      const amt = Number(item.amount);
-      if (Number.isNaN(amt) || amt <= 0) {
-        return { ok: false, error: "Takaran setiap bahan baku pada resep harus lebih dari 0." };
-      }
-      mergedMap.set(
-        item.ingredientId,
-        Math.round(((mergedMap.get(item.ingredientId) || 0) + amt) * 100) / 100
-      );
-    }
-
-    const cleanRecipe = Array.from(mergedMap.entries()).map(([ingredientId, amount]) => ({
-      ingredientId,
-      amount
-    }));
-
-    setState((prev) => ({
-      ...prev,
-      menus: prev.menus.map((m) =>
-        m.id === menuId ? { ...m, recipe: cleanRecipe } : m
-      )
-    }));
-    pushToast(`Resep untuk menu "${menu.name}" berhasil disimpan.`);
-    return { ok: true, recipe: cleanRecipe };
+  const updateMenuRecipe = async (menuId, recipeItems) => {
+    const clean = (recipeItems || [])
+      .filter((r) => r.ingredientId && Number(r.amount) > 0)
+      .map((r) => ({ ingredient_id: Number(r.ingredientId), qty_per_serving: Number(r.amount) }));
+    const r = await call(`/api/recipes/${menuId}`, {
+      method: "PUT",
+      body: { items: clean }
+    });
+    if (!r.ok) return { ok: false, error: r.error };
+    await refresh();
+    pushToast("Resep takaran menu berhasil disimpan.");
+    return { ok: true };
   };
 
-  const submitOperationalClosing = ({ date, items = [], note = "", forceReopen = false }) => {
-    const cleanDate = String(date || "").trim();
-    if (!cleanDate) {
-      return { ok: false, error: "Tanggal operasional wajib dipilih." };
-    }
-    if (!Array.isArray(items) || items.length === 0) {
-      return { ok: false, error: "Tidak ada bahan baku yang direkonsiliasi." };
+  const submitOperationalClosing = async ({ date, items = [], note = "", forceReopen = false }) => {
+    if (!date) return { ok: false, error: "Tanggal operasional wajib dipilih." };
+    const existingForDate = (state.operationalClosings || []).find((c) => c.date === date);
+    if (existingForDate && !forceReopen) {
+      return { ok: false, duplicate: true, error: "Tanggal ini sudah ditutup sebelumnya." };
     }
 
-    const existing = (state.operationalClosings || []).find((c) => c.date === cleanDate);
-    if (existing && !forceReopen) {
-      return {
-        ok: false,
-        duplicate: true,
-        existingClosing: existing,
-        error: `Tutup operasional untuk tanggal ${cleanDate} sudah pernah dilakukan oleh ${existing.closedBy}. Konfirmasi tutup ulang jika ingin memperbarui rekonsiliasi.`
-      };
-    }
-
-    const normalizedItems = [];
-    for (const row of items) {
-      const ing = state.ingredients.find((i) => i.id === row.ingredientId);
+    const discrepancyItems = [];
+    for (const item of items) {
+      const ing = state.ingredients.find((i) => i.id === item.ingredientId);
       if (!ing) continue;
-      const systemStockBase = Math.max(0, Math.round(Number(ing.stockBase ?? 0) * 100) / 100);
-      const actualStockBase = Number(row.actualStockBase);
-      if (Number.isNaN(actualStockBase) || actualStockBase < 0) {
-        return {
-          ok: false,
-          error: `Stok fisik aktual untuk "${ing.name}" harus berupa angka >= 0.`
-        };
+      if (Number.isNaN(item.actualStockBase) || Number(item.actualStockBase) < 0) {
+        return { ok: false, error: `Stok aktual untuk ${ing.name} harus berupa angka >= 0.` };
       }
-      const roundedActual = Math.round(actualStockBase * 100) / 100;
-      const varianceBase = Math.round((roundedActual - systemStockBase) * 100) / 100;
-      const reason = varianceBase !== 0 ? String(row.reason || "").trim() : "";
-      const reasonNote = varianceBase !== 0 ? String(row.reasonNote || "").trim() : "";
-
-      if (varianceBase !== 0 && !reason) {
-        return {
-          ok: false,
-          error: `Alasan selisih wajib dipilih untuk "${ing.name}" (selisih ${varianceBase > 0 ? "+" : ""}${formatBaseQuantity(varianceBase, ing.baseUnit)}).`
-        };
+      const variance = Math.round((Number(item.actualStockBase) - Number(ing.stockBase)) * 100) / 100;
+      if (variance !== 0 && !item.reason) {
+        return { ok: false, error: `Pilih alasan selisih untuk ${ing.name}.` };
       }
-      if (varianceBase !== 0 && reason === "Lainnya" && !reasonNote) {
-        return {
-          ok: false,
-          error: `Mohon isi catatan keterangan untuk alasan "Lainnya" pada "${ing.name}".`
-        };
+      if (variance !== 0) {
+        const res = await call(`/api/ingredients/${ing.id}/stock`, {
+          method: "POST",
+          body: {
+            type: "adjust",
+            qty: Number(item.actualStockBase),
+            reference: `closing:${date}`,
+            note: item.reasonNote?.trim() || item.reason || "Tutup operasional harian"
+          }
+        });
+        if (!res.ok) return { ok: false, error: res.error };
+        discrepancyItems.push({
+          ingredientId: ing.id,
+          ingredientName: ing.name,
+          baseUnit: ing.baseUnit,
+          systemStockBase: ing.stockBase,
+          actualStockBase: Number(item.actualStockBase),
+          varianceBase: variance,
+          reason: item.reason,
+          reasonNote: item.reasonNote || ""
+        });
       }
-
-      normalizedItems.push({
-        ingredientId: ing.id,
-        ingredientName: ing.name,
-        baseUnit: ing.baseUnit,
-        purchaseUnit: ing.purchaseUnit,
-        conversionFactor: ing.conversionFactor,
-        systemStockBase,
-        actualStockBase: roundedActual,
-        varianceBase,
-        reason,
-        reasonNote,
-        restockToday: Number(row.restockToday || 0),
-        usageToday: Number(row.usageToday || 0)
-      });
     }
-
-    const actorName = state.session?.name || "Staff";
-    const actorRole = state.session?.role || "kasir";
-    const now = Date.now();
-    const discrepancyCount = normalizedItems.filter((i) => i.varianceBase !== 0).length;
 
     const closingRecord = {
-      id: existing ? existing.id : uid("close"),
-      date: cleanDate,
-      closedAt: now,
-      closedBy: actorName,
-      closedByRole: actorRole,
-      totalItems: normalizedItems.length,
-      discrepancyCount,
-      hasDiscrepancy: discrepancyCount > 0,
+      id: uid("close"),
+      date,
+      closedAt: Date.now(),
+      closedBy: state.session?.name || "Staf",
       note: String(note || "").trim(),
-      revisionCount: existing ? (existing.revisionCount || 1) + 1 : 1,
-      items: normalizedItems
+      totalIngredients: items.length,
+      discrepancyCount: discrepancyItems.length,
+      discrepancies: discrepancyItems
     };
 
-    const opnameLogs = normalizedItems
-      .filter((i) => i.varianceBase !== 0)
-      .map((i) => ({
-        id: uid("ilog"),
-        ingredientId: i.ingredientId,
-        ingredientName: i.ingredientName,
-        type: "opname",
-        deltaBase: i.varianceBase,
-        afterBase: i.actualStockBase,
-        baseUnit: i.baseUnit,
-        note: `Stock Opname (${cleanDate}): ${i.reason}${i.reasonNote ? ` · ${i.reasonNote}` : ""}`,
-        actorName,
-        createdAt: now
-      }));
-
-    setState((prev) => {
-      const actualMap = new Map(normalizedItems.map((i) => [i.ingredientId, i.actualStockBase]));
-      const nextIngredients = prev.ingredients.map((ing) => {
-        if (!actualMap.has(ing.id)) return ing;
-        const nextBase = actualMap.get(ing.id);
-        const factor = Math.max(1, Number(ing.conversionFactor) || 1);
-        return {
-          ...ing,
-          stockBase: nextBase,
-          currentStock: Number((nextBase / factor).toFixed(2))
-        };
-      });
-
-      const prevClosings = prev.operationalClosings || [];
-      const nextClosings = existing
-        ? prevClosings.map((c) => (c.date === cleanDate ? closingRecord : c))
-        : [closingRecord, ...prevClosings];
-      nextClosings.sort((a, b) => (b.date > a.date ? 1 : b.date < a.date ? -1 : 0));
-
-      return {
-        ...prev,
-        ingredients: nextIngredients,
-        ingredientLogs: [...opnameLogs, ...(prev.ingredientLogs || [])].slice(0, 60),
-        operationalClosings: nextClosings
-      };
-    });
-
-    pushToast(
-      discrepancyCount > 0
-        ? `Tutup operasional ${cleanDate} disimpan (${discrepancyCount} bahan memiliki selisih stok).`
-        : `Tutup operasional ${cleanDate} disimpan. Seluruh stok sesuai.`
-    );
+    const nextMeta = persistMeta((prev) => ({
+      ...prev,
+      operationalClosings: [
+        closingRecord,
+        ...(prev.operationalClosings || []).filter((c) => c.date !== date)
+      ].slice(0, 30)
+    }));
+    patch({ operationalClosings: nextMeta.operationalClosings });
+    await refresh();
+    pushToast(`Tutup operasional ${date} selesai & stok disinkronkan.`);
     return { ok: true, closing: closingRecord };
   };
 
-  const resetDemoData = () => {
-    localStorage.removeItem(STORAGE_KEY);
-    setState((prev) => ({
-      ...DEFAULT_STATE,
-      session: prev.session,
-      customerSession: prev.customerSession
-    }));
-    pushToast("Data simulasi dikembalikan ke setelan awal.");
+  // Tombol "Reset Demo" di sidebar staf kini memuat ulang data dari server
+  const resetDemoData = async () => {
+    await refresh();
+    pushToast("Data dimuat ulang dari server.");
   };
 
   const currentMember = useMemo(() => {
@@ -1380,8 +1227,10 @@ export function LoyaltyProvider({ children }) {
 
   const value = {
     ...state,
+    booting,
     currentMember,
     rouletteLogs: state.rouletteLogs || [],
+    operationalClosings: state.operationalClosings || [],
     toasts,
     pushToast,
     loginStaff,
@@ -1422,8 +1271,6 @@ export function LoyaltyProvider({ children }) {
     deleteIngredient,
     updateMenuRecipe,
     submitOperationalClosing,
-    ingredientLogs: state.ingredientLogs || [],
-    operationalClosings: state.operationalClosings || [],
     resetDemoData
   };
 

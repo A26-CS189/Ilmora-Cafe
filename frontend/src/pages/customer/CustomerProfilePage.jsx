@@ -16,10 +16,10 @@ export function CustomerProfilePage() {
 
   if (!currentMember) return null;
 
-  const handleSave = (e) => {
+  const handleSave = async (e) => {
     e.preventDefault();
     setError("");
-    const res = updateCustomerProfile({ name, phone });
+    const res = await updateCustomerProfile({ name, phone });
     if (!res.ok) setError(res.error);
   };
 

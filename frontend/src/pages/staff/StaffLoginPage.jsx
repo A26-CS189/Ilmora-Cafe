@@ -42,11 +42,11 @@ export function StaffLoginPage() {
     if (session?.role === "kasir") navigate("/staff/kasir", { replace: true });
   }, [session, navigate]);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
     if (matchedMember) {
-      const custRes = loginCustomer(email, password);
+      const custRes = await loginCustomer(email, password);
       if (!custRes.ok) {
         setError(custRes.error);
         return;
@@ -54,7 +54,7 @@ export function StaffLoginPage() {
       navigate("/app/beranda");
       return;
     }
-    const res = loginStaff(email, password);
+    const res = await loginStaff(email, password);
     if (!res.ok) {
       setError(res.error);
       return;

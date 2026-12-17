@@ -86,18 +86,18 @@ export function AdminMembersPage() {
     setEditingStaff(s);
     setEditStaffForm({
       name: s.name || "",
-      pass: s.pass || "",
+      pass: "",
       role: s.role || "kasir"
     });
     setShowEditStaffPass(false);
     setEditStaffError("");
   };
 
-  const handleSaveStaffEdit = (e) => {
+  const handleSaveStaffEdit = async (e) => {
     e.preventDefault();
     if (!editingStaff) return;
     setEditStaffError("");
-    const res = updateStaff(editingStaff.id, editStaffForm);
+    const res = await updateStaff(editingStaff.id, editStaffForm);
     if (!res.ok) {
       setEditStaffError(res.error);
       return;
@@ -105,10 +105,10 @@ export function AdminMembersPage() {
     setEditingStaff(null);
   };
 
-  const handleAddStaff = (e) => {
+  const handleAddStaff = async (e) => {
     e.preventDefault();
     setStaffError("");
-    const res = addStaff(staffForm);
+    const res = await addStaff(staffForm);
     if (!res.ok) {
       setStaffError(res.error);
       return;
@@ -496,9 +496,8 @@ export function AdminMembersPage() {
                       setMemberPassword(e.target.value);
                       setMemberEditError("");
                     }}
-                    placeholder="Minimal 6 karakter"
+                    placeholder="Minimal 6 karakter (opsional)"
                     className="pr-11 font-mono"
-                    required
                   />
                   <button
                     type="button"
@@ -587,9 +586,8 @@ export function AdminMembersPage() {
                       setEditStaffForm((p) => ({ ...p, pass: e.target.value }));
                       setEditStaffError("");
                     }}
-                    placeholder="Minimal 6 karakter"
+                    placeholder="Minimal 6 karakter (opsional)"
                     className="pr-11 font-mono"
-                    required
                   />
                   <button
                     type="button"

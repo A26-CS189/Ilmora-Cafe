@@ -1,0 +1,22 @@
+Menu_ID,Kategori,Nama_Menu,Harga_Menu_Rp,Penyajian,Ringkasan_Bahan_Per_Porsi
+COF001,Coffee,Americano,"Rp 18,000",Iced,Biji kopi: 18 g; Air: 150 ml; Es batu: 120 g
+COF002,Coffee,Cappuccino,"Rp 23,000",Hot,Biji kopi: 18 g; Susu segar: 150 ml
+COF003,Coffee,Coffee Latte,"Rp 23,000",Iced,Biji kopi: 18 g; Susu segar: 180 ml; Es batu: 120 g
+COF004,Coffee,Vietnam Drip,"Rp 23,000",Iced,Biji kopi: 20 g; Air: 120 ml; Susu kental manis: 30 g; Es batu: 120 g
+COF005,Coffee,Tubruk,"Rp 20,000",Hot,Biji kopi: 12 g; Air: 180 ml; Gula pasir: 8 g
+COF006,Coffee,V60,"Rp 25,000",Hot,Biji kopi: 15 g; Air: 225 ml; Kertas filter V60: 1 pcs
+COF007,Coffee,Kopi Susu Aren,"Rp 25,000",Iced,Biji kopi: 18 g; Susu segar: 100 ml; Sirup gula aren: 25 ml; Es batu: 120 g
+COF008,Coffee,Kopi Susu Caramel,"Rp 25,000",Iced,Biji kopi: 18 g; Susu segar: 100 ml; Sirup caramel: 20 ml; Es batu: 120 g
+COF009,Coffee,Kopi Susu Matcha,"Rp 25,000",Iced,Biji kopi: 18 g; Susu segar: 100 ml; Bubuk matcha: 4 g; Simple syrup: 15 ml; Es batu: 120 g
+COF010,Coffee,Kopi Susu Avocado,"Rp 25,000",Iced,Biji kopi: 18 g; Susu segar: 100 ml; Puree alpukat: 30 g; Simple syrup: 15 ml; Es batu: 120 g
+COF011,Coffee,Kopi Susu Mocha,"Rp 25,000",Iced,Biji kopi: 18 g; Susu segar: 100 ml; Saus cokelat: 20 g; Es batu: 120 g
+COF012,Coffee,Kopi Susu Hazelnut,"Rp 25,000",Iced,Biji kopi: 18 g; Susu segar: 100 ml; Sirup hazelnut: 20 ml; Es batu: 120 g
+NCF001,Non-Coffee,Chocolate,"Rp 22,000",Iced,Bubuk cokelat: 25 g; Susu segar: 180 ml; Simple syrup: 10 ml; Es batu: 120 g
+NCF002,Non-Coffee,Red Velvet,"Rp 22,000",Iced,Bubuk red velvet: 25 g; Susu segar: 180 ml; Simple syrup: 10 ml; Es batu: 120 g
+NCF003,Non-Coffee,Green Tea,"Rp 22,000",Iced,Bubuk green tea: 8 g; Susu segar: 180 ml; Simple syrup: 15 ml; Es batu: 120 g
+NCF004,Non-Coffee,Caramel,"Rp 22,000",Iced,Susu segar: 180 ml; Sirup caramel: 25 ml; Es batu: 120 g
+NCF005,Non-Coffee,Hazelnut,"Rp 22,000",Iced,Susu segar: 180 ml; Sirup hazelnut: 20 ml; Es batu: 120 g
+NCF006,Non-Coffee,Avocado (Ice Blend),"Rp 25,000",Blended,Puree alpukat: 60 g; Susu segar: 150 ml; Susu kental manis: 25 g; Es batu: 150 g
+NCF007,Non-Coffee,Jasmine Tea,"Rp 16,000",Iced,Teh melati kering: 4 g; Air: 200 ml; Simple syrup: 10 ml; Es batu: 120 g
+NCF008,Non-Coffee,Lychee Tea,"Rp 20,000",Iced,Teh hitam kering: 3 g; Air: 180 ml; Sirup leci: 25 ml; Buah leci: 20 g; Es batu: 120 g
+PAS001,Pastry,Butter Croissant (4 pcs),"Rp 20,000",Baked/ready-to-serve,Mini butter croissant siap panggang: 4 pcs

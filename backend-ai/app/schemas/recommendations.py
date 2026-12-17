@@ -20,7 +20,12 @@ class MenuItem(BaseModel):
 
     menu_id: str
     name: str = ""
+    # Kategori menu (Coffee/Non-Coffee/Pastry) dan popularitas resmi
+    # (total_qty best seller) dari data DS; opsional agar request lama
+    # tanpa field ini tetap valid. Lihat app/services/catalog.py.
+    category: str = ""
     tags: list[str] = []
+    popularity: float = 0.0
 
 
 class RecommendationsRequest(BaseModel):

@@ -43,11 +43,11 @@ export function CustomerAuthPage() {
     }
   }, [customerSession, navigate]);
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
     setError("");
     if (matchedStaff) {
-      const staffRes = loginStaff(loginForm.email, loginForm.pass);
+      const staffRes = await loginStaff(loginForm.email, loginForm.pass);
       if (!staffRes.ok) {
         setError(staffRes.error);
         return;
@@ -55,7 +55,7 @@ export function CustomerAuthPage() {
       navigate(staffRes.session.role === "admin" ? "/staff/admin/gamifikasi" : "/staff/kasir");
       return;
     }
-    const res = loginCustomer(loginForm.email, loginForm.pass);
+    const res = await loginCustomer(loginForm.email, loginForm.pass);
     if (!res.ok) {
       setError(res.error);
       return;
@@ -68,14 +68,14 @@ export function CustomerAuthPage() {
     setError("");
   };
 
-  const handleRegister = (e) => {
+  const handleRegister = async (e) => {
     e.preventDefault();
     setError("");
     if (regForm.pass !== regForm.pass2) {
       setError("Konfirmasi kata sandi tidak cocok.");
       return;
     }
-    const res = registerCustomer({
+    const res = await registerCustomer({
       name: regForm.name,
       email: regForm.email,
       phone: regForm.phone,

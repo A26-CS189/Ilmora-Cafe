@@ -1,0 +1,22 @@
+﻿Product ID,Kategori,Nama Menu,Varian,Nama Menu Lengkap,Harga (Rp),Nama pada Foto
+COF001,Coffee,Americano,,Americano,18000,Americano
+COF002,Coffee,Cappuccino,,Cappuccino,23000,Cappucino
+COF003,Coffee,Coffee Latte,,Coffee Latte,23000,Coffee Latte
+COF004,Coffee,Vietnam Drip,,Vietnam Drip,23000,Vietnam Drip
+COF005,Coffee,Tubruk,,Tubruk,20000,Tubruk
+COF006,Coffee,V60,,V60,25000,V60
+KSU001,Coffee,Kopi Susu,Aren,Kopi Susu Aren,25000,Kopi Susu (Aren)
+KSU002,Coffee,Kopi Susu,Caramel,Kopi Susu Caramel,25000,Kopi Susu (Caramel)
+KSU003,Coffee,Kopi Susu,Matcha,Kopi Susu Matcha,25000,Kopi Susu (Matcha)
+KSU004,Coffee,Kopi Susu,Avocado,Kopi Susu Avocado,25000,Kopi Susu (Avocado)
+KSU005,Coffee,Kopi Susu,Mocha,Kopi Susu Mocha,25000,Kopi Susu (Mocha)
+KSU006,Coffee,Kopi Susu,Hazelnut,Kopi Susu Hazelnut,25000,Kopi Susu (Hazelnut)
+NCF001,Non-Coffee,Chocolate,,Chocolate,22000,Chocolate
+NCF002,Non-Coffee,Red Velvet,,Red Velvet,22000,Red velvet
+NCF003,Non-Coffee,Green Tea,,Green Tea,22000,Green Tea
+NCF004,Non-Coffee,Caramel,,Caramel,22000,Caramel
+NCF005,Non-Coffee,Hazelnut,,Hazelnut,22000,Hazelnut
+NCF006,Non-Coffee,Avocado (Ice Blend),,Avocado (Ice Blend),25000,Avocado (ice blend)
+NCF007,Non-Coffee,Jasmine Tea,,Jasmine Tea,16000,Jasmine Tea
+NCF008,Non-Coffee,Lychee Tea,,Lychee Tea,20000,Lychee Tea
+PAS001,Pastry,Butter Croissant,4 pcs,Butter Croissant (4 pcs),20000,Butter Croisant 4pcs

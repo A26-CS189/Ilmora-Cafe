@@ -25,29 +25,51 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      backend-ai:
+        condition: service_started
     environment:
       NODE_ENV: ${NODE_ENV:-production}
       PORT: 3000
       DATABASE_URL: postgres://${POSTGRES_USER:-ilmora}:${POSTGRES_PASSWORD:-ilmora_dev_pass}@postgres:5432/${POSTGRES_DB:-ilmora_cafe}
-      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:-replace-with-32-char-random-secret}
       BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://localhost:3000}
+      JWT_SECRET: ${JWT_SECRET:-ganti-dengan-teks-acak-minimal-32-karakter}
+      DS_API_KEY: ${DS_API_KEY:-ilmora-ds-dev-key}
+      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:5173}
+      AI_ENABLED: ${AI_ENABLED:-true}
       AI_SERVICE_URL: http://backend-ai:8000
-      AI_ENABLED: ${AI_ENABLED:-false}
+      AI_TIMEOUT_MS: ${AI_TIMEOUT_MS:-5000}
+      DATA_DIR: /data
+    volumes:
+      - ./data:/data:ro
     ports:
       - "${BACKEND_WEB_PORT:-3000}:3000"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/health >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
 
   backend-ai:
     build:
       context: ./backend-ai
     container_name: ilmora-backend-ai
     restart: unless-stopped
-    profiles: ["ai", "full"]
     environment:
       APP_ENV: ${APP_ENV:-production}
       PORT: 8000
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    volumes:
+      - ./data:/data:ro
     ports:
       - "${BACKEND_AI_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
 
   frontend:
     build:

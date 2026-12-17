@@ -1,15 +1,32 @@
-# Backend Web (`Express.js + Better Auth + Sequelize + PostgreSQL`)
+# Backend Web Ilmora Cafe (`Express + JWT + PostgreSQL`)
 
-Layanan API utama dan manajemen database PostgreSQL untuk Ilmora Cafe.
+API utama sistem membership gamifikasi Ilmora Cafe: autentikasi dan RBAC (member, kasir, admin),
+transaksi kasir, poin/XP/tier, misi, Battle Pass, reward & voucher QR, roulette, promo, leaderboard,
+analitik admin, stok bahan (forecast), serta endpoint data untuk tim Data Science dan AI.
+Format respons dan nama endpoint mengikuti [../docs/api-contract.md](../docs/api-contract.md);
+daftar lengkap dan selisihnya ada di [API.md](API.md).
 
-## Struktur Lapisan (`src/`)
-- `config/` — Konfigurasi environment, Sequelize, Better Auth (`pg.Pool`), dan Swagger
-- `models/` — Model Sequelize & relasi bisnis
-- `middlewares/` — Validasi request (`Joi`/`Zod`), auth/RBAC guard, Global Error Handler
-- `validators/` — Skema validasi input per domain
-- `services/` — Logika bisnis atomik (`sequelize.transaction`), query leaderboard, dan AI client fallback
-- `controllers/` — Handler tipis pemanggil service
-- `routes/` — Router Express & anotasi Swagger JSDoc
-- `seeders/` — Lightweight seed script untuk development & demo
+## Menjalankan tanpa Docker
+```bash
+cd backend-web
+cp .env.example .env        # isi DATABASE_URL (PostgreSQL lokal) dan JWT_SECRET
+npm install
+npm run db:setup            # schema + migrasi + data contoh (aman diulang)
+npm run dev                 # http://localhost:3000
+```
+Akun demo: `admin@ilmora.id` / `admin123`, `kasir@ilmora.id` / `kasir123`, `andara@student.ac.id` / `member123`.
 
-Lihat kontrak lengkap di [../docs/api-contract.md](../docs/api-contract.md) dan aturan penulisan di [../docs/skills.md](../docs/skills.md).
+## Menjalankan dengan Docker
+Dari root repo: `docker compose up -d --build` (backend otomatis menjalankan `db:setup` saat start).
+
+## Pengujian
+```bash
+npm run test:api            # 73 skenario black box (server harus menyala di PORT yang sama)
+```
+
+## Struktur
+- `src/routes/` — endpoint per domain (auth, me, kasir, admin, battlepass, roulette, ...)
+- `src/lib/` — logika inti: poin/XP, transaksi, misi, voucher, achievement, validasi Joi, format respons
+- `src/middleware/` — autentikasi JWT dan RBAC
+- `schema.sql`, `migrate-00x.sql`, `seed*.sql` — basis data PostgreSQL (dijalankan oleh `scripts/db-setup.js`)
+- `scripts/smoke-test.mjs` — uji fungsional otomatis

@@ -180,7 +180,7 @@ export function StaffClosingPage() {
     setSubmitError("");
   };
 
-  const executeClosing = (forceReopen = false) => {
+  const executeClosing = async (forceReopen = false) => {
     setSubmitError("");
     const payloadItems = opnameRows.map((r) => ({
       ingredientId: r.ing.id,
@@ -191,7 +191,7 @@ export function StaffClosingPage() {
       usageToday: r.usageToday
     }));
 
-    const res = submitOperationalClosing({
+    const res = await submitOperationalClosing({
       date: operationalDate,
       items: payloadItems,
       note: closingNote,

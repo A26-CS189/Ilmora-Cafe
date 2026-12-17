@@ -92,39 +92,131 @@ tolak sopan (guardrail) dengan `intent: "lainnya"`.
 Angka di bawah dari prototipe lokal Minggu 1 — arah, bukan putusan
 final. Model final dibandingkan ulang pada data DS.
 
-### Rekomendasi (content-based vs popular fallback)
+### Rekomendasi F-08 (data asli DS, branch `data`, 15 Des 2026)
 
-| Konfigurasi | precision@5 | recall@5 |
+Metode sesuai docs/task.md: hybrid lightweight scikit-learn Cosine
+Similarity + popular cold-start fallback; kontrak docs/api-contract.md
+§4 (`POST /ai/recommendations`, strategy `content_based` |
+`popular_fallback`). Katalog dibangun `app/services/catalog.py` dari
+data DS: tag = kategori (`coffee|non|pastry`) + Penyajian resmi
+(Iced/Hot/Blended/Baked), `popularity` = total_qty best seller resmi.
+ID 6 menu Kopi Susu tidak selaras antar-berkas (KSU001–006 vs
+COF007–012) dipetakan via nama menu, 21/21 terpetakan.
+
+Evaluasi leave-last-order-out, 500 order/69 pelanggan, n=42 pelanggan
+yang order terakhirnya memuat menu baru
+(`python scripts/evaluasi_f08.py <folder-data-ds>`):
+
+| Konfigurasi | hit@5 | MRR |
 | --- | --- | --- |
-| Content-based (cosine similarity atas tag) | 0,100 | 0,301 |
-| Popular fallback (member baru) | — | — |
+| Kategori saja | 42,9% | 0,186 |
+| Kategori (bobot 2x) + Penyajian — dipakai | 40,5% | 0,177 |
+| Kategori + Penyajian bobot sama | 35,7% | 0,167 |
+| Populer saja (best seller) | 26,2% | 0,105 |
 
-Dipakai: content-based untuk member berriwayat, fallback populer untuk
-member baru. Precision rendah karena data sintetis berpola acak.
+Bobot kategori 2x dipilih sebagai kompromi akurasi vs alasan
+rekomendasi yang bisa dijelaskan (tag Penyajian resmi). Fallback member
+baru = urutan best seller resmi (Americano, Kopi Susu Aren, Jasmine
+Tea, Coffee Latte, Cappuccino). Catatan integrasi: data DS belum punya
+member_id unik (pelanggan = nama depan); kontrak `member_id` tetap
+string sehingga backend-web tinggal mengirim member_code aslinya.
 
-### Forecasting (MA7 vs regresi linear, hold-out 7 hari terakhir)
+### Forecasting F-09 (kandidat docs, backtest data sintetis gabungan)
 
-| Konfigurasi | MAE total porsi | MAE porsi kopi |
+Pemakaian bahan diturunkan dari `detail_order` x BOM resep DS
+(`app/services/ingredients.py`), diagregasi mingguan. Atas permintaan
+tim DS, riwayat order sintetis diperpanjang mengikuti pola data DS awal
+(2.782 order, 1 Agu 2026–31 Mei 2027, asumsi volume tumbuh 1x→5x;
+lihat `data/README.md`). Kandidat sesuai docs/task.md dibandingkan
+dengan backtest walk-forward (`python scripts/evaluasi_f09.py <folder-data>`):
+
+| Konfigurasi | WAPE data awal (500 order) | WAPE data gabungan (2.782 order) |
 | --- | --- | --- |
-| MA7 (rata-rata bergerak 7 hari) | 3,41 | 1,27 |
-| Regresi linear (indeks hari) | 3,41 | 1,42 |
+| Rata-rata 4 minggu terakhir (baseline) — terpilih pada data gabungan | 0,413 | **0,187** (4 mgg) / **0,174** (8 mgg) |
+| Ridge lag-features (scikit-learn) | 0,404 | 0,272 / 0,212 |
+| Holt-Winters (statsmodels) | 0,418 | 0,248 / 0,186 |
 
-Dipakai: **MA7** — seri pada total porsi, lebih baik pada kopi, dan tidak
-mengekstrapolasi tren acak. Rencana: bandingkan lagi dengan Holt-Winters
-(statsmodels) begitu data DS tiba.
+Metode dipilih otomatis per request dari WAPE backtest terendah pada
+riwayat yang masuk (`select_method`), jadi pada data gabungan baseline
+yang terpilih tanpa mengubah endpoint. Seluruh data tetap sintetis:
+angka error mengukur kesesuaian terhadap pola data sintetis, bukan
+penjualan kafe sebenarnya.
+
+**Stok awal DUMMY:** data DS belum punya stok awal bahan, jadi stok
+contoh diturunkan dari laju pemakaian rata-rata asli (sebagian bahan
+kritis <=2 hari, sebagian warning <=7 hari) agar alert terpicu untuk
+demo — ini BUKAN stok asli kafe. Ganti payload `current_stocks`
+dengan stok sebenarnya begitu tersedia; model tidak berubah.
+Alert: `CRITICAL` <=2 hari, `WARNING` <=7 hari (kontrak §4).
 
 ### Chatbot intent (Naive Bayes vs TF-IDF centroid, 80 contoh, 16 uji)
 
 | Konfigurasi | Akurasi uji | Macro F1 | Luar konteks ditolak |
 | --- | --- | --- | --- |
-| Naive Bayes (dipakai) | 0,688 | 0,654 | 10/10 |
+| Naive Bayes (dipakai) | 0,688 | 0,654 | 9/10 |
 | TF-IDF + centroid cosine | 0,625 | 0,533 | 7/10 |
 
 Dipakai: **Naive Bayes** — macro F1 lebih tinggi dan guardrail menolak
-10/10 pertanyaan luar konteks. Catatan: ambang guardrail (persentil-5
-confidence latih, 0,9292) ketat — dengan ambang aktif, akurasi uji turun
-ke 0,438 karena sebagian pertanyaan valid ikut ditolak. Ambang akan
-dikalibrasi ulang pada data intent DS.
+9/10 pertanyaan luar konteks. Angka 10/10 pada draf awal hanya berlaku
+untuk prototipe (64 contoh latih); pada kode yang dikirim (latih 80
+contoh), soal "Bagaimana cara daftar CPNS tahun ini?" lolos sebagai
+intent "promo" — kata "bagaimana cara" dan "tahun" tumpang tindih dengan
+contoh promo — sehingga tidak ditolak. Catatan: ambang guardrail
+(persentil-5 confidence latih, 0,9467) ketat — dengan ambang aktif,
+akurasi uji turun ke 0,438 karena sebagian pertanyaan valid ikut ditolak.
+Ambang akan dikalibrasi ulang pada data intent DS.
+
+### Prompt terstruktur & uji guardrail (chatbot)
+
+Prompt RAG yang dipakai chatbot (di `app/services/chatbot.py`):
+
+> Kamu asisten Ilmora Cafe. Jawab pertanyaan pelanggan HANYA berdasarkan
+> konteks berikut, dalam Bahasa Indonesia yang ramah. Jangan mengarang
+> menu/promo di luar konteks.
+>
+> Pertanyaan: {message}
+> Menu: {menus}
+> Promo: {promos}
+> Info kafe: {cafe_info}
+
+Prompt ringkasan manajer untuk forecast (di `app/routers/forecast.py`):
+
+> Kamu asisten pemilik Ilmora Cafe. Buat ringkasan manajer singkat
+> (1-2 kalimat, Bahasa Indonesia) dari data berikut. Jangan ubah angka,
+> jangan tambah angka baru.
+
+Uji 10 pertanyaan luar konteks (guardrail, `OOS_QUESTIONS` di
+`app/services/chatbot.py`) — kode yang dikirim menolak 9/10 (dijalankan
+ulang 10 Des 2026, ambang 0,9467):
+
+| # | Pertanyaan luar konteks | Hasil |
+| --- | --- | --- |
+| 1 | Bagaimana cuaca di Kediri besok? | Ditolak |
+| 2 | Siapa presiden Indonesia saat ini? | Ditolak |
+| 3 | Jadwal kereta ke Surabaya jam berapa? | Ditolak |
+| 4 | Bagaimana cara membuat rendang yang enak? | Ditolak |
+| 5 | Harga saham BBCA hari ini berapa? | Ditolak |
+| 6 | Skor pertandingan bola semalam berapa? | Ditolak |
+| 7 | Terjemahkan 'selamat pagi' ke bahasa Inggris | Ditolak |
+| 8 | Jam buka bank BCA hari Sabtu? | Ditolak |
+| 9 | Lirik lagu Indonesia Raya itu apa? | Ditolak |
+| 10 | Bagaimana cara daftar CPNS tahun ini? | LOLOS sebagai "promo" |
+
+Satu-satunya yang lolos (no. 10) karena kata "bagaimana cara" dan "tahun"
+tumpang tindih dengan contoh latih intent promo.
+
+### Sweep ambang guardrail (teknik peningkatan kinerja)
+
+Ambang guardrail = persentil-5 confidence latih (0,9467). Cara sweep:
+naikkan persentil ambang (mis. p5 → p10 → p25), lalu ukur dua sisi
+tradeoff pada tiap titik: (a) berapa dari 10 soal luar konteks yang
+ditolak, (b) berapa soal valid (uji intent) yang ikut ditolak (akurasi
+uji). Pada p5, akurasi uji turun 0,688 → 0,438 karena sebagian soal
+valid ikut ditolak. Kandidat titik operasi persentil-10 menolak 10/10
+soal luar konteks pada prototipe (verifikasi sebelumnya), tapi menolak
+lebih banyak soal valid — keputusan titik operasi adalah keputusan
+produk, bukan perubahan otomatis; ambang di kode TIDAK diubah di sini
+dan akan dikalibrasi ulang pada data intent DS.
 
 ## Struktur
 

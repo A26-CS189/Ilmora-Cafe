@@ -19,10 +19,10 @@ export function AdminPromosPage() {
   });
   const [error, setError] = useState("");
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
-    const res = savePromo({
+    const res = await savePromo({
       ...form,
       bonusPoints: Number(form.bonusPoints) || 0,
       isActive: true

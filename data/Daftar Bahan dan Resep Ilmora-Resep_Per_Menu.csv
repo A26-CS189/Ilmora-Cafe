@@ -1,0 +1,77 @@
+Menu_ID,Kategori,Nama_Menu,Harga_Menu_Rp,Asumsi_Penyajian,Bahan_Master,Nama_Bahan,Qty_per_Porsi,Satuan,Catatan_Resep
+COF001,Coffee,Americano,"Rp 18,000",Iced,Biji kopi,Biji kopi espresso,18,g,Dosis kopi untuk 1 espresso/double shot
+COF001,Coffee,Americano,"Rp 18,000",Iced,Air,Air minum/air filtrasi,150,ml,Air untuk pengenceran Americano
+COF001,Coffee,Americano,"Rp 18,000",Iced,Es batu,Es batu,120,g,Asumsi penyajian dingin
+COF002,Coffee,Cappuccino,"Rp 23,000",Hot,Biji kopi,Biji kopi espresso,18,g,Dosis espresso
+COF002,Coffee,Cappuccino,"Rp 23,000",Hot,Susu segar,Susu segar,150,ml,Susu untuk steamed milk dan foam; foam dari susu yang sama
+COF003,Coffee,Coffee Latte,"Rp 23,000",Iced,Biji kopi,Biji kopi espresso,18,g,Dosis espresso
+COF003,Coffee,Coffee Latte,"Rp 23,000",Iced,Susu segar,Susu segar,180,ml,Asumsi latte dingin
+COF003,Coffee,Coffee Latte,"Rp 23,000",Iced,Es batu,Es batu,120,g,Asumsi penyajian dingin
+COF004,Coffee,Vietnam Drip,"Rp 23,000",Iced,Biji kopi,Kopi bubuk Vietnam drip,20,g,Kopi untuk satu seduhan
+COF004,Coffee,Vietnam Drip,"Rp 23,000",Iced,Air,Air panas,120,ml,Air seduhan
+COF004,Coffee,Vietnam Drip,"Rp 23,000",Iced,Susu kental manis,Susu kental manis,30,g,Pemanis khas Vietnam drip
+COF004,Coffee,Vietnam Drip,"Rp 23,000",Iced,Es batu,Es batu,120,g,Asumsi penyajian dingin
+COF005,Coffee,Tubruk,"Rp 20,000",Hot,Biji kopi,Kopi bubuk tubruk,12,g,Kopi bubuk
+COF005,Coffee,Tubruk,"Rp 20,000",Hot,Air,Air panas,180,ml,Air seduhan
+COF005,Coffee,Tubruk,"Rp 20,000",Hot,Gula pasir,Gula pasir,8,g,Opsional; perlu konfirmasi resep cafe
+COF006,Coffee,V60,"Rp 25,000",Hot,Biji kopi,Biji kopi filter/V60,15,g,Kopi untuk satu seduhan
+COF006,Coffee,V60,"Rp 25,000",Hot,Air,Air panas,225,ml,Air seduhan
+COF006,Coffee,V60,"Rp 25,000",Hot,Kertas filter V60,Kertas filter V60,1,pcs,Satu lembar filter per sajian
+COF007,Coffee,Kopi Susu Aren,"Rp 25,000",Iced,Biji kopi,Biji kopi espresso,18,g,Dosis espresso
+COF007,Coffee,Kopi Susu Aren,"Rp 25,000",Iced,Susu segar,Susu segar,100,ml,Basis susu
+COF007,Coffee,Kopi Susu Aren,"Rp 25,000",Iced,Sirup gula aren,Sirup gula aren,25,ml,Pemanis dan perisa
+COF007,Coffee,Kopi Susu Aren,"Rp 25,000",Iced,Es batu,Es batu,120,g,Asumsi penyajian dingin
+COF008,Coffee,Kopi Susu Caramel,"Rp 25,000",Iced,Biji kopi,Biji kopi espresso,18,g,Dosis espresso
+COF008,Coffee,Kopi Susu Caramel,"Rp 25,000",Iced,Susu segar,Susu segar,100,ml,Basis susu
+COF008,Coffee,Kopi Susu Caramel,"Rp 25,000",Iced,Sirup caramel,Sirup caramel,20,ml,Perisa caramel
+COF008,Coffee,Kopi Susu Caramel,"Rp 25,000",Iced,Es batu,Es batu,120,g,Asumsi penyajian dingin
+COF009,Coffee,Kopi Susu Matcha,"Rp 25,000",Iced,Biji kopi,Biji kopi espresso,18,g,Dosis espresso
+COF009,Coffee,Kopi Susu Matcha,"Rp 25,000",Iced,Susu segar,Susu segar,100,ml,Basis susu
+COF009,Coffee,Kopi Susu Matcha,"Rp 25,000",Iced,Bubuk matcha,Bubuk matcha,4,g,Perisa matcha
+COF009,Coffee,Kopi Susu Matcha,"Rp 25,000",Iced,Simple syrup,Simple syrup,15,ml,Pemanis
+COF009,Coffee,Kopi Susu Matcha,"Rp 25,000",Iced,Es batu,Es batu,120,g,Asumsi penyajian dingin
+COF010,Coffee,Kopi Susu Avocado,"Rp 25,000",Iced,Biji kopi,Biji kopi espresso,18,g,Dosis espresso
+COF010,Coffee,Kopi Susu Avocado,"Rp 25,000",Iced,Susu segar,Susu segar,100,ml,Basis susu
+COF010,Coffee,Kopi Susu Avocado,"Rp 25,000",Iced,Puree alpukat,Puree alpukat,30,g,Perisa alpukat
+COF010,Coffee,Kopi Susu Avocado,"Rp 25,000",Iced,Simple syrup,Simple syrup,15,ml,Pemanis
+COF010,Coffee,Kopi Susu Avocado,"Rp 25,000",Iced,Es batu,Es batu,120,g,Asumsi penyajian dingin
+COF011,Coffee,Kopi Susu Mocha,"Rp 25,000",Iced,Biji kopi,Biji kopi espresso,18,g,Dosis espresso
+COF011,Coffee,Kopi Susu Mocha,"Rp 25,000",Iced,Susu segar,Susu segar,100,ml,Basis susu
+COF011,Coffee,Kopi Susu Mocha,"Rp 25,000",Iced,Saus cokelat,Saus cokelat,20,g,Perisa mocha
+COF011,Coffee,Kopi Susu Mocha,"Rp 25,000",Iced,Es batu,Es batu,120,g,Asumsi penyajian dingin
+COF012,Coffee,Kopi Susu Hazelnut,"Rp 25,000",Iced,Biji kopi,Biji kopi espresso,18,g,Dosis espresso
+COF012,Coffee,Kopi Susu Hazelnut,"Rp 25,000",Iced,Susu segar,Susu segar,100,ml,Basis susu
+COF012,Coffee,Kopi Susu Hazelnut,"Rp 25,000",Iced,Sirup hazelnut,Sirup hazelnut,20,ml,Perisa hazelnut
+COF012,Coffee,Kopi Susu Hazelnut,"Rp 25,000",Iced,Es batu,Es batu,120,g,Asumsi penyajian dingin
+NCF001,Non-Coffee,Chocolate,"Rp 22,000",Iced,Bubuk cokelat,Bubuk cokelat,25,g,Basis minuman cokelat
+NCF001,Non-Coffee,Chocolate,"Rp 22,000",Iced,Susu segar,Susu segar,180,ml,Basis cairan
+NCF001,Non-Coffee,Chocolate,"Rp 22,000",Iced,Simple syrup,Simple syrup,10,ml,Pemanis; sesuaikan dengan bubuk
+NCF001,Non-Coffee,Chocolate,"Rp 22,000",Iced,Es batu,Es batu,120,g,Asumsi penyajian dingin
+NCF002,Non-Coffee,Red Velvet,"Rp 22,000",Iced,Bubuk red velvet,Bubuk red velvet,25,g,Premix red velvet
+NCF002,Non-Coffee,Red Velvet,"Rp 22,000",Iced,Susu segar,Susu segar,180,ml,Basis cairan
+NCF002,Non-Coffee,Red Velvet,"Rp 22,000",Iced,Simple syrup,Simple syrup,10,ml,Pemanis; opsional tergantung premix
+NCF002,Non-Coffee,Red Velvet,"Rp 22,000",Iced,Es batu,Es batu,120,g,Asumsi penyajian dingin
+NCF003,Non-Coffee,Green Tea,"Rp 22,000",Iced,Bubuk green tea,Bubuk green tea,8,g,Premix/green tea powder
+NCF003,Non-Coffee,Green Tea,"Rp 22,000",Iced,Susu segar,Susu segar,180,ml,Basis cairan
+NCF003,Non-Coffee,Green Tea,"Rp 22,000",Iced,Simple syrup,Simple syrup,15,ml,Pemanis
+NCF003,Non-Coffee,Green Tea,"Rp 22,000",Iced,Es batu,Es batu,120,g,Asumsi penyajian dingin
+NCF004,Non-Coffee,Caramel,"Rp 22,000",Iced,Susu segar,Susu segar,180,ml,Basis minuman caramel
+NCF004,Non-Coffee,Caramel,"Rp 22,000",Iced,Sirup caramel,Sirup caramel,25,ml,Perisa caramel
+NCF004,Non-Coffee,Caramel,"Rp 22,000",Iced,Es batu,Es batu,120,g,Asumsi penyajian dingin
+NCF005,Non-Coffee,Hazelnut,"Rp 22,000",Iced,Susu segar,Susu segar,180,ml,Basis minuman hazelnut
+NCF005,Non-Coffee,Hazelnut,"Rp 22,000",Iced,Sirup hazelnut,Sirup hazelnut,20,ml,Perisa hazelnut
+NCF005,Non-Coffee,Hazelnut,"Rp 22,000",Iced,Es batu,Es batu,120,g,Asumsi penyajian dingin
+NCF006,Non-Coffee,Avocado (Ice Blend),"Rp 25,000",Blended,Puree alpukat,Puree alpukat,60,g,Basis rasa alpukat
+NCF006,Non-Coffee,Avocado (Ice Blend),"Rp 25,000",Blended,Susu segar,Susu segar,150,ml,Basis cairan
+NCF006,Non-Coffee,Avocado (Ice Blend),"Rp 25,000",Blended,Susu kental manis,Susu kental manis,25,g,Pemanis dan pengental
+NCF006,Non-Coffee,Avocado (Ice Blend),"Rp 25,000",Blended,Es batu,Es batu,150,g,Bahan untuk proses blending
+NCF007,Non-Coffee,Jasmine Tea,"Rp 16,000",Iced,Teh melati kering,Teh melati kering,4,g,Daun teh untuk satu seduhan
+NCF007,Non-Coffee,Jasmine Tea,"Rp 16,000",Iced,Air,Air panas,200,ml,Air seduhan
+NCF007,Non-Coffee,Jasmine Tea,"Rp 16,000",Iced,Simple syrup,Simple syrup,10,ml,Pemanis
+NCF007,Non-Coffee,Jasmine Tea,"Rp 16,000",Iced,Es batu,Es batu,120,g,Asumsi penyajian dingin
+NCF008,Non-Coffee,Lychee Tea,"Rp 20,000",Iced,Teh hitam kering,Teh hitam kering,3,g,Basis teh
+NCF008,Non-Coffee,Lychee Tea,"Rp 20,000",Iced,Air,Air panas,180,ml,Air seduhan
+NCF008,Non-Coffee,Lychee Tea,"Rp 20,000",Iced,Sirup leci,Sirup leci,25,ml,Perisa dan pemanis
+NCF008,Non-Coffee,Lychee Tea,"Rp 20,000",Iced,Buah leci,Buah leci,20,g,Isi/topping
+NCF008,Non-Coffee,Lychee Tea,"Rp 20,000",Iced,Es batu,Es batu,120,g,Asumsi penyajian dingin
+PAS001,Pastry,Butter Croissant (4 pcs),"Rp 20,000",Baked/ready-to-serve,Mini butter croissant siap panggang,Mini butter croissant siap panggang,4,pcs,Menu tertulis 4 pcs; diasumsikan produk frozen/siap panggang

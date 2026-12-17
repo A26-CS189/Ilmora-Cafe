@@ -200,11 +200,11 @@ export function StaffIngredientsPage() {
     return convertToBaseUnit(form.initialQty, factor);
   }, [form]);
 
-  const handleSubmitIngredient = (e) => {
+  const handleSubmitIngredient = async (e) => {
     e.preventDefault();
     setFormError("");
     if (form.id) {
-      const res = updateIngredient(form.id, {
+      const res = await updateIngredient(form.id, {
         name: form.name,
         category: form.category,
         purchaseUnit: form.purchaseUnit,
@@ -218,7 +218,7 @@ export function StaffIngredientsPage() {
         return;
       }
     } else {
-      const res = addIngredient({
+      const res = await addIngredient({
         name: form.name,
         category: form.category,
         purchaseUnit: form.purchaseUnit,
@@ -253,11 +253,11 @@ export function StaffIngredientsPage() {
     return convertToBaseUnit(qty, restockTarget.conversionFactor);
   }, [restockTarget, restockAmount, restockMode]);
 
-  const handleConfirmRestock = (e) => {
+  const handleConfirmRestock = async (e) => {
     e.preventDefault();
     if (!restockTarget) return;
     setRestockError("");
-    const res = restockIngredient(restockTarget.id, {
+    const res = await restockIngredient(restockTarget.id, {
       amount: Number(restockAmount),
       inputMode: restockMode,
       note: restockNote
@@ -311,11 +311,11 @@ export function StaffIngredientsPage() {
     return getMenuMaxPortions({ recipe: clean }, ingredients);
   }, [recipeDraft, ingredients]);
 
-  const handleSaveRecipe = (e) => {
+  const handleSaveRecipe = async (e) => {
     e.preventDefault();
     if (!recipeMenu) return;
     setRecipeError("");
-    const res = updateMenuRecipe(
+    const res = await updateMenuRecipe(
       recipeMenu.id,
       recipeDraft.map((r) => ({
         ingredientId: r.ingredientId,
