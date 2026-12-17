@@ -102,7 +102,7 @@ export function CashierPosPage() {
     );
   };
 
-  const handleCheckout = async (e) => {
+const handleCheckout = async (e) => {
     e.preventDefault();
     setTxError("");
     if (customAmount !== "" && Number(customAmount) <= 0) {
@@ -120,8 +120,13 @@ export function CashierPosPage() {
       return;
     }
     setReceiptModal(res);
+    // Reset otomatis seluruh state transaksi kasir setelah selesai
     setCart([]);
     setCustomAmount("");
+    setMemberQuery("");
+    setSelectedMemberId("");
+    setIsGuest(false);
+    setMenuCat("all");
   };
 
   const handleQrDetected = (raw) => {
