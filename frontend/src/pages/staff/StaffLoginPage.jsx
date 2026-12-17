@@ -18,10 +18,10 @@ export function StaffLoginPage() {
     if (session?.role === "kasir") navigate("/staff/kasir", { replace: true });
   }, [session, navigate]);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
-    const res = loginStaff(email, password);
+    const res = await loginStaff(email, password);
     if (!res.ok) {
       setError(res.error);
       return;

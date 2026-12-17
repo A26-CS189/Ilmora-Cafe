@@ -102,14 +102,14 @@ export function CashierPosPage() {
     );
   };
 
-  const handleCheckout = (e) => {
+const handleCheckout = async (e) => {
     e.preventDefault();
     setTxError("");
     if (customAmount !== "" && Number(customAmount) <= 0) {
       setTxError("Nominal transaksi harus lebih dari Rp 0.");
       return;
     }
-    const res = createTransaction({
+    const res = await createTransaction({
       memberId: selectedMemberId,
       isGuest,
       cartItems: cart,
@@ -120,8 +120,13 @@ export function CashierPosPage() {
       return;
     }
     setReceiptModal(res);
+    // Reset otomatis seluruh state transaksi kasir setelah selesai
     setCart([]);
     setCustomAmount("");
+    setMemberQuery("");
+    setSelectedMemberId("");
+    setIsGuest(false);
+    setMenuCat("all");
   };
 
   const handleQrDetected = (raw) => {
@@ -145,9 +150,9 @@ export function CashierPosPage() {
 
   const previewVoucher = useMemo(() => lookupVoucher(voucherInput), [voucherInput, vouchers]);
 
-  const handleRedeemVoucher = (e) => {
+  const handleRedeemVoucher = async (e) => {
     e.preventDefault();
-    const res = redeemVoucher(voucherInput);
+    const res = await redeemVoucher(voucherInput);
     if (!res.ok) {
       setVoucherMsg({ type: "error", text: res.error });
       return;

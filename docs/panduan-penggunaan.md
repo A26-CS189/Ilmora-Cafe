@@ -3,7 +3,7 @@
 Tim Capstone Asah A26-CS189. Aplikasi dibuka lewat browser (termasuk
 browser ponsel) tanpa instalasi, setelah stack dijalankan
 (`docker compose up --build`, lihat README root): frontend di
-`http://localhost:5173`, backend di `http://localhost:5000`,
+`http://localhost:5173`, backend-web di `http://localhost:3000`,
 backend-ai di `http://localhost:8000`.
 
 Catatan data: riwayat order yang dipakai model adalah data sintetis

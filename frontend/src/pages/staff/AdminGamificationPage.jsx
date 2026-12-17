@@ -94,10 +94,10 @@ export function AdminGamificationPage() {
     [roulettePrizes]
   );
 
-  const handleSavePass = (e) => {
+  const handleSavePass = async (e) => {
     e.preventDefault();
     setPassError("");
-    const res = updateBattlePass({
+    const res = await updateBattlePass({
       ...passForm,
       maxLevel: Number(passForm.maxLevel),
       xpPerLevel: Number(passForm.xpPerLevel)
@@ -105,12 +105,12 @@ export function AdminGamificationPage() {
     if (!res.ok) setPassError(res.error);
   };
 
-  const handleAddTier = (e) => {
+  const handleAddTier = async (e) => {
     e.preventDefault();
     setPassError("");
     const lvl = Number(tierForm.level);
     const reqXp = tierForm.requiredXp ? Number(tierForm.requiredXp) : lvl * Number(passForm.xpPerLevel || 250);
-    const res = savePassTier({
+    const res = await savePassTier({
       level: lvl,
       requiredXp: reqXp,
       rewardType: tierForm.rewardType,
@@ -124,10 +124,10 @@ export function AdminGamificationPage() {
     setTierForm({ level: "", requiredXp: "", rewardType: "points", rewardLabel: "", rewardValue: "50" });
   };
 
-  const handleAddMission = (e) => {
+  const handleAddMission = async (e) => {
     e.preventDefault();
     setMissionError("");
-    const res = saveMission({
+    const res = await saveMission({
       passId: missionForm.linkToPass ? battlePass.id : null,
       cadence: missionForm.cadence,
       title: missionForm.title,
@@ -154,10 +154,10 @@ export function AdminGamificationPage() {
     });
   };
 
-  const handleAddReward = (e) => {
+  const handleAddReward = async (e) => {
     e.preventDefault();
     setRewardError("");
-    const res = saveReward({
+    const res = await saveReward({
       name: rewardForm.name,
       cost: Number(rewardForm.cost),
       validDays: Number(rewardForm.validDays) || 14,
@@ -170,10 +170,10 @@ export function AdminGamificationPage() {
     setRewardForm({ name: "", cost: "", validDays: "14" });
   };
 
-  const handleAddWheel = (e) => {
+  const handleAddWheel = async (e) => {
     e.preventDefault();
     setWheelError("");
-    const res = saveRoulettePrize({
+    const res = await saveRoulettePrize({
       label: wheelForm.label,
       type: wheelForm.type,
       value: Number(wheelForm.value) || 0,

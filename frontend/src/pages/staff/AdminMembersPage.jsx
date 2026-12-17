@@ -52,10 +52,10 @@ export function AdminMembersPage() {
     setEditingMember(null);
   };
 
-  const handleAddStaff = (e) => {
+  const handleAddStaff = async (e) => {
     e.preventDefault();
     setStaffError("");
-    const res = addStaff(staffForm);
+    const res = await addStaff(staffForm);
     if (!res.ok) {
       setStaffError(res.error);
       return;

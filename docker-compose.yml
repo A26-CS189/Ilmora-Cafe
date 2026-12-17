@@ -6,60 +6,50 @@ services:
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-ilmora_cafe}
       POSTGRES_USER: ${POSTGRES_USER:-ilmora}
-      # Default hanya untuk pengembangan lokal/demo. Ganti lewat .env
-      # (hindari karakter khusus agar aman dipakai di DATABASE_URL).
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ilmora_dev_pass}
     ports:
       - "${POSTGRES_PORT:-5432}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
-      # Skema + seed dasar hanya dijalankan PostgreSQL saat volume pgdata
-      # masih kosong (inisialisasi pertama), berurutan menurut nama berkas.
-      # Volume lama tidak akan diinisialisasi ulang; lihat README.
-      - ./backend/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
-      - ./backend/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-ilmora} -d ${POSTGRES_DB:-ilmora_cafe}"]
       interval: 5s
       timeout: 5s
       retries: 5
 
-  backend:
+  backend-web:
     build:
-      context: ./backend
-    container_name: ilmora-backend
+      context: ./backend-web
+    container_name: ilmora-backend-web
     restart: unless-stopped
     depends_on:
       postgres:
         condition: service_healthy
-      # service_started (bukan healthy) agar backend tetap naik dan memakai
-      # fallback deterministik bila backend-ai bermasalah.
       backend-ai:
         condition: service_started
     environment:
       NODE_ENV: ${NODE_ENV:-production}
-      PORT: 5000
+      PORT: 3000
       DATABASE_URL: postgres://${POSTGRES_USER:-ilmora}:${POSTGRES_PASSWORD:-ilmora_dev_pass}@postgres:5432/${POSTGRES_DB:-ilmora_cafe}
-      # Default dev/demo saja, BUKAN rahasia produksi. Wajib diganti lewat
-      # .env sebelum dipakai di luar mesin lokal.
-      JWT_SECRET: ${JWT_SECRET:-dev-only-jwt-secret-ganti-di-produksi}
-      DS_API_KEY: ${DS_API_KEY:-dev-only-ds-api-key}
-      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:5173}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:-replace-with-32-char-random-secret}
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://localhost:3000}
+      JWT_SECRET: ${JWT_SECRET:-ganti-dengan-teks-acak-minimal-32-karakter}
+      DS_API_KEY: ${DS_API_KEY:-ilmora-ds-dev-key}
+      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:5173}
       AI_ENABLED: ${AI_ENABLED:-true}
       AI_SERVICE_URL: http://backend-ai:8000
       AI_TIMEOUT_MS: ${AI_TIMEOUT_MS:-5000}
-      # Lokasi CSV DS di dalam kontainer, dipakai scripts/seed-ds.js.
       DATA_DIR: /data
     volumes:
       - ./data:/data:ro
     ports:
-      - "${BACKEND_PORT:-5000}:5000"
+      - "${BACKEND_WEB_PORT:-3000}:3000"
     healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:5000/ >/dev/null 2>&1"]
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/health >/dev/null 2>&1"]
       interval: 10s
       timeout: 5s
       retries: 5
-      start_period: 10s
+      start_period: 15s
 
   backend-ai:
     build:
@@ -70,9 +60,6 @@ services:
       APP_ENV: ${APP_ENV:-production}
       PORT: 8000
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
-    # Runtime backend-ai stateless (payload dikirim backend, tidak membaca
-    # CSV sendiri). Mount ini hanya agar skrip evaluasi di backend-ai/scripts
-    # bisa dijalankan di kontainer, mis. `python scripts/evaluasi_f09.py /data`.
     volumes:
       - ./data:/data:ro
     ports:
@@ -88,14 +75,11 @@ services:
     build:
       context: ./frontend
       args:
-        # Diakses dari browser pengguna, jadi harus alamat host backend,
-        # bukan nama service Docker. Nilai ini tertanam saat build image;
-        # mengubahnya perlu `docker compose up -d --build frontend`.
-        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:5000}
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:3000}
     container_name: ilmora-frontend
     restart: unless-stopped
     depends_on:
-      - backend
+      - backend-web
     ports:
       - "${FRONTEND_PORT:-5173}:80"
 

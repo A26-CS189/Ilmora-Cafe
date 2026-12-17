@@ -23,8 +23,17 @@ import { CashierPosPage } from "./pages/staff/CashierPosPage";
 import { StaffLoginPage } from "./pages/staff/StaffLoginPage";
 import { useLoyalty } from "./services/loyaltyStore";
 
+function BootScreen() {
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-canvas-warm">
+      <p className="font-jakarta font-semibold text-espresso text-sm">Memuat data Ilmora Cafe…</p>
+    </div>
+  );
+}
+
 function RequireCustomer({ children }) {
-  const { customerSession } = useLoyalty();
+  const { customerSession, booting } = useLoyalty();
+  if (booting) return <BootScreen />;
   if (!customerSession?.memberId) {
     return <Navigate to="/login" replace />;
   }
@@ -32,7 +41,8 @@ function RequireCustomer({ children }) {
 }
 
 function RequireStaff({ children }) {
-  const { session } = useLoyalty();
+  const { session, booting } = useLoyalty();
+  if (booting) return <BootScreen />;
   if (!session || (session.role !== "admin" && session.role !== "kasir")) {
     return <Navigate to="/staff/login" replace />;
   }
@@ -40,7 +50,8 @@ function RequireStaff({ children }) {
 }
 
 function RequireAdmin({ children }) {
-  const { session } = useLoyalty();
+  const { session, booting } = useLoyalty();
+  if (booting) return <BootScreen />;
   if (!session) return <Navigate to="/staff/login" replace />;
   if (session.role !== "admin") return <Navigate to="/staff/kasir" replace />;
   return children;
