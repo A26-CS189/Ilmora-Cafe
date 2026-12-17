@@ -6,7 +6,8 @@ backend-web mengirim `usage_history` dan `current_stocks` di badan
 request. Modul ini adalah acuan bagaimana kedua payload itu dibangun
 dari data DS branch `data`, sekaligus dipakai skrip evaluasi/demo:
 
-- `detail_order.csv`   : 706 baris order, 1 Agu–30 Nov 2026.
+- `detail_order.csv`   : 3.930 baris order, 1 Agu 2026–31 Mei 2027
+  (data sintetis DS diperpanjang atas permintaan tim DS, lihat data/README.md).
 - `...-Resep_Per_Menu.csv` : BOM 21 menu x 22 bahan (qty per porsi).
 - `...-Master_Bahan.csv`   : satuan standar per bahan.
 

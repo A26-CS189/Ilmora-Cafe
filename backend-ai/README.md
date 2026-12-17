@@ -121,24 +121,26 @@ Tea, Coffee Latte, Cappuccino). Catatan integrasi: data DS belum punya
 member_id unik (pelanggan = nama depan); kontrak `member_id` tetap
 string sehingga backend-web tinggal mengirim member_code aslinya.
 
-### Forecasting F-09 (kandidat docs, backtest data DS asli)
+### Forecasting F-09 (kandidat docs, backtest data sintetis gabungan)
 
 Pemakaian bahan diturunkan dari `detail_order` x BOM resep DS
-(`app/services/ingredients.py`), diagregasi mingguan (seri harian
-sparse, ±6,2 unit/hari). Kandidat sesuai docs/task.md dibandingkan
-dengan backtest walk-forward 4 minggu terakhir (latih s.d. akhir
-Oktober 2026, uji November; 22 bahan, n=88 bahan-minggu;
-`python scripts/evaluasi_f09.py <folder-data-ds>`):
+(`app/services/ingredients.py`), diagregasi mingguan. Atas permintaan
+tim DS, riwayat order sintetis diperpanjang mengikuti pola data DS awal
+(2.782 order, 1 Agu 2026–31 Mei 2027, asumsi volume tumbuh 1x→5x;
+lihat `data/README.md`). Kandidat sesuai docs/task.md dibandingkan
+dengan backtest walk-forward (`python scripts/evaluasi_f09.py <folder-data>`):
 
-| Konfigurasi | WAPE agregat | MAE per bahan-minggu |
+| Konfigurasi | WAPE data awal (500 order) | WAPE data gabungan (2.782 order) |
 | --- | --- | --- |
-| Ridge lag-features (scikit-learn) — terpilih | 0,404 | 186,68 |
-| Rata-rata 4 minggu terakhir (baseline) | 0,413 | 190,80 |
-| Holt-Winters (statsmodels) | 0,418 | 193,15 |
+| Rata-rata 4 minggu terakhir (baseline) — terpilih pada data gabungan | 0,413 | **0,187** (4 mgg) / **0,174** (8 mgg) |
+| Ridge lag-features (scikit-learn) | 0,404 | 0,272 / 0,212 |
+| Holt-Winters (statsmodels) | 0,418 | 0,248 / 0,186 |
 
 Metode dipilih otomatis per request dari WAPE backtest terendah pada
-riwayat yang masuk. WAPE ±40% jujur apa adanya: volume transaksi
-kecil membuat kebutuhan mingguan per bahan bergejolak.
+riwayat yang masuk (`select_method`), jadi pada data gabungan baseline
+yang terpilih tanpa mengubah endpoint. Seluruh data tetap sintetis:
+angka error mengukur kesesuaian terhadap pola data sintetis, bukan
+penjualan kafe sebenarnya.
 
 **Stok awal DUMMY:** data DS belum punya stok awal bahan, jadi stok
 contoh diturunkan dari laju pemakaian rata-rata asli (sebagian bahan

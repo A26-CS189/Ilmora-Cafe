@@ -11,6 +11,7 @@ import {
   Home,
   LogOut,
   Menu,
+  MessageCircle,
   Swords,
   TriangleAlert,
   Trophy,
@@ -31,6 +32,7 @@ const PRIMARY_NAV = [
 
 const SECONDARY_NAV = [
   { to: "/app/rekomendasi", label: "Menu & Rekomendasi", icon: Compass },
+  { to: "/app/chat", label: "Chat Asisten AI", icon: MessageCircle },
   { to: "/app/riwayat", label: "Riwayat Transaksi", icon: History },
   { to: "/app/inbox", label: "Inbox Promo", icon: Bell },
   { to: "/app/profil", label: "Profil & Akun", icon: UserCircle2 }

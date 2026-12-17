@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { CustomerLayout } from "./components/customer/CustomerLayout";
 import { StaffLayout } from "./components/staff/StaffLayout";
 import { CustomerAuthPage } from "./pages/customer/CustomerAuthPage";
+import { CustomerChatPage } from "./pages/customer/CustomerChatPage";
 import { CustomerBattlePassPage } from "./pages/customer/CustomerBattlePassPage";
 import { CustomerHistoryPage } from "./pages/customer/CustomerHistoryPage";
 import { CustomerHomePage } from "./pages/customer/CustomerHomePage";
@@ -69,6 +70,7 @@ export default function App() {
           <Route path="rewards" element={<CustomerRewardsPage />} />
           <Route path="leaderboard" element={<CustomerLeaderboardPage />} />
           <Route path="rekomendasi" element={<CustomerRecommendationsPage />} />
+          <Route path="chat" element={<CustomerChatPage />} />
           <Route path="riwayat" element={<CustomerHistoryPage />} />
           <Route path="inbox" element={<CustomerInboxPage />} />
           <Route path="profil" element={<CustomerProfilePage />} />

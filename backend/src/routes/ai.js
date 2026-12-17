@@ -81,7 +81,7 @@ router.get("/admin/forecast", authenticate, requireRole("admin"), async (req, re
     const { rows: usageRows } = await query(
       `SELECT day::text AS date, ingredient_id, qty_out AS qty
        FROM v_ds_ingredient_usage_daily
-       WHERE qty_out > 0 AND day >= CURRENT_DATE - INTERVAL '122 days'
+       WHERE qty_out > 0
        ORDER BY day`
     );
     const { rows: stockRows } = await query(
