@@ -14,43 +14,43 @@ Rencana eksekusi disusun bertahap dengan prinsip **Fullstack & PostgreSQL First*
 
 ## Fase 1: Desain Database PostgreSQL & Restrukturisasi Monorepo
 **Target**: Skema database final + struktur folder monorepo siap dikoding paralel.
-- [ ] **[FS]** Rancang ERD & DDL rinci PostgreSQL 16 (tabel Better Auth + tabel Sequelize: `member_profiles`, `menu_items`, `transactions`, `point_logs`, `xp_logs`, `battle_passes`, `battle_pass_tiers`, `member_pass_claims`, `missions`, `member_mission_progress`, `achievements`, `rewards`, `roulette_prizes`, `vouchers`, `promos`, `ingredients`)
+- [x] **[FS]** Rancang ERD & DDL PostgreSQL 16 (`backend-web/sql/schema.sql`, `migrate-002.sql`..`migrate-004.sql`) untuk tabel auth (`users`), member, transaksi, ledger poin/XP, Battle Pass, misi, voucher, promo, bahan baku, resep, & `operational_closings`
 - [x] **[FS]** Buat `docker-compose.yml` di root untuk PostgreSQL lokal (`docker compose up postgres -d`) & setup deploy penuh
-- [x] **[FS]** Restrukturisasi root saat ini menjadi folder `frontend/`, dan buat kerangka `backend-web/`, `backend-ai/`, serta `data/`
-- [ ] **[FS]** Buat lightweight seed script di `backend-web/` (akun demo `customer`/`kasir`/`admin`, 18 menu, 1 Season Battle Pass aktif, misi daily/weekly, hadiah roulette/catalog, promo, stok bahan awal)
+- [x] **[FS]** Restrukturisasi root menjadi folder `frontend/`, `backend-web/`, `backend-ai/`, serta `data/`
+- [x] **[FS]** Buat seed script di `backend-web/scripts/db-setup.js` (`sql/seed*.sql`) & `seed-ds.js` (akun demo `customer`/`kasir`/`admin`, menu, Season Battle Pass, misi daily/weekly, hadiah roulette/catalog, promo, stok bahan, & data sintetis DS)
 
 ---
 
-## Fase 2: Backend Web Core (`backend-web/` — Express + Better Auth + Sequelize)
-**Target**: Seluruh API inti berjalan lokal dengan validasi Joi/Zod, Swagger `/api-docs`, dan error handler terstandar.
-- [ ] **[FS]** Setup Express app, Pino logger, Global Error Middleware, CORS, & Swagger UI (`/api-docs`)
-- [ ] **[FS]** Integrasi **Better Auth** ke PostgreSQL (`pg.Pool`) + role RBAC (`customer`, `kasir`, `admin`) + middleware guard per role
-- [ ] **[FS]** Endpoint Kasir: lookup member (ID/QR), simulasi transaksi atomik (`sequelize.transaction`) + kalkulasi poin/XP + auto-update progres misi aktif, & redeem Voucher QR
-- [ ] **[FS]** Endpoint Leaderboard Dinamis (Harian & Bulanan via `DATE_TRUNC` zona waktu `Asia/Jakarta` pada `point_logs`/`xp_logs`)
-- [ ] **[FS]** Endpoint **Unified Season Battle Pass**: lihat pass aktif, progres misi daily/weekly, klaim misi (`Pass XP + Poin`), & klaim milestone level Pass (`Bonus Poin / Voucher QR`)
-- [ ] **[FS]** Endpoint **Roulette (server-authoritative spin)** & **Rewards Catalog** dengan row-locking (`SELECT ... FOR UPDATE`)
-- [ ] **[FS]** Endpoint CRUD Admin: Season Battle Pass (atur tanggal/durasi & level reward), Misi, Reward/Roulette, Member, Promo/Broadcast, serta agregasi Analitik Dashboard
+## Fase 2: Backend Web Core (`backend-web/` — Express + JWT + `pg`)
+**Target**: Seluruh API inti berjalan lokal dengan validasi Joi, `envelope.js`, dan error handler terstandar.
+- [x] **[FS]** Setup Express app (`server.js`), Global Error Middleware, CORS, & `envelope.js`
+- [x] **[FS]** Integrasi autentikasi **JWT (`jsonwebtoken` + `bcryptjs`)** ke PostgreSQL (`pg.Pool`) + role RBAC (`member`, `kasir`, `admin`) + middleware guard per role
+- [x] **[FS]** Endpoint Kasir: lookup member (ID/QR), transaksi atomik (`withTx`) + kalkulasi poin/XP + auto-update progres misi & potong stok resep, & redeem Voucher QR
+- [x] **[FS]** Endpoint Leaderboard Dinamis (Harian & Bulanan via `DATE_TRUNC` zona waktu `Asia/Jakarta`)
+- [x] **[FS]** Endpoint **Unified Season Battle Pass**: lihat pass aktif, progres misi daily/weekly, klaim misi (`Pass XP + Poin`), & klaim milestone level Pass (`Bonus Poin / Voucher QR`)
+- [x] **[FS]** Endpoint **Roulette (server-authoritative spin)** & **Rewards Catalog** dengan row-locking (`SELECT ... FOR UPDATE`)
+- [x] **[FS]** Endpoint CRUD Admin, Bahan Baku, Resep, Produksi, & **Tutup Operasional (`operational_closings`)**, serta agregasi Analitik Dashboard & proxy AI (`recommendations`, `forecast`, `chat`)
 
 ---
 
 ## Fase 3: Migrasi Frontend & Integrasi Fullstack (`frontend/`)
 **Target**: UI sesuai Stitch `Ilmora Cafe Loyalty App`, modular, responsif, dan terhubung ke `backend-web/`.
 - [x] **[FS]** Sinkronkan `tailwind.config.js` & CSS tokens ke Design System Google Stitch (`#286B80`, `#5CAAC4`, `#E8D2B5`, `#2C1810`, `Plus Jakarta Sans` + `Inter`)
-- [x] **[FS]** Pasang `shadcn/ui` primitives (Dialog, Tabs, Button, Card, Badge, Input) & pisahkan modul Staff/Admin/Kasir dari `LegacyCustomerPreview.jsx`
-- [ ] **[FS]** Integrasikan Better Auth client (`better-auth/react`) untuk Customer Login/Register & Staff Login ke `backend-web/` (UI Login Customer & Staff sudah siap dengan simulasi lokal)
-- [x] **[FS]** Bangun UI portal Customer sesuai Stitch: Home Dashboard + QR (`qrcode.react`), **Season Battle Pass & Misi (Daily/Weekly)**, Roulette (`react-custom-roulette`), Rewards Catalog + Voucher QR, Leaderboard (Harian/Bulanan), Rekomendasi Populer (Fallback), Transaction History, Promo Inbox, & Profil
-- [x] **[FS]** Bangun UI portal Kasir & Admin sesuai Stitch: Staff Login RBAC, Transaksi Kasir + QR Scanner (`html5-qrcode`), Redeem Voucher QR, CRUD Member & Staff, CRUD Season Battle Pass/Misi/Reward/Roulette/Promo, Analitik (`Recharts`), & Simulasi Forecasting Bahan Baku
-- [ ] **[FS]** Hubungkan seluruh aksi Customer/Kasir/Admin dari `loyaltyStore.jsx` ke endpoint REST `backend-web/` setelah database PostgreSQL siap
+- [x] **[FS]** Pasang `shadcn/ui` primitives (Dialog, Tabs, Button, Card, Badge, Input) & pisahkan seluruh modul dari prototipe lama (file prototipe lama sudah dihapus)
+- [x] **[FS]** Integrasikan client autentikasi JWT (`api.js` + `loyaltyStore.jsx`) untuk Customer Login/Register & Staff Login ke `backend-web/`
+- [x] **[FS]** Bangun UI portal Customer sesuai Stitch: Landing Page Publik `/`, Home Dashboard + QR (`qrcode.react`), **Season Battle Pass & Misi (Daily/Weekly)**, Roulette Hologram 3D, Rewards Catalog + Voucher QR, Leaderboard (Harian/Bulanan), Rekomendasi & Chat AI, Transaction History, Promo Inbox, & Profil
+- [x] **[FS]** Bangun UI portal Kasir & Admin sesuai Stitch: Staff Login RBAC, Transaksi Kasir + QR Scanner (`html5-qrcode`), Redeem Voucher QR, Bahan Baku & Resep (`StaffIngredientsPage`), Tutup Operasional (`StaffClosingPage`), CRUD Member & Staff, CRUD Season Battle Pass/Misi/Reward/Roulette/Promo, Analitik (`Recharts`), & Forecasting Bahan Baku
+- [x] **[FS]** Hubungkan seluruh aksi Customer/Kasir/Admin dari `loyaltyStore.jsx` ke endpoint REST `backend-web/`
 
 ---
 
 ## Fase 4: Data Science (`data/`) & Backend AI (`backend-ai/` FastAPI) — *Incoming / Phase 2*
 **Target**: Mengaktifkan `backend-ai` setelah alur Fullstack & PostgreSQL stabil.
-- [ ] **[DS]** Kembangkan generator data sintetis 90 hari menggunakan **Synthetic Data Vault (SDV)** + `Faker('id_ID')` di `data/generators/` & ekspor ke `data/seeds/`
-- [ ] **[DS & AE]** Eksplorasi & bangun model **Forecasting Bahan Baku** (kandidat: `statsmodels` Holt-Winters / `scikit-learn` lag-features) + logika alert stok kritis `<= 2 hari`
-- [ ] **[DS & AE]** Bangun **Sistem Rekomendasi Menu** (hybrid lightweight `scikit-learn` Cosine Similarity + popular cold-start fallback)
-- [ ] **[AE]** Implementasi server **FastAPI** di `backend-ai/` (`/ai/recommendations`, `/ai/forecast/ingredients`, dan opsional `/ai/chat`) dengan Pydantic, `google-genai` Structured Outputs, `TTLCache`, & `tenacity`
-- [ ] **[FS & AE]** Aktifkan `AI_ENABLED=true` di `backend-web/` & tampilkan kurva forecasting + rekomendasi personal di `frontend/`
+- [x] **[DS]** Kembangkan dataset sintetis & notebook di `data/` (`menu_master_ilmora.csv`, `daftar_order.csv`, `detail_order.csv`, bahan & resep)
+- [x] **[DS & AE]** Eksplorasi & bangun model **Forecasting Bahan Baku** (F-09) + logika alert stok kritis `<= 2 hari` & skrip evaluasi (`evaluasi_f09.py`)
+- [x] **[DS & AE]** Bangun **Sistem Rekomendasi Menu** (F-08: `scikit-learn` Cosine Similarity + popular cold-start fallback) & skrip evaluasi (`evaluasi_f08.py`)
+- [x] **[AE]** Implementasi server **FastAPI** di `backend-ai/` (`/ai/recommendations`, `/ai/forecast/ingredients`, `/ai/chat`)
+- [x] **[FS & AE]** Hubungkan `backend-web/` <-> `backend-ai/` (`AI_ENABLED=true/false` dengan fallback deterministik) & tampilkan di `frontend/`
 
 ---
 

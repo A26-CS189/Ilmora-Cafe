@@ -10,7 +10,7 @@ Dokumen di folder `docs/` ini merupakan **pedoman resmi dan kontrak pengembangan
 | :--- | :--- | :--- |
 | [requirement.md](./requirement.md) | Konteks UMKM, RBAC, fitur Wajib vs Tambahan, **Unified Battle Pass**, Out-of-Scope, & Acceptance Criteria | Seluruh Tim |
 | [architecture.md](./architecture.md) | Struktur monorepo (`frontend`, `backend-web`, `backend-ai`, `data`, `docs`), stack *Don't Build from Zero*, dev lokal vs Docker | Fullstack & AE |
-| [api-contract.md](./api-contract.md) | Desain konseptual tabel PostgreSQL murni (Better Auth + Sequelize), kontrak REST JSON, & fallback AI | Fullstack & AE |
+| [api-contract.md](./api-contract.md) | Desain tabel PostgreSQL 16 (`pg` SQL murni), kontrak REST JSON (`JWT` RBAC), & fallback AI | Fullstack & AE |
 | [design.md](./design.md) | Design System, link proyek & screen ID Google Stitch (`Ilmora Cafe Loyalty App`: https://stitch.withgoogle.com/projects/10000039357181934175) | Fullstack (UI/UX) |
 | [task.md](./task.md) | Breakdown pekerjaan per fase (Fullstack First -> AI/DS Integration -> UAT & Demo UMKM) | Seluruh Tim |
 | [agents.md](./agents.md) | Aturan kerja AI coding agent & developer, boundary monorepo, & standar perubahan spec | Seluruh Tim & Agent |

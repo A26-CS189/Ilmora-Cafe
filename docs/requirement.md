@@ -33,7 +33,7 @@ Ilmora Cafe sudah memiliki sistem operasional internal (POS, stok, dan keuangan)
 ### A. Fitur Wajib (Main Quest — Prioritas Fase Fullstack)
 
 #### F-01: Autentikasi, RBAC, QR Member ID & Profil
-- Customer dapat mendaftar akun baru dan login; Staff (`kasir`, `admin`) login dengan otorisasi berbasis role via **Better Auth**.
+- Customer dapat mendaftar akun baru dan login; Staff (`kasir`, `admin`) login dengan otorisasi berbasis role via **JWT (`jsonwebtoken`) + `bcryptjs`**.
 - Setiap member mendapat **Member ID unik** dan **QR Code** untuk dipindai kasir.
 - Member dapat melihat dan memperbarui profil dasar.
 - *Negative Case*: Email tidak valid, field kosong, password salah, atau akses endpoint admin oleh role `customer` harus ditolak dengan pesan tervalidasi (`400`/`401`/`403`).
@@ -104,6 +104,6 @@ Fitur berikut **TIDAK** dikerjakan dalam capstone MVP:
 ---
 
 ## 5. Non-Functional Requirements (NFR)
-- **Keamanan & Validasi**: Password hashing & session ditangani oleh **Better Auth**; seluruh payload mutasi divalidasi dengan `Joi`/`Zod` di Express; penentuan hasil Roulette dan pemotongan poin wajib *server-authoritative* di dalam database transaction dengan row-locking.
+- **Keamanan & Validasi**: Password hashing memakai `bcryptjs` dan otorisasi sesi memakai JWT (`jsonwebtoken`); seluruh payload mutasi divalidasi dengan `Joi` di Express; penentuan hasil Roulette dan pemotongan poin wajib *server-authoritative* di dalam database transaction (`withTx`) dengan row-locking (`FOR UPDATE`).
 - **Responsivitas & Aksesibilitas**: Seluruh halaman Customer wajib nyaman di layar mobile (`390px`) dan desktop (`1280px+`), kontras teks minimal WCAG AA, dan navigasi keyboard berfungsi pada seluruh kontrol interaktif.
 - **Resiliensi Layanan**: Jika `backend-ai` (FastAPI) offline atau timeout, `backend-web` wajib tetap beroperasi normal dengan graceful fallback (tidak menyebabkan crash halaman Customer/Admin).

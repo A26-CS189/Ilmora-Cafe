@@ -34,27 +34,27 @@ Dokumen ini memetakan **local Antigravity skills** yang relevan untuk pengembang
 
 ---
 
-## 2. Playbook Standar Penulisan `backend-web/` (Express.js + Better Auth + Sequelize)
+## 2. Playbook Standar Penulisan `backend-web/` (Express.js + JWT + `pg`)
 
-Karena tidak ada skill terpisah untuk Express.js di katalog lokal, gunakan pola arsitektur berlapis berikut di `backend-web/`:
+Struktur modular aktual yang dipakai di `backend-web/`:
 
 ```text
-backend-web/src/
-├── config/          # env, database.js (Sequelize + pg.Pool), auth.js (Better Auth), swagger.js
-├── models/          # Definisi model Sequelize + relasi antar-tabel
-├── middlewares/     # validate.js (Joi/Zod), requireAuth.js, requireRole.js, errorHandler.js
-├── validators/      # Skema Joi/Zod per modul (transaction, battlePass, mission, promo, roulette)
-├── services/        # Logika bisnis atomik (sequelize.transaction, row lock, fallback AI client)
-├── controllers/     # Tipis: parse request -> panggil service -> kirim format JSON standar
-├── routes/          # Definisi Express Router + anotasi JSDoc Swagger
-└── seeders/         # Lightweight seed script untuk fase Fullstack
+backend-web/
+├── sql/             # schema.sql, patch-ds-view.sql, seed*.sql, migrate-00*.sql
+├── scripts/         # db-setup.js, seed-ds.js, smoke-test.mjs
+├── test/            # unit test node:test (ai-integrasi.test.js)
+└── src/
+    ├── db.js        # pg.Pool koneksi PostgreSQL
+    ├── server.js    # Express app, CORS, envelope, global error handler
+    ├── middleware/  # auth.js (JWT authenticate, requireRole, requireApiKey)
+    ├── lib/         # http.js (withTx, wrap), schemas.js (Joi), validate.js, ai.js, dll.
+    └── routes/      # Express Router per domain (auth, kasir, admin, ingredients, recipes, ...)
 ```
 
 **Aturan Wajib Express.js:**
-1. Controller **dilarang** berisi query SQL/Sequelize langsung atau logika kalkulasi poin — pindahkan ke `services/`.
-2. Selalu pasang middleware `validate(schema)` sebelum controller.
-3. Setiap error dilempar ke `next(err)` (gunakan custom `AppError(statusCode, code, message)`) agar ditangani satu Global Error Handler.
-4. Untuk transaksi yang mengubah saldo (`points_balance`, `total_xp`, `vouchers`, `member_mission_progress`), bungkus dengan `await sequelize.transaction(async (t) => { ... })` dan kunci baris member memakai `{ transaction: t, lock: t.LOCK.UPDATE }`.
+1. Seluruh validasi payload mutasi memakai `validate(schema)` berbasis **Joi** (`src/lib/schemas.js`).
+2. Gunakan `wrap(...)` dan `HttpError(...)` agar seluruh error bermuara ke satu Global Error Handler dengan format `envelope.js`.
+3. Untuk transaksi yang mengubah saldo (`points`, `xp`, `vouchers`, `ingredients.current_stock`, `operational_closings`), bungkus dengan `await withTx(async (c) => { ... })` dan kunci baris memakai `SELECT ... FOR UPDATE`.
 
 ---
 

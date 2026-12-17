@@ -14,9 +14,9 @@ Ilmora-Cafe/
 │   ├── generators/                 # Skrip pembangkit data sintetis 90 hari
 │   ├── notebooks/                  # EDA & evaluasi statistik dataset
 │   ├── seeds/                      # Output CSV/JSON tervalidasi untuk seeder & training
-│   └── schemas/                    # Definisi kolom agar sinkron dengan Sequelize & FastAPI
+│   └── schemas/                    # Definisi kolom agar sinkron dengan PostgreSQL & FastAPI
 ├── frontend/                       # [FS] React 18 + Vite + Tailwind CSS + shadcn/ui + Recharts
-├── backend-web/                    # [FS] Node.js + Express.js + Better Auth + Sequelize (PostgreSQL)
+├── backend-web/                    # [FS] Node.js + Express.js + JWT + pg (PostgreSQL 16)
 └── backend-ai/                     # [AE/DS - Fase 2] Python + FastAPI + Pydantic + ML + Gemini
 ```
 
@@ -31,18 +31,17 @@ Ilmora-Cafe/
 - **Visual Direction**: Mengikuti Design System **Ilmora Cafe Loyalty App** di Google Stitch (`design.md`).
 - **Visualisasi Data**: **Recharts** untuk grafik distribusi tier, KPI redemption/mission rate, dan kurva forecasting bahan baku.
 - **QR Code**: `qrcode.react` untuk menampilkan QR Member ID & QR Voucher; `html5-qrcode` untuk scanner kamera kasir (dengan input kode manual sebagai pendamping).
-- **Mini-Game Roulette**: `react-custom-roulette` untuk animasi putaran roda; **hasil hadiah wajib berasal dari response `backend-web`** (`winningIndex`), bukan diacak di browser.
+- **Mini-Game Roulette**: Roda hologram SVG kustom (`CustomerRoulettePage.jsx`); **hasil hadiah wajib berasal dari response `backend-web`** (`winning_index`), bukan diacak di browser.
 
 ### B. `backend-web/` (Node.js + Express.js + PostgreSQL Murni)
-- **Database**: **PostgreSQL 16 murni** (bukan Supabase cloud).
-- **Autentikasi & RBAC**: **Better Auth** (`better-auth`) terhubung langsung ke PostgreSQL melalui `pg.Pool` untuk register, login, session/cookie/token, dan manajemen role (`customer`, `kasir`, `admin`). Tidak menulis autentikasi atau hashing password manual.
-- **ORM & Transaksi Bisnis**: **Sequelize** terhubung ke database PostgreSQL yang sama untuk seluruh domain bisnis (member profile, transaksi, `point_logs`, `xp_logs`, `battle_passes`, `missions`, `vouchers`, `promos`, `ingredients_stock`).
-  - *Boundary Auth vs Bisnis*: Tabel auth dikelola Better Auth (`user`, `session`, `account`, `verification`), sedangkan `member_profiles` dan tabel bisnis mereferensikan `user_id` sebagai foreign key.
-- **Leaderboard Dinamis**: Tidak menggunakan cron job reset bulanan. Ranking harian & bulanan dihitung langsung melalui query agregasi SQL pada `point_logs` / `xp_logs` dengan `DATE_TRUNC('month', created_at AT TIME ZONE 'Asia/Jakarta')` dan `DATE_TRUNC('day', ...)`.
-- **Validasi, Docs & Error Handling**:
-  - `Joi` (atau `Zod`) pada middleware validasi request.
-  - `swagger-ui-express` + `swagger-jsdoc` pada `/api-docs`.
-  - `pino` / `morgan` untuk HTTP request logging + satu **Global Error Middleware** terpusat.
+- **Database & Skema SQL**: **PostgreSQL 16 murni** via driver `pg` (`pg.Pool`), dengan skema, migrasi, dan seeder di `backend-web/sql/` yang dijalankan idempoten oleh `backend-web/scripts/db-setup.js`.
+- **Autentikasi & RBAC**: **JWT (`jsonwebtoken`) + `bcryptjs`** dengan middleware `authenticate` dan `requireRole` (`member`, `kasir`, `admin`) serta `requireApiKey` untuk endpoint `/api/ds/*`.
+- **Transaksi Atomik & Logika Bisnis**: Query SQL terparameterisasi di dalam helper `withTx` (`BEGIN`/`COMMIT`/`ROLLBACK` + `SELECT ... FOR UPDATE`) pada `backend-web/src/lib/` dan `src/routes/`.
+- **Leaderboard Dinamis**: Tidak menggunakan cron job reset bulanan. Ranking harian & bulanan dihitung langsung melalui query agregasi SQL dengan zona waktu `Asia/Jakarta`.
+- **Validasi, Format Respons, & Error Handling**:
+  - `Joi` pada middleware `validate.js` untuk validasi payload mutasi.
+  - Middleware `envelope.js` untuk format standar `{ success, data, meta }` / `{ success: false, error }`.
+  - Global Error Handler terpusat di `src/server.js`.
 
 ### C. `backend-ai/` (Python + FastAPI — Fase Integrasi AI/DS)
 - **Framework**: **FastAPI** + Uvicorn + **Pydantic v2** (otomatis menyediakan `/docs` OpenAPI dan validasi JSON ketat serta mendukung `async/await`).
@@ -55,12 +54,12 @@ Ilmora-Cafe/
 
 ```text
 [Browser / Mobile Web]
-        │  HTTPS / JSON + Session/Bearer (Better Auth)
+        │  HTTPS / JSON + Bearer JWT
         ▼
 [frontend/ (React + Vite)]
         │  REST API (/api/* & /api/auth/*)
         ▼
-[backend-web/ (Express + Better Auth + Sequelize)] ──► [PostgreSQL 16 Murni]
+[backend-web/ (Express + JWT + pg)] ──► [PostgreSQL 16 Murni]
         │
         │  Internal HTTP REST (hanya saat AI_ENABLED=true; fallback jika off/error)
         ▼
@@ -73,7 +72,7 @@ Ilmora-Cafe/
 
 Saat ini kode prototipe berada di root repositori (`src/App.jsx` ~3.327 baris, `package.json`, `tailwind.config.js`, `public/`, `images/`). Saat fase restrukturisasi dimulai:
 1. Pindahkan aplikasi React/Vite beserta aset `public/`, `images/`, `css/`, `src/`, `index.html`, `package.json`, `vite.config.js`, `tailwind.config.js`, `postcss.config.js` ke dalam `frontend/`.
-2. Pecah monolitik `src/App.jsx` menjadi struktur modular: `src/pages/` (Customer, Kasir, Admin), `src/components/ui/` (`shadcn/ui`), `src/services/api.js`, `src/hooks/`, dan `src/lib/auth-client.js` (`better-auth/react`).
+2. Pecah monolitik prototipe lama menjadi struktur modular: `src/pages/` (Customer, Kasir, Admin), `src/components/ui/` (`shadcn/ui`), `src/services/api.js` (klien HTTP JWT), dan `src/services/loyaltyStore.jsx`.
 3. Bersihkan mock data & label legacy (`aurora.id`) yang masih tersisa di `src/App.jsx` dan sinkronkan seluruh state ke endpoint `backend-web/`.
 
 ---

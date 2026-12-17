@@ -26,7 +26,7 @@ try {
   await client.connect();
   const exists = (await client.query("SELECT to_regclass('public.users') AS t")).rows[0].t;
   if (!exists) await run("schema.sql");
-  for (const f of ["patch-ds-view.sql", "seed.sql", "migrate-002.sql", "seed-002.sql", "migrate-003.sql"]) await run(f);
+  for (const f of ["patch-ds-view.sql", "seed.sql", "migrate-002.sql", "seed-002.sql", "migrate-003.sql", "migrate-004.sql"]) await run(f);
   console.log("\nSelesai. Database siap dipakai.");
 } catch {
   /* pesan error sudah dicetak */

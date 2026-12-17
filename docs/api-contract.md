@@ -33,11 +33,10 @@ Seluruh endpoint `backend-web` mengembalikan JSON terstandar melalui Global Erro
 
 Skema rinci (tipe kolom, constraint, index) akan difinalisasi pada langkah **Desain Database PostgreSQL**, dengan pembagian kepemilikan tabel berikut:
 
-### A. Tabel Auth (Dikelola Better Auth via `pg.Pool`)
-- `user` (id, name, email, emailVerified, image, role: `'customer' | 'kasir' | 'admin'`, createdAt, updatedAt)
-- `session`, `account`, `verification`
+### A. Tabel Auth (`users` pada `backend-web/sql/schema.sql`)
+- `users` (`id`, `name`, `email`, `password_hash`, `role`: `'member' | 'kasir' | 'admin'`, `is_active`, `created_at`)
 
-### B. Tabel Bisnis (Dikelola Sequelize)
+### B. Tabel Bisnis (Dikelola `pg` SQL murni di `backend-web/sql/`)
 1. **Profil & Menu**:
    - `member_profiles`: `id`, `user_id` (FK -> `user.id`), `member_code` (mis. `ILM-001`), `phone`, `points_balance`, `total_xp`, `tier` (`Bronze|Silver|Gold|Platinum`), `visits_count`.
    - `menu_items`: `id`, `slug`, `category` (`coffee|non|pastry`), `name`, `description`, `price`, `point_reward`, `rating`, `image_url`, `tags` (untuk content-based AI nanti), `is_active`.
@@ -71,16 +70,18 @@ Skema rinci (tipe kolom, constraint, index) akan difinalisasi pada langkah **Des
    - `rewards`: `id`, `name`, `description`, `points_cost`, `discount_type`, `discount_value`, `valid_days`, `is_active`.
    - `roulette_prizes`: `id`, `label`, `subtitle`, `color_hex`, `weight`, `prize_type` (`points|voucher|none`), `points_value`, `reward_id`, `is_active`.
    - `vouchers`: `id`, `member_id`, `code` (unik, untuk `ILMORA-VOUCHER:<CODE>`), `label`, `source_type` (`redeem|roulette|battle_pass|promo`), `status` (`active|used|expired`), `expires_at`, `used_at`, `redeemed_by_staff_id`.
-5. **Promo Broadcast & Bahan Baku**:
-   - `promos`: `id`, `title`, `code`, `description`, `bonus_points`, `start_date`, `expires_at`, `is_active`.
-   - `ingredients`: `id`, `name`, `unit`, `current_stock`, `min_threshold`, `updated_at`.
+5. **Promo Broadcast, Bahan Baku, & Tutup Operasional**:
+   - `promos`: `id`, `title`, `code`, `description`, `bonus_points`, `start_date`, `end_date`, `is_active`.
+   - `ingredients`, `recipes`, `stock_movements`, `production_batches`, & `operational_closings` (`migrate-004.sql`).
 
 ---
 
 ## 3. Kontrak Endpoint `frontend/` <-> `backend-web/`
 
-### A. Auth (Better Auth)
-- `ALL /api/auth/*` — Ditangani langsung oleh handler Better Auth (`/api/auth/sign-up/email`, `/api/auth/sign-in/email`, `/api/auth/sign-out`, `/api/auth/get-session`).
+### A. Auth (JWT `jsonwebtoken` + `bcryptjs`)
+- `POST /api/auth/register` — Daftar member baru (`role: 'member'`), kembalikan `{ token, user, bonus_points }`.
+- `POST /api/auth/login` — Login member/kasir/admin, kembalikan `{ token, user }`.
+- `GET /api/auth/me` — Validasi Bearer token JWT & kembalikan profil ringkas pengguna aktif.
 
 ### B. Customer Endpoints (`role: customer`)
 | Method & Path | Fungsi | Catatan Validasi |

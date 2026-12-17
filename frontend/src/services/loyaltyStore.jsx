@@ -412,13 +412,14 @@ export function LoyaltyProvider({ children }) {
 
   const hydrateStaff = useCallback(async (role) => {
     const isAdmin = role === "admin";
-    const [members, txs, vouchers, rawIngredients, recipeSummaries, rawMenus] = await Promise.all([
+    const [members, txs, vouchers, rawIngredients, recipeSummaries, rawMenus, rawClosings] = await Promise.all([
       api("/api/kasir/members"),
       api("/api/kasir/transactions?limit=1000"),
       api("/api/kasir/vouchers"),
       api("/api/ingredients").catch(() => []),
       api("/api/recipes").catch(() => []),
-      api("/api/menu").catch(() => null)
+      api("/api/menu").catch(() => null),
+      api("/api/ingredients/closings").catch(() => [])
     ]);
 
     // Ambil detail resep per menu aktif yang punya bahan terdaftar
@@ -441,7 +442,17 @@ export function LoyaltyProvider({ children }) {
     const next = {
       members: members.map(mapMember),
       transactions: txs.map((t) => mapTx(t)),
-      vouchers: vouchers.map((v) => mapVoucher(v))
+      vouchers: vouchers.map((v) => mapVoucher(v)),
+      operationalClosings: (rawClosings || []).map((c) => ({
+        id: String(c.id),
+        date: String(c.date).slice(0, 10),
+        closedAt: Number(c.closed_at_ms) || Date.now(),
+        closedBy: c.closed_by || "Staf",
+        note: c.note || "",
+        totalIngredients: Number(c.total_ingredients || 0),
+        discrepancyCount: Number(c.discrepancy_count || 0),
+        discrepancies: Array.isArray(c.discrepancies) ? c.discrepancies : []
+      }))
     };
 
     if (Array.isArray(rawMenus)) {
@@ -1150,12 +1161,7 @@ export function LoyaltyProvider({ children }) {
 
   const submitOperationalClosing = async ({ date, items = [], note = "", forceReopen = false }) => {
     if (!date) return { ok: false, error: "Tanggal operasional wajib dipilih." };
-    const existingForDate = (state.operationalClosings || []).find((c) => c.date === date);
-    if (existingForDate && !forceReopen) {
-      return { ok: false, duplicate: true, error: "Tanggal ini sudah ditutup sebelumnya." };
-    }
 
-    const discrepancyItems = [];
     for (const item of items) {
       const ing = state.ingredients.find((i) => i.id === item.ingredientId);
       if (!ing) continue;
@@ -1166,52 +1172,34 @@ export function LoyaltyProvider({ children }) {
       if (variance !== 0 && !item.reason) {
         return { ok: false, error: `Pilih alasan selisih untuk ${ing.name}.` };
       }
-      if (variance !== 0) {
-        const res = await call(`/api/ingredients/${ing.id}/stock`, {
-          method: "POST",
-          body: {
-            type: "adjust",
-            qty: Number(item.actualStockBase),
-            reference: `closing:${date}`,
-            note: item.reasonNote?.trim() || item.reason || "Tutup operasional harian"
-          }
-        });
-        if (!res.ok) return { ok: false, error: res.error };
-        discrepancyItems.push({
-          ingredientId: ing.id,
-          ingredientName: ing.name,
-          baseUnit: ing.baseUnit,
-          systemStockBase: ing.stockBase,
-          actualStockBase: Number(item.actualStockBase),
-          varianceBase: variance,
-          reason: item.reason,
-          reasonNote: item.reasonNote || ""
-        });
-      }
     }
 
-    const closingRecord = {
-      id: uid("close"),
-      date,
-      closedAt: Date.now(),
-      closedBy: state.session?.name || "Staf",
-      note: String(note || "").trim(),
-      totalIngredients: items.length,
-      discrepancyCount: discrepancyItems.length,
-      discrepancies: discrepancyItems
-    };
+    const r = await call("/api/ingredients/closings", {
+      method: "POST",
+      body: { date, items, note, forceReopen }
+    });
+    if (!r.ok) {
+      if (r.status === 409 || r.code === "DUPLICATE_CLOSING") {
+        return { ok: false, duplicate: true, error: r.error };
+      }
+      return { ok: false, error: r.error };
+    }
 
-    const nextMeta = persistMeta((prev) => ({
-      ...prev,
-      operationalClosings: [
-        closingRecord,
-        ...(prev.operationalClosings || []).filter((c) => c.date !== date)
-      ].slice(0, 30)
-    }));
-    patch({ operationalClosings: nextMeta.operationalClosings });
     await refresh();
-    pushToast(`Tutup operasional ${date} selesai & stok disinkronkan.`);
-    return { ok: true, closing: closingRecord };
+    pushToast(`Tutup operasional ${date} selesai & tersimpan ke database.`);
+    return {
+      ok: true,
+      closing: {
+        id: String(r.data.id),
+        date: String(r.data.date).slice(0, 10),
+        closedAt: Number(r.data.closed_at_ms) || Date.now(),
+        closedBy: r.data.closed_by || state.session?.name || "Staf",
+        note: r.data.note || "",
+        totalIngredients: Number(r.data.total_ingredients || 0),
+        discrepancyCount: Number(r.data.discrepancy_count || 0),
+        discrepancies: Array.isArray(r.data.discrepancies) ? r.data.discrepancies : []
+      }
+    };
   };
 
   // Tombol "Reset Demo" di sidebar staf kini memuat ulang data dari server

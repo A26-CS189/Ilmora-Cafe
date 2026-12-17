@@ -41,7 +41,7 @@
 ### A. Customer Journey (Desktop — Versi Terlokalisasi & Updated di Stitch)
 | No | Screen di Stitch | Stitch Screen ID Aktif (`projects/10000039357181934175/screens/<id>`) | Mapping Fitur | Catatan Implementasi Frontend |
 | :--- | :--- | :--- | :--- | :--- |
-| 1 | `1. Login & Register` | `bf0b9ebcfda3410c90dfdb49b1701d01` *(edited in-place)* | F-01 | Hubungkan ke **Better Auth** client (`signIn`, `signUp`) email + password + validasi error inline (tanpa Google/SMS OTP). |
+| 1 | `1. Login & Register` | `bf0b9ebcfda3410c90dfdb49b1701d01` *(edited in-place)* | F-01 | Hubungkan ke endpoint `POST /api/auth/login` & `POST /api/auth/register` (JWT Bearer) + validasi error inline (tanpa Google/SMS OTP). |
 | 2 | `2. Home Dashboard` | `a74ec6d1223e42d7a440ea14bab94cd8` *(v2 ID/Rp)* | F-01, F-03, F-04 | Kartu QR Member (`qrcode.react`), saldo Poin, Level/Tier, ringkasan **Season Battle Pass**, & preview menu `Rp`. |
 | 3 | `3. Leaderboard` | `9503be1c055342d380f576d23d8e0d0c` *(v2 ID/Poin)* | F-03 | Tab toggle **Harian** & **Bulanan** (`Poin` / `XP`); panggil `GET /api/leaderboard?period=...`. |
 | 4 | `4. Season Battle Pass & Misi` | `2c06157fe8f24e67bdc8b94f00a00ea4` *(v2 Battle Pass)* | **F-04 (Unified Battle Pass)** | Header **Season 1: Seduh Kampus** (2–3 bln fleksibel), track **Pass Level Rewards** (Level 1–10+), tab **Misi Harian** & **Misi Mingguan** (dual reward `XP Pass + Poin`), & **Pencapaian**. |
@@ -49,7 +49,7 @@
 | 6 | `6. Rewards Catalog` | `9b86b3f3f76f4a0d8302781cffc3706d` *(v2 ID/Rp)* | F-05 | Katalog tukar `Poin` berhadiah `Rp`/menu + dompet Voucher QR (`ILMORA-VOUCHER:<CODE>`). |
 | 7 | `7. Personalized Recommendations` | `c76542f05d8a4bacad2a9fbb8cbbd5bc` *(v2 ID/Rp)* | F-08 | Fase 1 tampilkan menu terpopuler (`Rp`); Fase 2 sambungkan ke `backend-ai` (FastAPI). |
 | 8 | `8. Transaction History` | `c5241d41f2b744adb28787bfd0f66ab5` *(v2 ID/Rp)* | F-02 | Daftar riwayat transaksi kasir (`Rp`) & perolehan `Poin`/`XP`. |
-| 9 | `9. Profile & Settings` | `3fb542d50f0c4a75b5a2803efab81684` *(v2 ID/Poin)* | F-01 | Edit nama/no HP & ganti password via Better Auth. |
+| 9 | `9. Profile & Settings` | `3fb542d50f0c4a75b5a2803efab81684` *(v2 ID/Poin)* | F-01 | Edit nama/no HP via `PATCH /api/me/profile` (JWT). |
 | 10 | `10. Promo & Announcements Inbox` | `f55543013bfa492da1af4ca1cafe9387` *(v2 ID/Poin)* | F-07 | Daftar pengumuman, event, dan kode promo aktif kafe. |
 
 ### B. Staff, Kasir & Admin Journey (Desktop)
