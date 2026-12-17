@@ -15,6 +15,7 @@ import {
   UserCheck,
 } from "lucide-react";
 import { useLoyalty } from "../../services/loyaltyStore";
+import { formatLeaderboardName } from "../../lib/utils";
 
 const HERO_SHOWCASE = [
   {
@@ -116,6 +117,8 @@ export default function CustomerLandingPage() {
     return filteredMenus.slice(start, start + ITEMS_PER_PAGE);
   }, [filteredMenus, safeMenuPage]);
 
+  const isAuthenticated = Boolean(customerSession?.memberId);
+
   const rankedMembers = useMemo(() => {
     const list = [...(members || [])];
     if (boardTab === "harian") {
@@ -124,7 +127,10 @@ export default function CustomerLandingPage() {
         .slice(0, 6);
     }
     return list
-      .sort((a, b) => (b.seasonXp || 0) - (a.seasonXp || 0))
+      .sort(
+        (a, b) =>
+          (b.monthlyXp ?? b.seasonXp ?? b.xp ?? 0) - (a.monthlyXp ?? a.seasonXp ?? a.xp ?? 0)
+      )
       .slice(0, 6);
   }, [members, boardTab]);
 
@@ -151,13 +157,13 @@ export default function CustomerLandingPage() {
     <div className="min-h-screen bg-[#F7FAFB] text-[#2C1810] font-sans">
       {/* Sticky Header */}
       <header className="sticky top-0 z-40 border-b border-[#286B80]/15 bg-[#F7FAFB]/95 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+        <div className="flex items-center justify-between max-w-6xl gap-4 px-4 py-3 mx-auto sm:px-6">
           <Link
             to="/"
             className="flex min-h-[44px] items-center gap-2.5 rounded-xl px-1 text-[#2C1810] focus-visible:outline-2 focus-visible:outline-[#286B80]"
           >
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#286B80] text-white">
-              <Coffee className="h-5 w-5" aria-hidden="true" />
+              <Coffee className="w-5 h-5" aria-hidden="true" />
             </span>
             <div>
               <span className="block font-jakarta text-base font-extrabold tracking-tight text-[#2C1810]">
@@ -169,7 +175,7 @@ export default function CustomerLandingPage() {
             </div>
           </Link>
 
-          <nav aria-label="Navigasi landing page" className="hidden items-center gap-1 md:flex">
+          <nav aria-label="Navigasi landing page" className="items-center hidden gap-1 md:flex">
             <a
               href="#promo"
               className="min-h-[44px] inline-flex items-center rounded-xl px-3.5 text-sm font-semibold text-[#2C1810] hover:bg-[#E8D2B5]/50"
@@ -202,9 +208,9 @@ export default function CustomerLandingPage() {
               className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#286B80] px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#005367]"
             >
               {customerSession ? (
-                <UserCheck className="h-4 w-4" aria-hidden="true" />
+                <UserCheck className="w-4 h-4" aria-hidden="true" />
               ) : (
-                <LogIn className="h-4 w-4" aria-hidden="true" />
+                <LogIn className="w-4 h-4" aria-hidden="true" />
               )}
               <span>{memberCtaLabel}</span>
             </Link>
@@ -215,9 +221,9 @@ export default function CustomerLandingPage() {
       <main>
         {/* Hero Section */}
         <section className="relative overflow-hidden border-b border-[#286B80]/15 bg-[#FFF8F6]">
-          <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 py-10 sm:px-6 lg:grid-cols-12 lg:py-14">
+          <div className="grid items-center max-w-6xl gap-8 px-4 py-10 mx-auto sm:px-6 lg:grid-cols-12 lg:py-14">
             {/* Left Copy */}
-            <div className="lg:col-span-6 space-y-5">
+            <div className="space-y-5 lg:col-span-6">
               <div className="inline-flex items-center gap-2 rounded-full border border-[#286B80]/25 bg-[#E8D2B5]/60 px-3.5 py-1.5 text-xs font-bold text-[#2C1810]">
                 <Sparkles className="h-3.5 w-3.5 text-[#005367]" aria-hidden="true" />
                 <span>{battlePass?.name || battlePass?.seasonName || "Season Aktif Ilmora Loyalty"}</span>
@@ -238,7 +244,7 @@ export default function CustomerLandingPage() {
                   to={memberDestination}
                   className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#286B80] px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#005367]"
                 >
-                  <QrCode className="h-4 w-4" aria-hidden="true" />
+                  <QrCode className="w-4 h-4" aria-hidden="true" />
                   <span>{customerSession ? "Masuk ke Dashboard Saya" : "Daftar atau Masuk Member"}</span>
                 </Link>
                 <a
@@ -253,7 +259,7 @@ export default function CustomerLandingPage() {
               <div className="grid grid-cols-1 gap-3 pt-3 sm:grid-cols-3">
                 <div className="rounded-2xl border border-[#286B80]/15 bg-white p-3.5">
                   <div className="flex items-center gap-2 text-xs font-bold text-[#005367]">
-                    <QrCode className="h-4 w-4" aria-hidden="true" />
+                    <QrCode className="w-4 h-4" aria-hidden="true" />
                     <span>1. Tunjukkan QR</span>
                   </div>
                   <p className="mt-1 text-xs leading-relaxed text-[#4A3228]">
@@ -262,7 +268,7 @@ export default function CustomerLandingPage() {
                 </div>
                 <div className="rounded-2xl border border-[#286B80]/15 bg-white p-3.5">
                   <div className="flex items-center gap-2 text-xs font-bold text-[#005367]">
-                    <Award className="h-4 w-4" aria-hidden="true" />
+                    <Award className="w-4 h-4" aria-hidden="true" />
                     <span>2. Raih Poin & XP</span>
                   </div>
                   <p className="mt-1 text-xs leading-relaxed text-[#4A3228]">
@@ -271,7 +277,7 @@ export default function CustomerLandingPage() {
                 </div>
                 <div className="rounded-2xl border border-[#286B80]/15 bg-white p-3.5">
                   <div className="flex items-center gap-2 text-xs font-bold text-[#005367]">
-                    <Gift className="h-4 w-4" aria-hidden="true" />
+                    <Gift className="w-4 h-4" aria-hidden="true" />
                     <span>3. Klaim Hadiah</span>
                   </div>
                   <p className="mt-1 text-xs leading-relaxed text-[#4A3228]">
@@ -295,7 +301,7 @@ export default function CustomerLandingPage() {
                       aria-label="Menu unggulan sebelumnya"
                       className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-white/25 bg-[#005367] text-white transition hover:bg-[#00677F]"
                     >
-                      <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+                      <ChevronLeft className="w-5 h-5" aria-hidden="true" />
                     </button>
                     <button
                       type="button"
@@ -303,23 +309,23 @@ export default function CustomerLandingPage() {
                       aria-label="Menu unggulan berikutnya"
                       className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-white/25 bg-[#005367] text-white transition hover:bg-[#00677F]"
                     >
-                      <ChevronRight className="h-5 w-5" aria-hidden="true" />
+                      <ChevronRight className="w-5 h-5" aria-hidden="true" />
                     </button>
                   </div>
                 </div>
 
-                <div className="mt-5 grid items-center gap-5 sm:grid-cols-12">
+                <div className="grid items-center gap-5 mt-5 sm:grid-cols-12">
                   <div className="sm:col-span-7">
                     <div className="overflow-hidden rounded-2xl border border-white/20 bg-[#005367]">
                       <img
                         src={activeSlide.img}
                         alt={activeSlide.headline}
-                        className="h-60 w-full object-cover sm:h-64"
+                        className="object-cover w-full h-60 sm:h-64"
                       />
                     </div>
                   </div>
                   <div className="space-y-3 sm:col-span-5">
-                    <h2 className="font-jakarta text-2xl font-extrabold text-white">
+                    <h2 className="text-2xl font-extrabold text-white font-jakarta">
                       {activeSlideMenu?.name || activeSlide.headline}
                     </h2>
                     <p className="text-sm leading-relaxed text-[#E8D2B5]">
@@ -327,7 +333,7 @@ export default function CustomerLandingPage() {
                     </p>
                     {activeSlideMenu && (
                       <div className="space-y-2 rounded-2xl bg-[#005367] p-3.5">
-                        <p className="font-jakarta text-lg font-extrabold tabular-nums text-white">
+                        <p className="text-lg font-extrabold text-white font-jakarta tabular-nums">
                           {formatRupiah(activeSlideMenu.price)}
                         </p>
                         <div className="flex flex-wrap gap-2 text-xs font-bold">
@@ -344,7 +350,7 @@ export default function CustomerLandingPage() {
                 </div>
 
                 {/* Slide indicators */}
-                <div className="mt-5 flex items-center justify-center gap-2" role="tablist" aria-label="Pilih menu unggulan">
+                <div className="flex items-center justify-center gap-2 mt-5" role="tablist" aria-label="Pilih menu unggulan">
                   {HERO_SHOWCASE.map((slide, idx) => (
                     <button
                       key={slide.menuId}
@@ -365,7 +371,7 @@ export default function CustomerLandingPage() {
         </section>
 
         {/* Info & Promo Section */}
-        <section id="promo" className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+        <section id="promo" className="max-w-6xl px-4 py-12 mx-auto sm:px-6">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="text-xs font-bold uppercase tracking-wider text-[#005367]">
@@ -380,7 +386,7 @@ export default function CustomerLandingPage() {
               className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-bold text-[#005367] hover:underline"
             >
               <span>{customerSession ? "Cek Kotak Masuk" : "Masuk untuk Klaim Promo"}</span>
-              <ChevronRight className="h-4 w-4" aria-hidden="true" />
+              <ChevronRight className="w-4 h-4" aria-hidden="true" />
             </Link>
           </div>
 
@@ -395,7 +401,7 @@ export default function CustomerLandingPage() {
               </p>
             </div>
           ) : (
-            <div className="mt-6 grid gap-4 md:grid-cols-3">
+            <div className="grid gap-4 mt-6 md:grid-cols-3">
               {promos.map((promo, idx) => (
                 <article
                   key={promo.id}
@@ -433,7 +439,7 @@ export default function CustomerLandingPage() {
 
         {/* Battle Pass Highlights */}
         <section id="battle-pass" className="border-y border-[#286B80]/15 bg-[#E8D2B5]/35">
-          <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+          <div className="max-w-6xl px-4 py-12 mx-auto sm:px-6">
             <div className="grid items-center gap-8 lg:grid-cols-12">
               <div className="space-y-4 lg:col-span-5">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[#286B80] px-3 py-1 text-xs font-bold text-white">
@@ -454,7 +460,7 @@ export default function CustomerLandingPage() {
                     className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#2C1810] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#3F2419]"
                   >
                     <span>{customerSession ? "Lihat Progres Battle Pass" : "Mulai Kumpulkan XP"}</span>
-                    <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                    <ChevronRight className="w-4 h-4" aria-hidden="true" />
                   </Link>
                 </div>
               </div>
@@ -497,7 +503,7 @@ export default function CustomerLandingPage() {
         </section>
 
         {/* Paginated Menu Catalog Section (adapted from LegacyCustomerPreview) */}
-        <section id="menu" className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+        <section id="menu" className="max-w-6xl px-4 py-12 mx-auto sm:px-6">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <p className="text-xs font-bold uppercase tracking-wider text-[#005367]">
@@ -543,7 +549,7 @@ export default function CustomerLandingPage() {
             </div>
           ) : (
             <>
-              <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid gap-4 mt-6 sm:grid-cols-2 lg:grid-cols-3">
                 {pagedMenus.map((item) => (
                   <article
                     key={item.id}
@@ -553,7 +559,7 @@ export default function CustomerLandingPage() {
                       <img
                         src={item.img || item.image}
                         alt={item.name}
-                        className="h-full w-full object-cover"
+                        className="object-cover w-full h-full"
                         loading="lazy"
                       />
                     </div>
@@ -569,7 +575,7 @@ export default function CustomerLandingPage() {
                       <h3 className="mt-2.5 font-jakarta text-base font-bold text-[#2C1810]">
                         {item.name}
                       </h3>
-                      <div className="mt-3 flex flex-wrap gap-2 text-xs font-bold tabular-nums">
+                      <div className="flex flex-wrap gap-2 mt-3 text-xs font-bold tabular-nums">
                         <span className="rounded-lg bg-[#286B80] px-2.5 py-1 text-white">
                           +{item.poin ?? item.pointsReward ?? 0} Poin
                         </span>
@@ -583,7 +589,7 @@ export default function CustomerLandingPage() {
               </div>
 
               {totalMenuPages > 1 && (
-                <div className="mt-6 flex items-center justify-center gap-3">
+                <div className="flex items-center justify-center gap-3 mt-6">
                   <button
                     type="button"
                     onClick={() => setMenuPage((p) => Math.max(0, p - 1))}
@@ -591,7 +597,7 @@ export default function CustomerLandingPage() {
                     aria-label="Halaman menu sebelumnya"
                     className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#286B80]/25 bg-white text-[#2C1810] transition hover:bg-[#E8D2B5]/40 disabled:cursor-not-allowed disabled:opacity-40"
                   >
-                    <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+                    <ChevronLeft className="w-5 h-5" aria-hidden="true" />
                   </button>
                   <span className="text-sm font-bold tabular-nums text-[#2C1810]">
                     Halaman {safeMenuPage + 1} dari {totalMenuPages}
@@ -603,7 +609,7 @@ export default function CustomerLandingPage() {
                     aria-label="Halaman menu berikutnya"
                     className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#286B80]/25 bg-white text-[#2C1810] transition hover:bg-[#E8D2B5]/40 disabled:cursor-not-allowed disabled:opacity-40"
                   >
-                    <ChevronRight className="h-5 w-5" aria-hidden="true" />
+                    <ChevronRight className="w-5 h-5" aria-hidden="true" />
                   </button>
                 </div>
               )}
@@ -613,7 +619,7 @@ export default function CustomerLandingPage() {
 
         {/* Public Leaderboard Preview (adapted from LegacyCustomerPreview, aligned with SDD Harian/Bulanan) */}
         <section id="peringkat" className="border-t border-[#286B80]/15 bg-[#FFF8F6]">
-          <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+          <div className="max-w-6xl px-4 py-12 mx-auto sm:px-6">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <p className="text-xs font-bold uppercase tracking-wider text-[#005367]">
@@ -622,6 +628,11 @@ export default function CustomerLandingPage() {
                 <h2 className="mt-1 font-jakarta text-2xl font-extrabold text-[#2C1810]">
                   Papan Peringkat Ilmora
                 </h2>
+                <p className="mt-1 text-xs text-[#4A3228]">
+                  {isAuthenticated
+                    ? "Nama member lain disamarkan sebagian untuk menjaga privasi."
+                    : "Masuk sebagai member untuk melihat nama Anda sendiri secara penuh."}
+                </p>
               </div>
 
               <div className="flex items-center gap-2 rounded-xl border border-[#286B80]/20 bg-white p-1">
@@ -664,8 +675,13 @@ export default function CustomerLandingPage() {
               <div className="mt-6 space-y-4">
                 <div className="grid gap-4 md:grid-cols-3">
                   {topThree.map((member, index) => {
-                    const xpValue = boardTab === "harian" ? member.dailyXp || 0 : member.seasonXp || 0;
+                    const xpValue =
+                      boardTab === "harian"
+                        ? member.dailyXp || 0
+                        : member.monthlyXp ?? member.seasonXp ?? member.xp ?? 0;
                     const isFirst = index === 0;
+                    const isSelf = isAuthenticated && member.id === customerSession?.memberId;
+                    const displayName = formatLeaderboardName(member.name, { isAuthenticated, isSelf });
                     return (
                       <div
                         key={member.id}
@@ -691,11 +707,12 @@ export default function CustomerLandingPage() {
                               isFirst ? "text-[#E8D2B5]" : "text-[#005367]"
                             }`}
                           >
-                            Level {member.level || 1}
+                            {member.tier ? `Tier ${member.tier}` : `Level ${member.level || 1}`}
                           </span>
                         </div>
-                        <p className="mt-3 font-jakarta text-lg font-extrabold">
-                          {member.name}
+                        <p className="mt-3 text-lg font-extrabold font-jakarta">
+                          {displayName}
+                          {isSelf ? " (Anda)" : ""}
                         </p>
                         <p
                           className={`mt-1 text-sm font-bold tabular-nums ${
@@ -713,7 +730,11 @@ export default function CustomerLandingPage() {
                   <div className="overflow-hidden rounded-2xl border border-[#286B80]/15 bg-white">
                     {nextRanks.map((member, idx) => {
                       const xpValue =
-                        boardTab === "harian" ? member.dailyXp || 0 : member.seasonXp || 0;
+                        boardTab === "harian"
+                          ? member.dailyXp || 0
+                          : member.monthlyXp ?? member.seasonXp ?? member.xp ?? 0;
+                      const isSelf = isAuthenticated && member.id === customerSession?.memberId;
+                      const displayName = formatLeaderboardName(member.name, { isAuthenticated, isSelf });
                       return (
                         <div
                           key={member.id}
@@ -724,9 +745,12 @@ export default function CustomerLandingPage() {
                               #{idx + 4}
                             </span>
                             <div>
-                              <p className="text-sm font-bold text-[#2C1810]">{member.name}</p>
+                              <p className="text-sm font-bold text-[#2C1810]">
+                                {displayName}
+                                {isSelf ? " (Anda)" : ""}
+                              </p>
                               <p className="text-xs text-[#4A3228]">
-                                Level {member.level || 1}
+                                {member.tier ? `Tier ${member.tier}` : `Level ${member.level || 1}`}
                               </p>
                             </div>
                           </div>
@@ -747,7 +771,7 @@ export default function CustomerLandingPage() {
                     <span>
                       {customerSession ? "Buka Papan Peringkat Lengkap" : "Masuk untuk Lihat Posisi Anda"}
                     </span>
-                    <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                    <ChevronRight className="w-4 h-4" aria-hidden="true" />
                   </Link>
                 </div>
               </div>
@@ -758,9 +782,9 @@ export default function CustomerLandingPage() {
 
       {/* Footer */}
       <footer className="border-t border-[#286B80]/15 bg-[#2C1810] text-white">
-        <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <div className="flex flex-col max-w-6xl gap-4 px-4 py-8 mx-auto sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div>
-            <p className="font-jakarta text-base font-extrabold text-white">Ilmora Cafe</p>
+            <p className="text-base font-extrabold text-white font-jakarta">Ilmora Cafe</p>
             <p className="mt-1 text-xs text-[#E8D2B5]">
               Program Loyalitas Member & Gamifikasi Pelanggan
             </p>

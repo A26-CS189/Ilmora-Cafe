@@ -19,6 +19,8 @@ import { AdminGamificationPage } from "./pages/staff/AdminGamificationPage";
 import { AdminMembersPage } from "./pages/staff/AdminMembersPage";
 import { AdminPromosPage } from "./pages/staff/AdminPromosPage";
 import { CashierPosPage } from "./pages/staff/CashierPosPage";
+import { StaffClosingPage } from "./pages/staff/StaffClosingPage";
+import { StaffIngredientsPage } from "./pages/staff/StaffIngredientsPage";
 import { StaffLoginPage } from "./pages/staff/StaffLoginPage";
 import { useLoyalty } from "./services/loyaltyStore";
 
@@ -86,6 +88,8 @@ export default function App() {
         >
           <Route index element={<Navigate to="/staff/kasir" replace />} />
           <Route path="kasir" element={<CashierPosPage />} />
+          <Route path="bahan-baku" element={<StaffIngredientsPage />} />
+          <Route path="tutup-operasional" element={<StaffClosingPage />} />
           <Route
             path="admin/members"
             element={

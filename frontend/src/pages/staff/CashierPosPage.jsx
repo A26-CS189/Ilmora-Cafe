@@ -17,13 +17,26 @@ import { QrScannerModal } from "../../components/staff/QrScannerModal";
 import { Dialog, DialogContent } from "../../components/ui/dialog";
 import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Input, StateBox } from "../../components/ui/primitives";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../components/ui/tabs";
-import { fmtDate, fmtDateTime, fmtIDR, fmtNumber, isVoucherExpired, parseIlmoraQR, tierBadgeVariant, tierFromXp } from "../../lib/utils";
+import {
+  calculateRecipeNeeds,
+  fmtDate,
+  fmtDateTime,
+  fmtIDR,
+  fmtNumber,
+  formatBaseQuantity,
+  getMenuMaxPortions,
+  isVoucherExpired,
+  parseIlmoraQR,
+  tierBadgeVariant,
+  tierFromXp
+} from "../../lib/utils";
 import { useLoyalty } from "../../services/loyaltyStore";
 
 export function CashierPosPage() {
   const {
     members,
     menus,
+    ingredients,
     transactions,
     vouchers,
     conversionRatio,
@@ -75,6 +88,36 @@ export function CashierPosPage() {
   const cartTotal = useMemo(
     () => cart.reduce((sum, item) => sum + item.price * item.qty, 0),
     [cart]
+  );
+
+  const cartIngredientReport = useMemo(() => {
+    const needs = calculateRecipeNeeds(cart, menus);
+    return Object.entries(needs).map(([ingredientId, needed]) => {
+      const ing = ingredients.find((i) => i.id === ingredientId);
+      const available = Number(ing?.stockBase ?? 0);
+      const after = Math.round((available - needed) * 100) / 100;
+      const minStock = Number(ing?.minStockBase ?? 0);
+      return {
+        ingredientId,
+        name: ing?.name || ingredientId,
+        baseUnit: ing?.baseUnit || "unit",
+        needed,
+        available,
+        after,
+        isInsufficient: !ing || available < needed,
+        isWillBeLow: Boolean(ing) && available >= needed && (after === 0 || (minStock > 0 && after <= minStock))
+      };
+    });
+  }, [cart, menus, ingredients]);
+
+  const hasInsufficientStock = useMemo(
+    () => cartIngredientReport.some((r) => r.isInsufficient),
+    [cartIngredientReport]
+  );
+
+  const lowAfterCartItems = useMemo(
+    () => cartIngredientReport.filter((r) => !r.isInsufficient && r.isWillBeLow),
+    [cartIngredientReport]
   );
 
   const effectiveAmount = Number(customAmount) > 0 ? Number(customAmount) : cartTotal;
@@ -308,31 +351,64 @@ export function CashierPosPage() {
                 </CardHeader>
                 <CardContent>
                   <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-2.5 max-h-[360px] overflow-y-auto pr-1">
-                    {filteredMenus.map((menu) => (
-                      <button
-                        key={menu.id}
-                        type="button"
-                        onClick={() => addToCart(menu)}
-                        className="group rounded-xl border border-primary/15 bg-canvas hover:bg-white hover:border-primary/40 p-2.5 text-left transition-all flex items-center gap-2.5"
-                      >
-                        <img
-                          src={menu.img}
-                          alt={menu.name}
-                          width={48}
-                          height={48}
-                          className="w-12 h-12 rounded-lg object-cover shrink-0 bg-cream/40"
-                        />
-                        <div className="min-w-0 flex-1">
-                          <p className="font-jakarta font-semibold text-xs text-espresso truncate">
-                            {menu.name}
-                          </p>
-                          <p className="text-xs font-bold text-primary tabular-nums mt-0.5">
-                            {fmtIDR(menu.price)}
-                          </p>
-                        </div>
-                        <Plus className="w-4 h-4 text-primary shrink-0 opacity-75 group-hover:opacity-100" aria-hidden="true" />
-                      </button>
-                    ))}
+                    {filteredMenus.map((menu) => {
+                      const capacity = getMenuMaxPortions(menu, ingredients);
+                      const isOut = capacity !== null && capacity.maxPortions === 0;
+                      const isLow =
+                        capacity !== null &&
+                        !isOut &&
+                        (capacity.hasLowIngredient || capacity.maxPortions <= 5);
+                      return (
+                        <button
+                          key={menu.id}
+                          type="button"
+                          disabled={isOut}
+                          onClick={() => addToCart(menu)}
+                          className={`group rounded-xl border p-2.5 text-left transition-all flex items-center gap-2.5 ${
+                            isOut
+                              ? "border-danger/25 bg-danger-soft/30 opacity-65 cursor-not-allowed"
+                              : "border-primary/15 bg-canvas hover:bg-white hover:border-primary/40"
+                          }`}
+                        >
+                          <img
+                            src={menu.img}
+                            alt={menu.name}
+                            width={48}
+                            height={48}
+                            className="w-12 h-12 rounded-lg object-cover shrink-0 bg-cream/40"
+                          />
+                          <div className="min-w-0 flex-1">
+                            <p className="font-jakarta font-semibold text-xs text-espresso truncate">
+                              {menu.name}
+                            </p>
+                            <p className="text-xs font-bold text-primary tabular-nums mt-0.5">
+                              {fmtIDR(menu.price)}
+                            </p>
+                            {capacity !== null && (
+                              <p
+                                className={`text-[10px] font-semibold mt-0.5 tabular-nums ${
+                                  isOut
+                                    ? "text-danger-foreground"
+                                    : isLow
+                                    ? "text-amber-700"
+                                    : "text-mutedslate"
+                                }`}
+                              >
+                                {isOut
+                                  ? "Stok bahan habis"
+                                  : isLow
+                                  ? `Stok menipis (${capacity.maxPortions} porsi)`
+                                  : `±${fmtNumber(capacity.maxPortions)} porsi`}
+                              </p>
+                            )}
+                          </div>
+                          <Plus
+                            className="w-4 h-4 text-primary shrink-0 opacity-75 group-hover:opacity-100"
+                            aria-hidden="true"
+                          />
+                        </button>
+                      );
+                    })}
                   </div>
                 </CardContent>
               </Card>
@@ -467,6 +543,66 @@ export function CashierPosPage() {
                       )}
                     </div>
 
+                    {/* Kebutuhan Stok Bahan Baku */}
+                    {cartIngredientReport.length > 0 && (
+                      <div className="rounded-2xl border border-primary/15 bg-canvas p-3.5 space-y-2">
+                        <p className="text-xs font-jakarta font-bold text-espresso">
+                          Kebutuhan Stok Bahan Baku (Otomatis Berkurang)
+                        </p>
+                        <div className="space-y-1.5 max-h-36 overflow-y-auto pr-1">
+                          {cartIngredientReport.map((item) => (
+                            <div
+                              key={item.ingredientId}
+                              className={`flex items-center justify-between gap-2 text-xs rounded-lg px-2.5 py-1.5 ${
+                                item.isInsufficient
+                                  ? "bg-danger-soft text-danger-foreground font-semibold"
+                                  : item.isWillBeLow
+                                  ? "bg-amber-50 text-amber-900"
+                                  : "bg-white text-espresso"
+                              }`}
+                            >
+                              <span className="truncate">{item.name}</span>
+                              <span className="tabular-nums shrink-0">
+                                -{formatBaseQuantity(item.needed, item.baseUnit)} (sisa{" "}
+                                {item.isInsufficient
+                                  ? `${formatBaseQuantity(item.available, item.baseUnit)} · Kurang`
+                                  : formatBaseQuantity(item.after, item.baseUnit)}
+                                )
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {hasInsufficientStock && (
+                      <div
+                        role="alert"
+                        className="rounded-xl bg-danger-soft border border-danger/30 px-3.5 py-2.5 text-xs text-danger-foreground flex items-start gap-2 font-medium"
+                      >
+                        <TriangleAlert className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                        <span>
+                          Stok bahan baku tidak mencukupi untuk pesanan di keranjang. Kurangi jumlah item atau lakukan restok di menu Bahan Baku.
+                        </span>
+                      </div>
+                    )}
+
+                    {!hasInsufficientStock && lowAfterCartItems.length > 0 && (
+                      <div
+                        role="status"
+                        className="rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-xs text-amber-900 flex items-start gap-2 font-medium"
+                      >
+                        <TriangleAlert className="w-4 h-4 shrink-0 mt-0.5 text-amber-700" aria-hidden="true" />
+                        <span>
+                          Peringatan stok menipis setelah transaksi:{" "}
+                          {lowAfterCartItems
+                            .map((i) => `${i.name} (sisa ${formatBaseQuantity(i.after, i.baseUnit)})`)
+                            .join(", ")}
+                          .
+                        </span>
+                      </div>
+                    )}
+
                     {txError && (
                       <div
                         role="alert"
@@ -477,7 +613,7 @@ export function CashierPosPage() {
                       </div>
                     )}
 
-                    <Button type="submit" size="lg" className="w-full">
+                    <Button type="submit" size="lg" className="w-full" disabled={hasInsufficientStock}>
                       <Receipt className="w-4 h-4" aria-hidden="true" />
                       Catat Transaksi Simulasi
                     </Button>
@@ -733,6 +869,26 @@ export function CashierPosPage() {
                 <p className="text-xs text-mutedslate text-center">
                   Transaksi dicatat sebagai Pelanggan Non-Member.
                 </p>
+              )}
+
+              {receiptModal.ingredientDeductions?.length > 0 && (
+                <div className="rounded-2xl border border-primary/15 bg-canvas p-3.5 space-y-1.5">
+                  <p className="text-xs font-jakarta font-bold text-espresso">
+                    Stok Bahan Baku Terpakai
+                  </p>
+                  {receiptModal.ingredientDeductions.map((d) => (
+                    <div
+                      key={d.ingredientId}
+                      className="flex items-center justify-between gap-2 text-xs text-mutedslate tabular-nums"
+                    >
+                      <span className="text-espresso font-medium">{d.ingredientName}</span>
+                      <span>
+                        -{formatBaseQuantity(d.deductedBase, d.baseUnit)} (sisa{" "}
+                        {formatBaseQuantity(d.afterBase, d.baseUnit)})
+                      </span>
+                    </div>
+                  ))}
+                </div>
               )}
 
               <Button onClick={() => setReceiptModal(null)} className="w-full">

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { LogOut, Save, TriangleAlert } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Input } from "../../components/ui/primitives";
@@ -111,10 +111,7 @@ export function CustomerProfilePage() {
               </Button>
             </form>
 
-            <div className="pt-4 border-t border-primary/10 flex flex-wrap items-center justify-between gap-3">
-              <Link to="/staff/login" className="text-xs font-jakarta font-bold text-primary hover:underline">
-                Masuk sebagai Kasir / Admin
-              </Link>
+            <div className="pt-4 border-t border-primary/10 flex flex-wrap items-center justify-end gap-3">
               <Button variant="ghost" onClick={handleLogout} className="text-danger hover:bg-danger-soft/50">
                 <LogOut className="w-4 h-4" aria-hidden="true" />
                 Keluar dari Akun

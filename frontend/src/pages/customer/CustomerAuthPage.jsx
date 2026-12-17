@@ -1,12 +1,12 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Eye, EyeOff, LockKeyhole, Sparkles, TriangleAlert, UserPlus } from "lucide-react";
+import { Eye, EyeOff, LockKeyhole, ShieldCheck, Sparkles, Store, TriangleAlert, UserCheck, UserPlus } from "lucide-react";
 import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Input } from "../../components/ui/primitives";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../components/ui/tabs";
 import { useLoyalty } from "../../services/loyaltyStore";
 
 export function CustomerAuthPage() {
-  const { customerSession, loginCustomer, registerCustomer } = useLoyalty();
+  const { customerSession, members, staffs, loginCustomer, loginStaff, registerCustomer } = useLoyalty();
   const navigate = useNavigate();
 
   const [tab, setTab] = useState("login");
@@ -14,6 +14,28 @@ export function CustomerAuthPage() {
   const [regForm, setRegForm] = useState({ name: "", email: "", phone: "", pass: "", pass2: "" });
   const [showPass, setShowPass] = useState(false);
   const [error, setError] = useState("");
+
+  const demoMember = useMemo(
+    () =>
+      members.find((m) => m.email.toLowerCase() === "andara@student.ac.id") ||
+      members.find((m) => m.active !== false) ||
+      members[0],
+    [members]
+  );
+  const demoKasir = useMemo(
+    () => staffs.find((s) => s.role === "kasir" && s.active) || staffs.find((s) => s.role === "kasir"),
+    [staffs]
+  );
+  const demoAdmin = useMemo(
+    () => staffs.find((s) => s.role === "admin" && s.active) || staffs.find((s) => s.role === "admin"),
+    [staffs]
+  );
+
+  const matchedStaff = useMemo(() => {
+    const clean = loginForm.email.trim().toLowerCase();
+    if (!clean) return null;
+    return staffs.find((s) => s.email.toLowerCase() === clean) || null;
+  }, [loginForm.email, staffs]);
 
   useEffect(() => {
     if (customerSession?.memberId) {
@@ -24,12 +46,26 @@ export function CustomerAuthPage() {
   const handleLogin = (e) => {
     e.preventDefault();
     setError("");
+    if (matchedStaff) {
+      const staffRes = loginStaff(loginForm.email, loginForm.pass);
+      if (!staffRes.ok) {
+        setError(staffRes.error);
+        return;
+      }
+      navigate(staffRes.session.role === "admin" ? "/staff/admin/gamifikasi" : "/staff/kasir");
+      return;
+    }
     const res = loginCustomer(loginForm.email, loginForm.pass);
     if (!res.ok) {
       setError(res.error);
       return;
     }
     navigate("/app/beranda");
+  };
+
+  const fillDemoAccount = (demoEmail, demoPass) => {
+    setLoginForm({ email: demoEmail, pass: demoPass });
+    setError("");
   };
 
   const handleRegister = (e) => {
@@ -144,32 +180,83 @@ export function CustomerAuthPage() {
                   </div>
                   <Button type="submit" size="lg" className="w-full">
                     <LockKeyhole className="w-4 h-4" aria-hidden="true" />
-                    Masuk ke Akun Member
+                    {matchedStaff
+                      ? matchedStaff.role === "admin"
+                        ? "Masuk ke Portal Admin"
+                        : "Masuk ke Portal Kasir"
+                      : "Masuk ke Akun Member"}
                   </Button>
                 </form>
 
-                <div className="mt-4 pt-3 border-t border-primary/10 space-y-2">
-                  <div className="flex items-center justify-between">
+                <div className="mt-4 pt-3 border-t border-primary/10 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
                     <span className="text-[11px] font-jakarta font-bold uppercase tracking-wide text-mutedslate">
                       Akun Simulasi Demo MVP
                     </span>
-                    <Badge variant="cream" className="text-[10px]">Gold Tier</Badge>
+                    <Badge variant="cream" className="text-[10px]">3 Peran</Badge>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setLoginForm({ email: "andara@student.ac.id", pass: "member123" });
-                      setError("");
-                    }}
-                    className="w-full min-h-[44px] rounded-xl border border-primary/20 bg-canvas px-3 py-2 text-left hover:bg-primary-soft transition-colors"
-                  >
-                    <p className="font-jakarta font-bold text-xs text-espresso">
-                      Andara Prameswari (ILM-001)
-                    </p>
-                    <p className="text-[11px] text-mutedslate">
-                      andara@student.ac.id · Klik untuk isi otomatis
-                    </p>
-                  </button>
+                  <div className="space-y-2">
+                    {demoMember && (
+                      <button
+                        type="button"
+                        onClick={() => fillDemoAccount(demoMember.email, demoMember.pass || "member123")}
+                        className="w-full min-h-[44px] rounded-xl border border-primary/20 bg-canvas px-3 py-2 text-left hover:bg-primary-soft transition-colors flex items-center justify-between gap-2"
+                      >
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5 font-jakarta font-bold text-xs text-espresso">
+                            <UserCheck className="w-3.5 h-3.5 text-primary shrink-0" aria-hidden="true" />
+                            <span className="truncate">
+                              {demoMember.name} ({demoMember.id})
+                            </span>
+                          </div>
+                          <p className="text-[11px] text-mutedslate truncate mt-0.5">
+                            {demoMember.email} · Klik untuk isi otomatis
+                          </p>
+                        </div>
+                        <Badge variant="cream" className="text-[10px] shrink-0">Member</Badge>
+                      </button>
+                    )}
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      {demoKasir && (
+                        <button
+                          type="button"
+                          onClick={() => fillDemoAccount(demoKasir.email, demoKasir.pass || "kasir123")}
+                          className="min-h-[44px] rounded-xl border border-primary/20 bg-canvas px-3 py-2 text-left hover:bg-primary-soft transition-colors"
+                        >
+                          <div className="flex items-center justify-between gap-1.5">
+                            <span className="flex items-center gap-1.5 font-jakarta font-bold text-xs text-espresso truncate">
+                              <Store className="w-3.5 h-3.5 text-primary shrink-0" aria-hidden="true" />
+                              <span className="truncate">{demoKasir.name}</span>
+                            </span>
+                            <Badge variant="secondary" className="text-[10px] shrink-0">Kasir</Badge>
+                          </div>
+                          <p className="text-[11px] text-mutedslate truncate mt-0.5">
+                            {demoKasir.email}
+                          </p>
+                        </button>
+                      )}
+
+                      {demoAdmin && (
+                        <button
+                          type="button"
+                          onClick={() => fillDemoAccount(demoAdmin.email, demoAdmin.pass || "admin123")}
+                          className="min-h-[44px] rounded-xl border border-primary/20 bg-canvas px-3 py-2 text-left hover:bg-primary-soft transition-colors"
+                        >
+                          <div className="flex items-center justify-between gap-1.5">
+                            <span className="flex items-center gap-1.5 font-jakarta font-bold text-xs text-espresso truncate">
+                              <ShieldCheck className="w-3.5 h-3.5 text-primary shrink-0" aria-hidden="true" />
+                              <span className="truncate">{demoAdmin.name}</span>
+                            </span>
+                            <Badge variant="primary" className="text-[10px] shrink-0">Admin</Badge>
+                          </div>
+                          <p className="text-[11px] text-mutedslate truncate mt-0.5">
+                            {demoAdmin.email}
+                          </p>
+                        </button>
+                      )}
+                    </div>
+                  </div>
                 </div>
               </TabsContent>
 

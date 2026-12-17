@@ -2,16 +2,8 @@ import React, { useMemo, useState } from "react";
 import { Crown, Trophy } from "lucide-react";
 import { Badge, Card, CardContent, CardDescription, CardHeader, CardTitle, StateBox } from "../../components/ui/primitives";
 import { Tabs, TabsList, TabsTrigger } from "../../components/ui/tabs";
-import { fmtNumber, tierBadgeVariant } from "../../lib/utils";
+import { fmtNumber, formatLeaderboardName, tierBadgeVariant } from "../../lib/utils";
 import { useLoyalty } from "../../services/loyaltyStore";
-
-function maskPublicName(name, isSelf) {
-  if (isSelf) return name;
-  return String(name)
-    .split(" ")
-    .map((w) => (w.length <= 2 ? w[0] + "*" : w[0] + "*".repeat(w.length - 2) + w[w.length - 1]))
-    .join(" ");
-}
 
 export function CustomerLeaderboardPage() {
   const { members, currentMember } = useLoyalty();
@@ -89,7 +81,7 @@ export function CustomerLeaderboardPage() {
                     </div>
                     <Badge variant={tierBadgeVariant(m.tier)}>{m.tier}</Badge>
                     <p className="font-jakarta font-bold text-base text-espresso">
-                      {maskPublicName(m.name, isSelf)} {isSelf ? "(Anda)" : ""}
+                      {formatLeaderboardName(m.name, { isAuthenticated: Boolean(currentMember), isSelf })} {isSelf ? "(Anda)" : ""}
                     </p>
                     <p className="font-jakarta font-extrabold text-xl text-primary tabular-nums">
                       {fmtNumber(m.periodScore)} XP
@@ -127,7 +119,7 @@ export function CustomerLeaderboardPage() {
                         </span>
                         <div className="min-w-0">
                           <p className="font-jakarta font-bold text-sm text-espresso truncate">
-                            {maskPublicName(m.name, isSelf)} {isSelf ? "(Anda)" : ""}
+                            {formatLeaderboardName(m.name, { isAuthenticated: Boolean(currentMember), isSelf })} {isSelf ? "(Anda)" : ""}
                           </p>
                           <p className="text-xs text-mutedslate">{m.tier} · {m.visits} kunjungan</p>
                         </div>

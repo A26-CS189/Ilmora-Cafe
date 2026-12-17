@@ -1,17 +1,41 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Eye, EyeOff, LockKeyhole, ShieldCheck, Store, TriangleAlert } from "lucide-react";
+import { Eye, EyeOff, LockKeyhole, ShieldCheck, Store, TriangleAlert, UserCheck } from "lucide-react";
 import { useLoyalty } from "../../services/loyaltyStore";
 import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Input } from "../../components/ui/primitives";
 
 export function StaffLoginPage() {
-  const { session, loginStaff } = useLoyalty();
+  const { session, members, staffs, loginStaff, loginCustomer } = useLoyalty();
   const navigate = useNavigate();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPass, setShowPass] = useState(false);
   const [error, setError] = useState("");
+
+  const demoMember = useMemo(
+    () =>
+      members.find((m) => m.email.toLowerCase() === "andara@student.ac.id") ||
+      members.find((m) => m.active !== false) ||
+      members[0],
+    [members]
+  );
+  const demoKasir = useMemo(
+    () => staffs.find((s) => s.role === "kasir" && s.active) || staffs.find((s) => s.role === "kasir"),
+    [staffs]
+  );
+  const demoAdmin = useMemo(
+    () => staffs.find((s) => s.role === "admin" && s.active) || staffs.find((s) => s.role === "admin"),
+    [staffs]
+  );
+
+  const matchedMember = useMemo(() => {
+    const clean = email.trim().toLowerCase();
+    if (!clean) return null;
+    const isStaff = staffs.some((s) => s.email.toLowerCase() === clean);
+    if (isStaff) return null;
+    return members.find((m) => m.email.toLowerCase() === clean) || null;
+  }, [email, members, staffs]);
 
   useEffect(() => {
     if (session?.role === "admin") navigate("/staff/admin/gamifikasi", { replace: true });
@@ -21,6 +45,15 @@ export function StaffLoginPage() {
   const handleSubmit = (e) => {
     e.preventDefault();
     setError("");
+    if (matchedMember) {
+      const custRes = loginCustomer(email, password);
+      if (!custRes.ok) {
+        setError(custRes.error);
+        return;
+      }
+      navigate("/app/beranda");
+      return;
+    }
     const res = loginStaff(email, password);
     if (!res.ok) {
       setError(res.error);
@@ -126,7 +159,7 @@ export function StaffLoginPage() {
 
               <Button type="submit" size="lg" className="w-full">
                 <LockKeyhole className="w-4 h-4" aria-hidden="true" />
-                Masuk ke Portal Staff
+                {matchedMember ? "Masuk ke Portal Member" : "Masuk ke Portal Staff"}
               </Button>
             </form>
 
@@ -135,31 +168,55 @@ export function StaffLoginPage() {
                 <span className="text-[11px] font-jakarta font-bold uppercase tracking-wide text-mutedslate">
                   Akun Simulasi Demo MVP
                 </span>
-                <Badge variant="cream" className="text-[10px]">Mode Lokal</Badge>
+                <Badge variant="cream" className="text-[10px]">3 Peran</Badge>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => fillDemo("kasir@ilmora.id", "kasir123")}
-                  className="min-h-[44px] rounded-xl border border-primary/20 bg-canvas px-3 py-2 text-left hover:bg-primary-soft transition-colors"
-                >
-                  <div className="flex items-center gap-1.5 font-jakarta font-bold text-xs text-espresso">
-                    <Store className="w-3.5 h-3.5 text-primary" aria-hidden="true" />
-                    Kasir (Rina)
-                  </div>
-                  <p className="text-[11px] text-mutedslate mt-0.5">kasir@ilmora.id · Transaksi &amp; Voucher</p>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => fillDemo("admin@ilmora.id", "admin123")}
-                  className="min-h-[44px] rounded-xl border border-primary/20 bg-canvas px-3 py-2 text-left hover:bg-primary-soft transition-colors"
-                >
-                  <div className="flex items-center gap-1.5 font-jakarta font-bold text-xs text-espresso">
-                    <ShieldCheck className="w-3.5 h-3.5 text-primary" aria-hidden="true" />
-                    Admin (Pak Faisal)
-                  </div>
-                  <p className="text-[11px] text-mutedslate mt-0.5">admin@ilmora.id · Akses Penuh</p>
-                </button>
+              <div className="space-y-2">
+                {demoMember && (
+                  <button
+                    type="button"
+                    onClick={() => fillDemo(demoMember.email, demoMember.pass || "member123")}
+                    className="w-full min-h-[44px] rounded-xl border border-primary/20 bg-canvas px-3 py-2 text-left hover:bg-primary-soft transition-colors flex items-center justify-between gap-2"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5 font-jakarta font-bold text-xs text-espresso">
+                        <UserCheck className="w-3.5 h-3.5 text-primary shrink-0" aria-hidden="true" />
+                        <span className="truncate">Member ({demoMember.name})</span>
+                      </div>
+                      <p className="text-[11px] text-mutedslate truncate mt-0.5">
+                        {demoMember.email} · Portal Customer
+                      </p>
+                    </div>
+                    <Badge variant="cream" className="text-[10px] shrink-0">Member</Badge>
+                  </button>
+                )}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {demoKasir && (
+                    <button
+                      type="button"
+                      onClick={() => fillDemo(demoKasir.email, demoKasir.pass || "kasir123")}
+                      className="min-h-[44px] rounded-xl border border-primary/20 bg-canvas px-3 py-2 text-left hover:bg-primary-soft transition-colors"
+                    >
+                      <div className="flex items-center gap-1.5 font-jakarta font-bold text-xs text-espresso">
+                        <Store className="w-3.5 h-3.5 text-primary shrink-0" aria-hidden="true" />
+                        <span className="truncate">Kasir ({demoKasir.name})</span>
+                      </div>
+                      <p className="text-[11px] text-mutedslate truncate mt-0.5">{demoKasir.email} · Transaksi &amp; Voucher</p>
+                    </button>
+                  )}
+                  {demoAdmin && (
+                    <button
+                      type="button"
+                      onClick={() => fillDemo(demoAdmin.email, demoAdmin.pass || "admin123")}
+                      className="min-h-[44px] rounded-xl border border-primary/20 bg-canvas px-3 py-2 text-left hover:bg-primary-soft transition-colors"
+                    >
+                      <div className="flex items-center gap-1.5 font-jakarta font-bold text-xs text-espresso">
+                        <ShieldCheck className="w-3.5 h-3.5 text-primary shrink-0" aria-hidden="true" />
+                        <span className="truncate">Admin ({demoAdmin.name})</span>
+                      </div>
+                      <p className="text-[11px] text-mutedslate truncate mt-0.5">{demoAdmin.email} · Akses Penuh</p>
+                    </button>
+                  )}
+                </div>
               </div>
             </div>
           </CardContent>

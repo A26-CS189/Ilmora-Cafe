@@ -144,24 +144,241 @@ export const INITIAL_MEMBERS = [
 ];
 
 export const MENU_CATALOG = [
-  { id: "c-kopsus", cat: "coffee", name: "Kopi Susu", desc: "Signature creamy + gula aren, favorit semua kalangan.", price: 25000, poin: 25, popularRank: 1, img: "/images/hero-kopisusu.jpg" },
-  { id: "c-vietnam", cat: "coffee", name: "Vietnam Drip", desc: "Tetesan robusta + susu kental manis. Legit.", price: 23000, poin: 23, popularRank: 2, img: "/images/menu-card-vietnam.jpg" },
-  { id: "p-butter", cat: "pastry", name: "Butter Croissant", desc: "Renyah berlapis dengan mentega pilihan.", price: 20000, poin: 20, popularRank: 3, img: "/images/menu-card-butter.jpg" },
-  { id: "n-chocolate", cat: "non", name: "Chocolate", desc: "Cokelat hangat atau dingin yang rich & creamy.", price: 22000, poin: 22, popularRank: 4, img: "/images/menu-card-choco.jpg" },
-  { id: "c-latte", cat: "coffee", name: "Coffee Latte", desc: "Espresso lembut + susu creamy yang milky.", price: 23000, poin: 23, popularRank: 5, img: "/images/menu-card-latte.jpg" },
-  { id: "c-cappuccino", cat: "coffee", name: "Cappuccino", desc: "Espresso + susu steamed + foam tebal.", price: 23000, poin: 23, popularRank: 6, img: "/images/menu-cappuccino.jpg" },
-  { id: "c-v60", cat: "coffee", name: "V60", desc: "Manual brew pour-over. Bersih & aromatik.", price: 25000, poin: 25, popularRank: 7, img: "/images/menu-v60.jpg" },
-  { id: "c-americano", cat: "coffee", name: "Americano", desc: "Espresso + air panas. Pahit bersih, aroma bold.", price: 18000, poin: 18, popularRank: 8, img: "/images/menu-coffee.jpg" },
-  { id: "c-tubruk", cat: "coffee", name: "Tubruk", desc: "Kopi tubruk klasik diseduh langsung.", price: 20000, poin: 20, popularRank: 9, img: "/images/menu-card-tubruk.jpg" },
-  { id: "n-redvelvet", cat: "non", name: "Red Velvet", desc: "Manis lembut dengan aroma kakao khas.", price: 22000, poin: 22, popularRank: 10, img: "/images/menu-card-redvelvet.jpg" },
-  { id: "n-greentea", cat: "non", name: "Green Tea", desc: "Matcha milky yang segar & menenangkan.", price: 22000, poin: 22, popularRank: 11, img: "/images/menu-greentea.jpg" },
-  { id: "n-caramel", cat: "non", name: "Caramel", desc: "Susu + karamel dengan rasa manis seimbang.", price: 22000, poin: 22, popularRank: 12, img: "/images/menu-caramel.jpg" },
-  { id: "n-hazelnut", cat: "non", name: "Hazelnut", desc: "Susu creamy dengan sentuhan hazelnut.", price: 22000, poin: 22, popularRank: 13, img: "/images/menu-hazelnut.jpg" },
-  { id: "n-avocado", cat: "non", name: "Avocado", desc: "Jus alpukat + susu + cokelat.", price: 25000, poin: 25, popularRank: 14, img: "/images/menu-card-avo.jpg" },
-  { id: "n-jasmine", cat: "non", name: "Jasmine Tea", desc: "Teh melati ringan & wangi, menyegarkan.", price: 16000, poin: 16, popularRank: 15, img: "/images/menu-card-jasmine.jpg" },
-  { id: "n-lychee", cat: "non", name: "Lychee Tea", desc: "Teh buah leci, manis segar.", price: 20000, poin: 20, popularRank: 16, img: "/images/menu-card-lychee.jpg" },
-  { id: "p-croissant", cat: "pastry", name: "Croissant", desc: "Renyah di luar, lembut di dalam. Teman ngopi.", price: 25000, poin: 25, popularRank: 17, img: "/images/menu-croissant.jpg" },
-  { id: "p-danish", cat: "pastry", name: "Danish Pastry", desc: "Pastry Denmark manis dengan isian.", price: 25000, poin: 25, popularRank: 18, img: "/images/menu-card-danish.jpg" }
+  {
+    id: "c-kopsus",
+    cat: "coffee",
+    name: "Kopi Susu",
+    desc: "Signature creamy + gula aren, favorit semua kalangan.",
+    price: 25000,
+    poin: 25,
+    popularRank: 1,
+    img: "/images/hero-kopisusu.jpg",
+    recipe: [
+      { ingredientId: "ing-milk", amount: 100 },
+      { ingredientId: "ing-beans", amount: 18 },
+      { ingredientId: "ing-sugar", amount: 25 }
+    ]
+  },
+  {
+    id: "c-vietnam",
+    cat: "coffee",
+    name: "Vietnam Drip",
+    desc: "Tetesan robusta + susu kental manis. Legit.",
+    price: 23000,
+    poin: 23,
+    popularRank: 2,
+    img: "/images/menu-card-vietnam.jpg",
+    recipe: [
+      { ingredientId: "ing-beans", amount: 18 },
+      { ingredientId: "ing-milk", amount: 40 }
+    ]
+  },
+  {
+    id: "p-butter",
+    cat: "pastry",
+    name: "Butter Croissant",
+    desc: "Renyah berlapis dengan mentega pilihan.",
+    price: 20000,
+    poin: 20,
+    popularRank: 3,
+    img: "/images/menu-card-butter.jpg",
+    recipe: [{ ingredientId: "ing-croissant", amount: 1 }]
+  },
+  {
+    id: "n-chocolate",
+    cat: "non",
+    name: "Chocolate",
+    desc: "Cokelat hangat atau dingin yang rich & creamy.",
+    price: 22000,
+    poin: 22,
+    popularRank: 4,
+    img: "/images/menu-card-choco.jpg",
+    recipe: [
+      { ingredientId: "ing-cocoa", amount: 25 },
+      { ingredientId: "ing-milk", amount: 150 }
+    ]
+  },
+  {
+    id: "c-latte",
+    cat: "coffee",
+    name: "Coffee Latte",
+    desc: "Espresso lembut + susu creamy yang milky.",
+    price: 23000,
+    poin: 23,
+    popularRank: 5,
+    img: "/images/menu-card-latte.jpg",
+    recipe: [
+      { ingredientId: "ing-milk", amount: 150 },
+      { ingredientId: "ing-beans", amount: 18 }
+    ]
+  },
+  {
+    id: "c-cappuccino",
+    cat: "coffee",
+    name: "Cappuccino",
+    desc: "Espresso + susu steamed + foam tebal.",
+    price: 23000,
+    poin: 23,
+    popularRank: 6,
+    img: "/images/menu-cappuccino.jpg",
+    recipe: [
+      { ingredientId: "ing-milk", amount: 120 },
+      { ingredientId: "ing-beans", amount: 18 }
+    ]
+  },
+  {
+    id: "c-v60",
+    cat: "coffee",
+    name: "V60",
+    desc: "Manual brew pour-over. Bersih & aromatik.",
+    price: 25000,
+    poin: 25,
+    popularRank: 7,
+    img: "/images/menu-v60.jpg",
+    recipe: [{ ingredientId: "ing-beans", amount: 15 }]
+  },
+  {
+    id: "c-americano",
+    cat: "coffee",
+    name: "Americano",
+    desc: "Espresso + air panas. Pahit bersih, aroma bold.",
+    price: 18000,
+    poin: 18,
+    popularRank: 8,
+    img: "/images/menu-coffee.jpg",
+    recipe: [{ ingredientId: "ing-beans", amount: 18 }]
+  },
+  {
+    id: "c-tubruk",
+    cat: "coffee",
+    name: "Tubruk",
+    desc: "Kopi tubruk klasik diseduh langsung.",
+    price: 20000,
+    poin: 20,
+    popularRank: 9,
+    img: "/images/menu-card-tubruk.jpg",
+    recipe: [
+      { ingredientId: "ing-beans", amount: 15 },
+      { ingredientId: "ing-sugar", amount: 15 }
+    ]
+  },
+  {
+    id: "n-redvelvet",
+    cat: "non",
+    name: "Red Velvet",
+    desc: "Manis lembut dengan aroma kakao khas.",
+    price: 22000,
+    poin: 22,
+    popularRank: 10,
+    img: "/images/menu-card-redvelvet.jpg",
+    recipe: [
+      { ingredientId: "ing-cocoa", amount: 20 },
+      { ingredientId: "ing-milk", amount: 150 }
+    ]
+  },
+  {
+    id: "n-greentea",
+    cat: "non",
+    name: "Green Tea",
+    desc: "Matcha milky yang segar & menenangkan.",
+    price: 22000,
+    poin: 22,
+    popularRank: 11,
+    img: "/images/menu-greentea.jpg",
+    recipe: [
+      { ingredientId: "ing-matcha", amount: 15 },
+      { ingredientId: "ing-milk", amount: 150 }
+    ]
+  },
+  {
+    id: "n-caramel",
+    cat: "non",
+    name: "Caramel",
+    desc: "Susu + karamel dengan rasa manis seimbang.",
+    price: 22000,
+    poin: 22,
+    popularRank: 12,
+    img: "/images/menu-caramel.jpg",
+    recipe: [
+      { ingredientId: "ing-milk", amount: 150 },
+      { ingredientId: "ing-sugar", amount: 20 }
+    ]
+  },
+  {
+    id: "n-hazelnut",
+    cat: "non",
+    name: "Hazelnut",
+    desc: "Susu creamy dengan sentuhan hazelnut.",
+    price: 22000,
+    poin: 22,
+    popularRank: 13,
+    img: "/images/menu-hazelnut.jpg",
+    recipe: [
+      { ingredientId: "ing-milk", amount: 150 },
+      { ingredientId: "ing-sugar", amount: 20 }
+    ]
+  },
+  {
+    id: "n-avocado",
+    cat: "non",
+    name: "Avocado",
+    desc: "Jus alpukat + susu + cokelat.",
+    price: 25000,
+    poin: 25,
+    popularRank: 14,
+    img: "/images/menu-card-avo.jpg",
+    recipe: [
+      { ingredientId: "ing-milk", amount: 100 },
+      { ingredientId: "ing-cocoa", amount: 15 }
+    ]
+  },
+  {
+    id: "n-jasmine",
+    cat: "non",
+    name: "Jasmine Tea",
+    desc: "Teh melati ringan & wangi, menyegarkan.",
+    price: 16000,
+    poin: 16,
+    popularRank: 15,
+    img: "/images/menu-card-jasmine.jpg",
+    recipe: [{ ingredientId: "ing-tea", amount: 5 }]
+  },
+  {
+    id: "n-lychee",
+    cat: "non",
+    name: "Lychee Tea",
+    desc: "Teh buah leci, manis segar.",
+    price: 20000,
+    poin: 20,
+    popularRank: 16,
+    img: "/images/menu-card-lychee.jpg",
+    recipe: [
+      { ingredientId: "ing-tea", amount: 5 },
+      { ingredientId: "ing-sugar", amount: 15 }
+    ]
+  },
+  {
+    id: "p-croissant",
+    cat: "pastry",
+    name: "Croissant",
+    desc: "Renyah di luar, lembut di dalam. Teman ngopi.",
+    price: 25000,
+    poin: 25,
+    popularRank: 17,
+    img: "/images/menu-croissant.jpg",
+    recipe: [{ ingredientId: "ing-croissant", amount: 1 }]
+  },
+  {
+    id: "p-danish",
+    cat: "pastry",
+    name: "Danish Pastry",
+    desc: "Pastry Denmark manis dengan isian.",
+    price: 25000,
+    poin: 25,
+    popularRank: 18,
+    img: "/images/menu-card-danish.jpg",
+    recipe: [{ ingredientId: "ing-danish", amount: 1 }]
+  }
 ];
 
 export const INITIAL_BATTLE_PASS = {
@@ -403,7 +620,13 @@ export const INITIAL_INGREDIENTS_FORECAST = [
   {
     id: "ing-beans",
     name: "Biji Kopi Arabika & Robusta",
+    category: "Kopi",
     unit: "kg",
+    purchaseUnit: "kg",
+    baseUnit: "gram",
+    conversionFactor: 1000,
+    stockBase: 18500,
+    minStockBase: 3000,
     currentStock: 18.5,
     avgDailyUsage: 3.4,
     weeklyNeedEstimate: 24.5,
@@ -419,8 +642,14 @@ export const INITIAL_INGREDIENTS_FORECAST = [
   },
   {
     id: "ing-milk",
-    name: "Fresh Milk Full Cream",
+    name: "Susu Segar (Fresh Milk)",
+    category: "Dairy",
     unit: "L",
+    purchaseUnit: "liter",
+    baseUnit: "ml",
+    conversionFactor: 1000,
+    stockBase: 14000,
+    minStockBase: 3000,
     currentStock: 14.0,
     avgDailyUsage: 9.2,
     weeklyNeedEstimate: 66.0,
@@ -437,7 +666,13 @@ export const INITIAL_INGREDIENTS_FORECAST = [
   {
     id: "ing-oat",
     name: "Oat Milk Barista",
+    category: "Dairy",
     unit: "L",
+    purchaseUnit: "liter",
+    baseUnit: "ml",
+    conversionFactor: 1000,
+    stockBase: 5000,
+    minStockBase: 2000,
     currentStock: 5.0,
     avgDailyUsage: 4.2,
     weeklyNeedEstimate: 30.0,
@@ -454,7 +689,13 @@ export const INITIAL_INGREDIENTS_FORECAST = [
   {
     id: "ing-sugar",
     name: "Gula Aren Cair",
+    category: "Pemanis",
     unit: "kg",
+    purchaseUnit: "kg",
+    baseUnit: "gram",
+    conversionFactor: 1000,
+    stockBase: 11500,
+    minStockBase: 2000,
     currentStock: 11.5,
     avgDailyUsage: 2.1,
     weeklyNeedEstimate: 15.0,
@@ -466,6 +707,201 @@ export const INITIAL_INGREDIENTS_FORECAST = [
       { day: "Jum", forecast: 2.4 },
       { day: "Sab", forecast: 2.5 },
       { day: "Min", forecast: 2.2 }
+    ]
+  },
+  {
+    id: "ing-cocoa",
+    name: "Bubuk Cokelat Premium",
+    category: "Powder",
+    unit: "kg",
+    purchaseUnit: "kg",
+    baseUnit: "gram",
+    conversionFactor: 1000,
+    stockBase: 3000,
+    minStockBase: 500,
+    currentStock: 3.0,
+    avgDailyUsage: 0.6,
+    weeklyNeedEstimate: 4.2,
+    dailySeries: [
+      { day: "Sen", forecast: 0.5 },
+      { day: "Sel", forecast: 0.5 },
+      { day: "Rab", forecast: 0.6 },
+      { day: "Kam", forecast: 0.6 },
+      { day: "Jum", forecast: 0.7 },
+      { day: "Sab", forecast: 0.7 },
+      { day: "Min", forecast: 0.6 }
+    ]
+  },
+  {
+    id: "ing-matcha",
+    name: "Matcha Powder",
+    category: "Powder",
+    unit: "pack",
+    purchaseUnit: "pack",
+    baseUnit: "gram",
+    conversionFactor: 500,
+    stockBase: 1500,
+    minStockBase: 300,
+    currentStock: 3.0,
+    avgDailyUsage: 0.4,
+    weeklyNeedEstimate: 2.8,
+    dailySeries: [
+      { day: "Sen", forecast: 0.3 },
+      { day: "Sel", forecast: 0.3 },
+      { day: "Rab", forecast: 0.4 },
+      { day: "Kam", forecast: 0.4 },
+      { day: "Jum", forecast: 0.5 },
+      { day: "Sab", forecast: 0.5 },
+      { day: "Min", forecast: 0.4 }
+    ]
+  },
+  {
+    id: "ing-tea",
+    name: "Daun Teh Melati",
+    category: "Teh",
+    unit: "pack",
+    purchaseUnit: "pack",
+    baseUnit: "gram",
+    conversionFactor: 250,
+    stockBase: 1000,
+    minStockBase: 250,
+    currentStock: 4.0,
+    avgDailyUsage: 0.3,
+    weeklyNeedEstimate: 2.1,
+    dailySeries: [
+      { day: "Sen", forecast: 0.3 },
+      { day: "Sel", forecast: 0.2 },
+      { day: "Rab", forecast: 0.3 },
+      { day: "Kam", forecast: 0.3 },
+      { day: "Jum", forecast: 0.4 },
+      { day: "Sab", forecast: 0.3 },
+      { day: "Min", forecast: 0.3 }
+    ]
+  },
+  {
+    id: "ing-croissant",
+    name: "Butter Croissant (Ready to Bake)",
+    category: "Pastry",
+    unit: "pack",
+    purchaseUnit: "pack",
+    baseUnit: "pcs",
+    conversionFactor: 10,
+    stockBase: 30,
+    minStockBase: 8,
+    currentStock: 3.0,
+    avgDailyUsage: 0.8,
+    weeklyNeedEstimate: 5.6,
+    dailySeries: [
+      { day: "Sen", forecast: 0.7 },
+      { day: "Sel", forecast: 0.7 },
+      { day: "Rab", forecast: 0.8 },
+      { day: "Kam", forecast: 0.8 },
+      { day: "Jum", forecast: 0.9 },
+      { day: "Sab", forecast: 0.9 },
+      { day: "Min", forecast: 0.8 }
+    ]
+  },
+  {
+    id: "ing-danish",
+    name: "Danish Pastry (Ready to Bake)",
+    category: "Pastry",
+    unit: "pack",
+    purchaseUnit: "pack",
+    baseUnit: "pcs",
+    conversionFactor: 10,
+    stockBase: 20,
+    minStockBase: 6,
+    currentStock: 2.0,
+    avgDailyUsage: 0.5,
+    weeklyNeedEstimate: 3.5,
+    dailySeries: [
+      { day: "Sen", forecast: 0.4 },
+      { day: "Sel", forecast: 0.4 },
+      { day: "Rab", forecast: 0.5 },
+      { day: "Kam", forecast: 0.5 },
+      { day: "Jum", forecast: 0.6 },
+      { day: "Sab", forecast: 0.6 },
+      { day: "Min", forecast: 0.5 }
+    ]
+  }
+];
+
+function yesterdayDateStr() {
+  const d = new Date(Date.now() - 86400000);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+export const INITIAL_OPERATIONAL_CLOSINGS = [
+  {
+    id: "close-seed-1",
+    date: yesterdayDateStr(),
+    closedAt: Date.now() - 86400000,
+    closedBy: "Rina Kartika",
+    closedByRole: "kasir",
+    totalItems: 4,
+    discrepancyCount: 2,
+    hasDiscrepancy: true,
+    note: "Rekonsiliasi akhir shift malam cabang utama.",
+    items: [
+      {
+        ingredientId: "ing-milk",
+        ingredientName: "Susu Segar (Fresh Milk)",
+        baseUnit: "ml",
+        purchaseUnit: "liter",
+        conversionFactor: 1000,
+        systemStockBase: 14250,
+        actualStockBase: 14000,
+        varianceBase: -250,
+        reason: "Tumpah / Salah Takar",
+        reasonNote: "Ada 1 pitcher susu tumpah saat jam sibuk sore.",
+        restockToday: 2000,
+        usageToday: 1750
+      },
+      {
+        ingredientId: "ing-beans",
+        ingredientName: "Biji Kopi Arabika & Robusta",
+        baseUnit: "gram",
+        purchaseUnit: "kg",
+        conversionFactor: 1000,
+        systemStockBase: 18500,
+        actualStockBase: 18500,
+        varianceBase: 0,
+        reason: "",
+        reasonNote: "",
+        restockToday: 0,
+        usageToday: 540
+      },
+      {
+        ingredientId: "ing-oat",
+        ingredientName: "Oat Milk Barista",
+        baseUnit: "ml",
+        purchaseUnit: "liter",
+        conversionFactor: 1000,
+        systemStockBase: 5000,
+        actualStockBase: 5000,
+        varianceBase: 0,
+        reason: "",
+        reasonNote: "",
+        restockToday: 0,
+        usageToday: 300
+      },
+      {
+        ingredientId: "ing-croissant",
+        ingredientName: "Butter Croissant (Ready to Bake)",
+        baseUnit: "pcs",
+        purchaseUnit: "pack",
+        conversionFactor: 10,
+        systemStockBase: 31,
+        actualStockBase: 30,
+        varianceBase: -1,
+        reason: "Reject / Kadaluarsa",
+        reasonNote: "1 pcs gosong saat dipanggang di oven.",
+        restockToday: 10,
+        usageToday: 9
+      }
     ]
   }
 ];

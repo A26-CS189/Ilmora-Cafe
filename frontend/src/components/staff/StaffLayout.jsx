@@ -2,7 +2,9 @@ import React, { useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
   BarChart3,
+  Boxes,
   CheckCircle2,
+  ClipboardCheck,
   LogOut,
   Megaphone,
   Menu,
@@ -28,6 +30,18 @@ const NAV_GROUPS = [
         to: "/staff/kasir",
         label: "Transaksi Kasir",
         icon: Receipt,
+        roles: ["kasir", "admin"]
+      },
+      {
+        to: "/staff/bahan-baku",
+        label: "Bahan Baku",
+        icon: Boxes,
+        roles: ["kasir", "admin"]
+      },
+      {
+        to: "/staff/tutup-operasional",
+        label: "Tutup Operasional",
+        icon: ClipboardCheck,
         roles: ["kasir", "admin"]
       }
     ]
@@ -248,12 +262,6 @@ export function StaffLayout() {
               <span className="w-2 h-2 rounded-full bg-emerald-600" aria-hidden="true" />
               Sesi Aktif
             </Badge>
-            <NavLink
-              to="/app/beranda"
-              className="min-h-[38px] inline-flex items-center rounded-full border border-primary/20 bg-canvas px-3 py-1.5 text-xs font-jakarta font-semibold text-primary hover:bg-primary-soft transition-colors"
-            >
-              Portal Customer
-            </NavLink>
           </div>
         </header>
 

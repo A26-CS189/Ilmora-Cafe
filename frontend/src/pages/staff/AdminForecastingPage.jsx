@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { AlertTriangle, CheckCircle2, Info } from "lucide-react";
 import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Input } from "../../components/ui/primitives";
@@ -17,6 +17,10 @@ export function AdminForecastingPage() {
   const [stockDrafts, setStockDrafts] = useState(() =>
     Object.fromEntries(ingredients.map((i) => [i.id, String(i.currentStock)]))
   );
+
+  useEffect(() => {
+    setStockDrafts(Object.fromEntries(ingredients.map((i) => [i.id, String(i.currentStock)])));
+  }, [ingredients]);
 
   const enrichedIngredients = useMemo(
     () => ingredients.map((ing) => ({ ...ing, ...evaluateStockStatus(ing) })),
