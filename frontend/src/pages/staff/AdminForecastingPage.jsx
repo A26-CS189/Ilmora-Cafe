@@ -96,19 +96,19 @@ export function AdminForecastingPage() {
           <div>
             <p className="font-jakarta font-bold text-primary-dark">
               {api.status === "ok"
-                ? "Sumber: API backend (GET /api/admin/forecast)"
+                ? "Forecasting Bahan Baku"
                 : api.status === "loading"
-                ? "Memuat forecast dari API backend…"
-                : "Mode Simulasi Data Lokal (Fallback)"}
+                ? "Memuat forecasting…"
+                : "Forecasting Bahan Baku (Data Demo)"}
             </p>
             <p className="text-mutedslate mt-0.5">
               {api.status === "ok"
-                ? "Tabel forecast dan alert di bawah berasal dari backend. Grafik simulasi lokal tetap ditampilkan di bawahnya untuk uji alert manual."
+                ? "Perkiraan kebutuhan bahan dari riwayat transaksi demo (data sintetis, stok awal dummy)."
                 : api.status === "error"
-                ? `API backend gagal dihubungi (${api.error}) Grafik dan tabel di bawah adalah simulasi data lokal.`
+                ? "Forecasting belum dapat dimuat; menampilkan simulasi data demo."
                 : api.status === "loading"
-                ? "Menghubungi backend; bila gagal, simulasi data lokal ditampilkan sebagai fallback."
-                : "Belum login backend sebagai admin, jadi grafik di bawah adalah simulasi data lokal. Login backend di bawah untuk forecast dari API."}
+                ? "Menyiapkan perkiraan kebutuhan bahan…"
+                : "Masuk sebagai admin untuk melihat forecasting bahan baku."}
             </p>
           </div>
           <BackendLoginForm roleHint="admin" onAuthenticated={loadForecast} />
@@ -176,7 +176,7 @@ export function AdminForecastingPage() {
               </div>
             ) : (
               <p className="text-xs text-mutedslate">
-                API tidak mengembalikan baris forecast (mis. backend-ai nonaktif; hanya alert
+                Belum ada baris forecasting (hanya alert
                 stok minimum dari database).
               </p>
             )}

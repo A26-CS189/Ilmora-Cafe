@@ -131,12 +131,12 @@ _TASTE = [
     (["tidak terlalu manis", "kurang manis", "nggak manis", "gak manis", "tanpa gula"],
      ["americano", "tubruk", "v60", "vietnam", "cappuccino", "jasmine"],
      "tidak terlalu manis"),
-    (["manis"], ["kopi susu", "caramel", "hazelnut", "red velvet", "chocolate", "lychee", "aren", "mocha"],
+    (["manis"], ["kopi susu", "caramel", "hazelnut", "red velvet", "chocolate", "lychee", "aren", "mocha", "danish"],
      "manis dan lembut"),
     (["pahit", "kuat", "strong", "begadang", "belajar", "nugas", "melek"],
      ["americano", "tubruk", "v60", "vietnam drip", "cappuccino"],
      "kopinya terasa kuat"),
-    (["creamy", "lembut", "susu"], ["coffee latte", "cappuccino", "kopi susu", "avocado", "red velvet", "chocolate"],
+    (["creamy", "lembut", "susu"], ["coffee latte", "cappuccino", "kopi susu", "avocado", "red velvet", "chocolate", "croissant"],
      "creamy"),
     (["segar", "fresh", "haus"], ["lychee", "jasmine", "green tea", "matcha", "avocado", "americano"],
      "segar"),
@@ -160,10 +160,46 @@ def _fmt_rp(n) -> str:
     except Exception:
         return ""
 
+_FOOD_WORDS = ["makanan", "pastry", "camilan", "cemilan", "kudapan",
+               "snack", "roti", "croissant", "danish", "teman ngopi",
+               "lapar", "makan"]
+_DRINK_WORDS = ["minuman", "minum", "kopi", "coffee", "teh", "non-coffee",
+                "non coffee"]
+
+def _is_food_item(m) -> bool:
+    cat = str(m.get("category", "")).lower()
+    name = str(m.get("name", "")).lower()
+    return (cat in ("pastry", "food", "makanan")
+            or any(k in name for k in ("croissant", "danish", "pastry", "roti")))
+
+def _wanted_category(low: str):
+    """'makanan' / 'minuman' / None dari kalimat pelanggan.
+
+    Kata kategori eksplisit menang atas kata selera: "menu makanan"
+    harus dijawab pastry, "minuman manis creamy" harus dijawab minuman.
+    "teman ngopi" adalah makanan walau menyebut ngopi.
+    """
+    food = any(w in low for w in _FOOD_WORDS)
+    drink = any(w in low for w in _DRINK_WORDS)
+    if "minuman" in low or "minum" in low:
+        return "minuman"
+    if food:
+        return "makanan"
+    if drink:
+        return "minuman"
+    return None
+
 def _recommendation_reply(message: str, context: ChatContext) -> tuple[str, list[str]]:
     low = message.lower()
     menus = list(context.menus or [])
     recs = list(getattr(context, "recommendations", None) or [])
+    category = _wanted_category(low)
+    if category == "makanan":
+        menus = [m for m in menus if _is_food_item(m)]
+        recs = [r for r in recs if _is_food_item(r)]
+    elif category == "minuman":
+        menus = [m for m in menus if not _is_food_item(m)]
+        recs = [r for r in recs if not _is_food_item(r)]
     cheap = any(w in low for w in ["murah", "hemat", "kantong", "budget"])
     scored = []
     for m in menus:
@@ -189,7 +225,10 @@ def _recommendation_reply(message: str, context: ChatContext) -> tuple[str, list
     if not picks and recs:
         picks = [(r, str(r.get("reason") or "rekomendasi untukmu")) for r in recs[:3]]
     if not picks:
-        picks = [(m, "menu terpopuler di Ilmora Cafe") for _, m, _ in scored[:3]]
+        fallback_reason = ("pastry yang tersedia di Ilmora Cafe"
+                           if category == "makanan"
+                           else "menu terpopuler di Ilmora Cafe")
+        picks = [(m, fallback_reason) for _, m, _ in scored[:3]]
     if not picks:
         return ("Maaf, Kak, katalog menu sedang tidak bisa saya baca. "
                 "Silakan lihat halaman Rekomendasi & Katalog Menu ya.", [])
@@ -197,11 +236,22 @@ def _recommendation_reply(message: str, context: ChatContext) -> tuple[str, list
     for i, (m, reason) in enumerate(picks, 1):
         price = _fmt_rp(m.get("price"))
         lines.append(f"{i}. {m.get('name','')}" + (f" ({price})" if price else "") + f" — {reason}.")
-    intro = ("Berdasarkan seleramu, ini yang paling cocok di Ilmora Cafe:"
-             if has_taste else "Ini rekomendasi menu untukmu di Ilmora Cafe:")
+    if category == "makanan":
+        intro = ("Berdasarkan seleramu, ini makanan/pastry yang paling cocok di Ilmora Cafe:"
+                 if has_taste else
+                 "Ini rekomendasi menu makanan untukmu di Ilmora Cafe:")
+    elif category == "minuman":
+        intro = ("Berdasarkan seleramu, ini minuman yang paling cocok di Ilmora Cafe:"
+                 if has_taste else
+                 "Ini rekomendasi menu minuman untukmu di Ilmora Cafe:")
+    else:
+        intro = ("Berdasarkan seleramu, ini yang paling cocok di Ilmora Cafe:"
+                 if has_taste else "Ini rekomendasi menu untukmu di Ilmora Cafe:")
     note = ""
+    if category == "makanan":
+        note = " Pilihan makanan kami saat ini memang terbatas pada pastry."
     if has_taste and scored and scored[0][0] <= 0:
-        note = " Belum ada yang persis seperti seleramu, jadi ini pilihan terdekatnya."
+        note += " Belum ada yang persis seperti seleramu, jadi ini pilihan terdekatnya."
     return (intro + "\n" + "\n".join(lines) + note +
             "\n(Demo: rekomendasi dihitung dari riwayat transaksi data sintetis.)",
             [f"menu: {m.get('name','')}" for m, _ in picks])

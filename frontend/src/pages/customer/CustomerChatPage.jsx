@@ -78,12 +78,12 @@ export function CustomerChatPage() {
         <div className="space-y-2.5 flex-1">
           <div>
             <p className="font-jakarta font-bold text-primary-dark">
-              {connected ? "Sumber: API backend (POST /api/chat)" : "Chat AI belum terhubung ke backend"}
+              {connected ? "Asisten Ilmora siap membantu" : "Masuk untuk memakai asisten Ilmora"}
             </p>
             <p className="text-mutedslate mt-0.5">
               {connected
-                ? "Pesan dikirim ke backend; bila backend-ai nonaktif, backend mengembalikan jawaban fallback-nya sendiri."
-                : "Login backend sebagai member agar pesan benar-benar dikirim ke API chat. Tanpa itu, jawaban yang tampil adalah pesan fallback lokal."}
+                ? "Tanyakan menu, promo, atau minta rekomendasi sesuai seleramu."
+                : "Masuk sebagai member agar asisten dapat membantumu."}
             </p>
           </div>
           <BackendLoginForm

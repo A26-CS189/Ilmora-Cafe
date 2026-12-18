@@ -73,19 +73,19 @@ export function CustomerRecommendationsPage() {
           <div>
             <p className="font-jakarta font-bold text-primary-dark">
               {usingApi
-                ? `Sumber: API backend${api.strategy ? ` (strategi: ${api.strategy})` : ""}`
+                ? "Menu Terpopuler untuk Kamu"
                 : api.status === "loading"
-                ? "Memuat rekomendasi dari API backend…"
-                : "Mode Rekomendasi Populer (Fallback Data Lokal)"}
+                ? "Memuat rekomendasi…"
+                : "Menu Terpopuler untuk Kamu"}
             </p>
             <p className="text-mutedslate mt-0.5">
               {usingApi
-                ? `Rekomendasi untuk ${currentMember?.name || "Member"} dimuat dari GET /api/recommendations.`
+                ? `Pilihan menu untuk ${currentMember?.name || "kamu"} berdasarkan riwayat transaksi demo (data sintetis).`
                 : api.status === "error"
-                ? `API backend gagal dihubungi (${api.error}) Menampilkan menu terpopuler dari data lokal sebagai fallback.`
+                ? "Rekomendasi belum dapat dimuat; menampilkan menu terpopuler."
                 : api.status === "loading"
-                ? "Menghubungi backend; bila gagal, menu terpopuler lokal ditampilkan sebagai fallback."
-                : `Belum login backend, jadi yang ditampilkan 4 menu terpopuler lokal untuk ${currentMember?.name || "Member"}. Login backend di bawah untuk rekomendasi personal dari API.`}
+                ? "Menyiapkan pilihan menu untukmu…"
+                : `Pilihan menu terpopuler untuk ${currentMember?.name || "kamu"}.`}
             </p>
           </div>
           <BackendLoginForm roleHint="member" onAuthenticated={loadRecommendations} />
@@ -101,7 +101,7 @@ export function CustomerRecommendationsPage() {
           </CardTitle>
           <CardDescription>
             {usingApi
-              ? "Hasil rekomendasi dari API backend."
+              ? "Pilihan menu yang disiapkan untukmu."
               : "Menu paling diminati pengunjung Ilmora Cafe (data lokal)."}
           </CardDescription>
         </CardHeader>
@@ -125,7 +125,7 @@ export function CustomerRecommendationsPage() {
                   <div className="p-3.5 flex-1 flex flex-col justify-between gap-2">
                     <div>
                       <Badge variant="primary" className="mb-1.5 text-[10px]">
-                        Rekomendasi API #{idx + 1}
+                        Pilihan #{idx + 1}
                         {typeof item.score === "number"
                           ? ` · Skor ${item.score.toFixed(2)}`
                           : ""}

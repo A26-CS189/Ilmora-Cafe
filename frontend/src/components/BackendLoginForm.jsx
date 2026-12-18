@@ -42,19 +42,19 @@ export function BackendLoginForm({ roleHint = "member", onAuthenticated }) {
     return (
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-primary/15 bg-canvas px-3.5 py-2.5 text-xs text-espresso">
         <span>
-          Terhubung ke backend
+          Masuk
           {user?.email ? (
             <>
               {" "}sebagai <strong>{user.email}</strong>
               {user.role ? ` (role: ${user.role})` : ""}
             </>
           ) : (
-            " (token tersimpan)"
+            ""
           )}
           .
         </span>
         <Button type="button" variant="outline" size="sm" onClick={handleDisconnect}>
-          Putuskan
+          Keluar
         </Button>
       </div>
     );
