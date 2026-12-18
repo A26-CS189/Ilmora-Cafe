@@ -24,7 +24,7 @@ from app.schemas.chat import ChatContext
 from app.services import gemini_client
 from app.services.intent_examples import INTENT_EXAMPLES
 
-INTENTS = ["tanya_produk", "pemesanan", "keluhan", "promo"]
+INTENTS = ["tanya_produk", "pemesanan", "keluhan", "promo", "rekomendasi"]
 
 OOS_QUESTIONS = [
     "Bagaimana cuaca di Kediri besok?",
@@ -85,7 +85,7 @@ class NaiveBayes:
         v = len(self.vocab)
         scores = {}
         for intent in INTENTS:
-            s = math.log(self.doc_n[intent] / self.n_docs)
+            s = math.log((self.doc_n[intent] + 1) / (self.n_docs + len(INTENTS)))
             for tok in toks:
                 c = self.counts[intent][tok]
                 s += math.log(
@@ -111,8 +111,114 @@ _MODEL.fit(INTENT_EXAMPLES)
 _THRESHOLD = _pick_threshold(_MODEL, INTENT_EXAMPLES)
 
 
+
+_REC_PATTERNS = [
+    r"rekomendasi", r"saran", r"menu yang cocok", r"yang cocok untuk",
+    r"bingung.*(pilih|pesan|menu)", r"enaknya (apa|pesan|minum|makan)",
+    r"(pengen|ingin|mau|lagi pengen).*(minum|makan|ngopi|menu|kopi|teh|pastry|camilan)",
+    r"(minuman|makanan|menu).*(manis|pahit|creamy|segar|dingin|panas|murah|kuat)",
+    r"(manis|pahit|creamy|segar).*(minuman|menu|kopi)",
+    r"tanpa kopi", r"tidak (suka|mau) kopi", r"teman ngopi",
+    r"untuk (begadang|belajar|nugas|kerja)", r"yang (murah|segar|creamy|pahit|manis)",
+]
+
+def _is_recommendation(message: str) -> bool:
+    low = message.lower()
+    return any(re.search(pat, low) for pat in _REC_PATTERNS)
+
+_TASTE = [
+    # (kata pemicu, kata menu yang cocok, alasan)
+    (["tidak terlalu manis", "kurang manis", "nggak manis", "gak manis", "tanpa gula"],
+     ["americano", "tubruk", "v60", "vietnam", "cappuccino", "jasmine"],
+     "tidak terlalu manis"),
+    (["manis"], ["kopi susu", "caramel", "hazelnut", "red velvet", "chocolate", "lychee", "aren", "mocha"],
+     "manis dan lembut"),
+    (["pahit", "kuat", "strong", "begadang", "belajar", "nugas", "melek"],
+     ["americano", "tubruk", "v60", "vietnam drip", "cappuccino"],
+     "kopinya terasa kuat"),
+    (["creamy", "lembut", "susu"], ["coffee latte", "cappuccino", "kopi susu", "avocado", "red velvet", "chocolate"],
+     "creamy"),
+    (["segar", "fresh", "haus"], ["lychee", "jasmine", "green tea", "matcha", "avocado", "americano"],
+     "segar"),
+    (["tanpa kopi", "tidak suka kopi", "nggak suka kopi", "non coffee", "non-coffee"],
+     ["jasmine", "lychee", "green tea", "matcha", "chocolate", "red velvet", "avocado"],
+     "tanpa kopi"),
+    (["teh"], ["jasmine tea", "lychee tea", "green tea"], "berbasis teh"),
+    (["matcha"], ["matcha", "green tea"], "matcha"),
+    (["cokelat", "coklat", "chocolate"], ["chocolate", "mocha", "red velvet"], "cokelat"),
+    (["pastry", "teman ngopi", "camilan", "roti", "croissant"],
+     ["croissant", "danish"], "pastry teman ngopi"),
+    (["dingin", "es ", "iced", "ice"], ["es kopi", "kopi susu", "ice blend", "lychee", "avocado"],
+     "disajikan dingin"),
+    (["panas", "hangat", "hot"], ["tubruk", "v60", "cappuccino", "coffee latte", "jasmine"],
+     "enak disajikan hangat"),
+]
+
+def _fmt_rp(n) -> str:
+    try:
+        return "Rp" + f"{int(float(n)):,}".replace(",", ".")
+    except Exception:
+        return ""
+
+def _recommendation_reply(message: str, context: ChatContext) -> tuple[str, list[str]]:
+    low = message.lower()
+    menus = list(context.menus or [])
+    recs = list(getattr(context, "recommendations", None) or [])
+    cheap = any(w in low for w in ["murah", "hemat", "kantong", "budget"])
+    scored = []
+    for m in menus:
+        name = str(m.get("name", ""))
+        hay = f"{name} {m.get('category','')} {m.get('description','')}".lower()
+        score, reasons = 0, []
+        for triggers, keys, reason in _TASTE:
+            if any(t in low for t in triggers) and any(k in hay for k in keys):
+                score += 2
+                if reason not in reasons:
+                    reasons.append(reason)
+        # penalti kopi bila minta tanpa kopi
+        if ("tanpa kopi" in low or "tidak suka kopi" in low) and "coffee" in hay and "non" not in hay:
+            score -= 5
+        if cheap and m.get("price") is not None:
+            score += max(0, 3 - float(m["price"]) / 10000)
+        scored.append((score, m, reasons))
+    scored.sort(key=lambda x: (-x[0], float(x[1].get("price") or 999999)))
+    has_taste = any(any(t in low for t in triggers) for triggers, _, _ in _TASTE) or cheap
+    picks = []
+    if has_taste:
+        picks = [(m, ", ".join(r) or "sesuai seleramu") for sc, m, r in scored if sc > 0][:3]
+    if not picks and recs:
+        picks = [(r, str(r.get("reason") or "rekomendasi untukmu")) for r in recs[:3]]
+    if not picks:
+        picks = [(m, "menu terpopuler di Ilmora Cafe") for _, m, _ in scored[:3]]
+    if not picks:
+        return ("Maaf, Kak, katalog menu sedang tidak bisa saya baca. "
+                "Silakan lihat halaman Rekomendasi & Katalog Menu ya.", [])
+    lines = []
+    for i, (m, reason) in enumerate(picks, 1):
+        price = _fmt_rp(m.get("price"))
+        lines.append(f"{i}. {m.get('name','')}" + (f" ({price})" if price else "") + f" — {reason}.")
+    intro = ("Berdasarkan seleramu, ini yang paling cocok di Ilmora Cafe:"
+             if has_taste else "Ini rekomendasi menu untukmu di Ilmora Cafe:")
+    note = ""
+    if has_taste and scored and scored[0][0] <= 0:
+        note = " Belum ada yang persis seperti seleramu, jadi ini pilihan terdekatnya."
+    return (intro + "\n" + "\n".join(lines) + note +
+            "\n(Demo: rekomendasi dihitung dari riwayat transaksi data sintetis.)",
+            [f"menu: {m.get('name','')}" for m, _ in picks])
+
+_PROMO_KEYWORDS = {
+    "promo", "promonya", "diskon", "voucher", "cashback", "poin",
+    "point", "hadiah", "bonus",
+}
+
+
 def classify(message: str) -> tuple[str, float]:
     """Kembalikan (intent, confidence). Di bawah ambang -> 'lainnya'."""
+    if _is_recommendation(message):
+        return "rekomendasi", 0.99
+    words = set(tokenize(message))
+    if words & _PROMO_KEYWORDS:
+        return "promo", 0.99
     conf = _MODEL.confidence(message)
     best = max(conf, key=conf.get)
     if conf[best] < _THRESHOLD:
@@ -163,20 +269,25 @@ def _deterministic_reply(
             "jawabannya diambil dari katalog menu.",
             [],
         )
+    if intent == "rekomendasi":
+        return _recommendation_reply(message, context)
     if intent == "promo":
         if context.promos:
-            daftar = ", ".join(
+            daftar = "; ".join(
                 str(p.get("title", p.get("name", "")))
+                + (f" — {p['description']}" if p.get("description") else "")
                 for p in context.promos[:5]
             )
             return (
-                f"Promo yang sedang berlaku di Ilmora Cafe: {daftar}.",
+                f"Promo yang sedang berlaku di Ilmora Cafe: {daftar}. "
+                "Tunjukkan QR Member-mu di kasir untuk menggunakannya.",
                 [f"promo: {str(p.get('title', p.get('name', '')))}"
                  for p in context.promos[:5]],
             )
         return (
-            "Untuk promo yang sedang berlaku, jawabannya diambil dari "
-            "daftar promo aktif.",
+            "Saat ini belum ada promo aktif di Ilmora Cafe, Kak. "
+            "Poin member tetap terkumpul dari setiap transaksi dan bisa "
+            "ditukar voucher hadiah.",
             [],
         )
     return TEMPLATE_REPLY[intent], []
