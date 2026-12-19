@@ -13,7 +13,6 @@ export const API_BASE_URL = BASE;
 
 const TOKEN_KEY = "ilmora_token";
 const LEGACY_BACKEND_TOKEN_KEY = "ilmora_backend_token";
-const BACKEND_USER_KEY = "ilmora_backend_user";
 const TIMEOUT_MS = 8000;
 
 export const getToken = () => {
@@ -86,54 +85,6 @@ export async function api(path, { method = "GET", body, silent401 = false, timeo
     );
   }
   return json.data;
-}
-
-// Helper sesi & endpoint AI untuk CustomerRecommendationsPage, AdminForecastingPage, & CustomerChatPage
-export function getBackendToken() {
-  return getToken();
-}
-
-export function getBackendUser() {
-  try {
-    const raw = localStorage.getItem(BACKEND_USER_KEY);
-    return raw ? JSON.parse(raw) : null;
-  } catch {
-    return null;
-  }
-}
-
-export function hasBackendToken() {
-  return Boolean(getToken());
-}
-
-export function clearBackendSession() {
-  setToken(null);
-  try {
-    localStorage.removeItem(BACKEND_USER_KEY);
-  } catch {
-    /* abaikan */
-  }
-}
-
-export async function loginBackend(email, password) {
-  const data = await api("/api/auth/login", {
-    method: "POST",
-    body: { email, password },
-    silent401: true,
-  });
-  const token = data?.token;
-  const user = data?.user || null;
-  if (!token) {
-    throw new Error("Login berhasil dihubungi, tetapi token tidak ditemukan pada respons.");
-  }
-  setToken(token);
-  try {
-    localStorage.setItem(LEGACY_BACKEND_TOKEN_KEY, token);
-    if (user) localStorage.setItem(BACKEND_USER_KEY, JSON.stringify(user));
-  } catch {
-    /* abaikan */
-  }
-  return user;
 }
 
 export async function getRecommendations(topN = 5) {

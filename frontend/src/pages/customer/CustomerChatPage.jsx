@@ -1,8 +1,7 @@
 import React, { useState } from "react";
-import { Info, MessageCircle, Send } from "lucide-react";
-import { BackendLoginForm } from "../../components/BackendLoginForm";
+import { MessageCircle, Send } from "lucide-react";
 import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Input } from "../../components/ui/primitives";
-import { hasBackendToken, postChat } from "../../services/api";
+import { postChat } from "../../services/api";
 
 const FALLBACK_REPLY =
   "Maaf, asisten AI belum dapat dihubungi. Silakan tanya kasir kami atau lihat menu dan promo yang tersedia.";
@@ -16,7 +15,6 @@ export function CustomerChatPage() {
   ]);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
-  const [connected, setConnected] = useState(() => hasBackendToken());
 
   async function handleSend(e) {
     e.preventDefault();
@@ -24,18 +22,6 @@ export function CustomerChatPage() {
     if (!text || busy) return;
     setDraft("");
     setMessages((prev) => [...prev, { role: "user", text }]);
-
-    if (!hasBackendToken()) {
-      setConnected(false);
-      setMessages((prev) => [
-        ...prev,
-        {
-          role: "assistant",
-          text: `${FALLBACK_REPLY} (Belum login backend, jadi pesan belum dikirim ke API.)`,
-        },
-      ]);
-      return;
-    }
 
     setBusy(true);
     try {
@@ -49,7 +35,6 @@ export function CustomerChatPage() {
         },
       ]);
     } catch (err) {
-      setConnected(hasBackendToken());
       setMessages((prev) => [
         ...prev,
         {
@@ -71,26 +56,6 @@ export function CustomerChatPage() {
         <p className="text-xs sm:text-sm text-mutedslate mt-0.5">
           Tanya menu dan info kafe lewat asisten AI.
         </p>
-      </div>
-
-      <div className="rounded-2xl border border-primary/20 bg-primary-soft/70 px-4 py-3 flex items-start gap-3 text-xs text-espresso">
-        <Info className="w-4 h-4 text-primary shrink-0 mt-0.5" aria-hidden="true" />
-        <div className="space-y-2.5 flex-1">
-          <div>
-            <p className="font-jakarta font-bold text-primary-dark">
-              {connected ? "Asisten Ilmora siap membantu" : "Masuk untuk memakai asisten Ilmora"}
-            </p>
-            <p className="text-mutedslate mt-0.5">
-              {connected
-                ? "Tanyakan menu, promo, atau minta rekomendasi sesuai seleramu."
-                : "Masuk sebagai member agar asisten dapat membantumu."}
-            </p>
-          </div>
-          <BackendLoginForm
-            roleHint="member"
-            onAuthenticated={() => setConnected(hasBackendToken())}
-          />
-        </div>
       </div>
 
       <Card>
