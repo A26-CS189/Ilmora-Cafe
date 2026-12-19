@@ -628,7 +628,7 @@ export function CustomerRoulettePage() {
                 <span>
                   {mustSpin
                     ? "Memutar Roda..."
-                    : `Putar Roda (${ROULETTE_SPIN_COST} Poin) [Spasi]`}
+                    : `Roulette (${ROULETTE_SPIN_COST} Poin) [Spasi]`}
                 </span>
               </button>
             </div>
