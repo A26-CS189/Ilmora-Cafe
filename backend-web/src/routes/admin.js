@@ -372,11 +372,15 @@ router.get("/forecast", wrap(async (_req, res) => {
     ingredient_id: i.id, name: i.name, estimated_days_remaining: i.days_left,
     severity: i.days_left <= 1 ? "CRITICAL" : "WARNING" }));
 
+  // AI hanya memperkaya ringkasan; tabel memakai baseline di atas.
+  // Jangan blokir halaman belasan detik menunggu backtest di STB:
+  // beri AI 3 detik, selebihnya tampilkan baseline (hasil AI yang
+  // selesai belakangan masuk cache backend-ai untuk muatan berikutnya).
   const ai = await callAI("/ai/forecast/ingredients", {
     usage_history: hist.rows.map((h) => ({ date: h.date, ingredient_id: String(h.ingredient_id), qty: Number(h.qty) })),
     current_stocks: ings.rows.map((i) => ({ ingredient_id: String(i.id), name: i.name, stock: Number(i.current_stock), unit: i.unit })),
     horizon_days: 7,
-  });
+  }, 3000);
   res.json({ source: ai ? "ai" : "baseline", items, critical_alerts, ai });
 }));
 

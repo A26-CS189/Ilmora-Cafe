@@ -24,6 +24,7 @@ terpisah (template, atau Gemini bila API key tersedia) — LLM tidak
 pernah menghitung angka.
 """
 
+import hashlib
 import warnings
 from collections import defaultdict
 from datetime import date
@@ -149,13 +150,28 @@ def backtest(
     return result
 
 
+_select_cache: dict[str, tuple[str, dict]] = {}
+
+
 def select_method(series_by_ingredient: dict[str, list[float]]) -> tuple[str, dict]:
+    # Backtest Holt-Winters (100 fit untuk 25 bahan) mahal di STB dan
+    # hasilnya hanya berubah bila riwayat berubah: cache per isi seri.
+    key = hashlib.sha256(
+        repr(sorted((k, tuple(v)) for k, v in series_by_ingredient.items())).encode()
+    ).hexdigest()
+    if key in _select_cache:
+        return _select_cache[key]
     scores = backtest(series_by_ingredient)
     candidates = {m: s for m, s in scores.items() if s["wape"] is not None}
     if not candidates:
-        return "mean4", scores
-    best = min(candidates, key=lambda m: candidates[m]["wape"])
-    return best, scores
+        result = ("mean4", scores)
+    else:
+        best = min(candidates, key=lambda m: candidates[m]["wape"])
+        result = (best, scores)
+    if len(_select_cache) >= 8:
+        _select_cache.clear()
+    _select_cache[key] = result
+    return result
 
 
 def forecast(
@@ -163,8 +179,11 @@ def forecast(
     current_stocks: list[StockItem],
     horizon_days: int = 7,
 ) -> ForecastData:
+    grouped: dict[str, list[UsagePoint]] = defaultdict(list)
+    for u in usage_history:
+        grouped[u.ingredient_id].append(u)
     series = {
-        s.ingredient_id: _weekly_series(usage_history, s.ingredient_id)
+        s.ingredient_id: _weekly_series(grouped.get(s.ingredient_id, []), s.ingredient_id)
         for s in current_stocks
     }
     method, _scores = select_method(series)

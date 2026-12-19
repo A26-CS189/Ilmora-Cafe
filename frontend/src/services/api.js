@@ -96,7 +96,7 @@ export async function getRecommendations(topN = 5) {
 }
 
 export async function getForecast(horizonDays = 7) {
-  const data = await api(`/api/admin/forecast?horizon_days=${encodeURIComponent(horizonDays)}`);
+  const data = await api(`/api/admin/forecast?horizon_days=${encodeURIComponent(horizonDays)}`, { timeoutMs: 20000 });
   if (!Array.isArray(data?.items)) throw new Error("Server tidak mengirim data bahan untuk forecasting.");
   return {
     critical_alerts: Array.isArray(data.critical_alerts) ? data.critical_alerts : [],

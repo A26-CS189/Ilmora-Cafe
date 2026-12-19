@@ -5,6 +5,11 @@ bila GEMINI_API_KEY tersedia, Gemini merangkai ringkasan dari angka
 yang sudah dihitung; bila tidak, dipakai ringkasan deterministik.
 """
 
+import asyncio
+import hashlib
+import json
+
+from cachetools import TTLCache
 from fastapi import APIRouter
 
 from app.schemas.common import ok
@@ -13,10 +18,26 @@ from app.services import forecaster, gemini_client
 
 router = APIRouter()
 
+# Hasil forecast di-cache 30 menit per isi permintaan: hitungan backtest
+# di STB belasan detik, sedangkan stok/riwayat demo berubah perlahan.
+_forecast_cache: TTLCache = TTLCache(maxsize=32, ttl=1800)
+
 
 @router.post("/forecast/ingredients")
 async def post_forecast_ingredients(body: ForecastRequest) -> dict:
-    data: ForecastData = forecaster.forecast(
+    cache_key = hashlib.sha256(
+        json.dumps(body.model_dump(), sort_keys=True).encode()
+    ).hexdigest()
+    cached = _forecast_cache.get(cache_key)
+    if cached is not None:
+        return ok(
+            cached.model_dump(),
+            meta={"model": forecaster.METHOD_LABELS.get(cached.method, cached.method), "cache": True},
+        )
+    # Hitungan sinkron berat: jalankan di thread agar event loop
+    # backend-ai (chat/rekomendasi) tidak ikut terblokir.
+    data: ForecastData = await asyncio.to_thread(
+        forecaster.forecast,
         usage_history=body.usage_history,
         current_stocks=body.current_stocks,
         horizon_days=body.horizon_days,
@@ -49,6 +70,7 @@ async def post_forecast_ingredients(body: ForecastRequest) -> dict:
     generated = await gemini_client.generate_summary(prompt)
     if generated:
         data.manager_summary = generated
+    _forecast_cache[cache_key] = data
 
     return ok(
         data.model_dump(),

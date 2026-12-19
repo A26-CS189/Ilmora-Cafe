@@ -81,6 +81,9 @@ async def _call_gemini(
         )
     except Exception as exc:  # noqa: BLE001 — fallback deterministik
         log.warning("Gemini gagal (%s): %s", namespace, exc)
+        # Negative-cache: key tidak valid/kuota habis tidak dicoba ulang
+        # pada setiap permintaan selama TTL cache (5 menit).
+        cache[key] = None
         return None
     if parsed:
         cache[key] = parsed
