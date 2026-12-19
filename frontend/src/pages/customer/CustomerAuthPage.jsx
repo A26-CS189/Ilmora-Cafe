@@ -6,7 +6,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../components/ui/ta
 import { useLoyalty } from "../../services/loyaltyStore";
 
 export function CustomerAuthPage() {
-  const { customerSession, members, staffs, loginCustomer, loginStaff, registerCustomer } = useLoyalty();
+  const { customerSession, staffs, loginCustomer, loginStaff, registerCustomer } = useLoyalty();
   const navigate = useNavigate();
 
   const [tab, setTab] = useState("login");
@@ -15,26 +15,22 @@ export function CustomerAuthPage() {
   const [showPass, setShowPass] = useState(false);
   const [error, setError] = useState("");
 
-  const demoMember = useMemo(
-    () =>
-      members.find((m) => m.email.toLowerCase() === "andara@student.ac.id") ||
-      members.find((m) => m.active !== false) ||
-      members[0],
-    [members]
-  );
-  const demoKasir = useMemo(
-    () => staffs.find((s) => s.role === "kasir" && s.active) || staffs.find((s) => s.role === "kasir"),
-    [staffs]
-  );
-  const demoAdmin = useMemo(
-    () => staffs.find((s) => s.role === "admin" && s.active) || staffs.find((s) => s.role === "admin"),
-    [staffs]
-  );
+  // Akun demo seed: members/staffs publik tidak memuat email (leaderboard
+  // menyamarkan nama dan mengosongkan email, staffs kosong sebelum login),
+  // jadi kartu demo memakai kredensial seed yang tetap agar selalu tampil
+  // dan klik benar-benar mengisi form.
+  const demoMember = { id: "ILM-001", name: "Andara Prameswari", email: "andara@student.ac.id", pass: "member123" };
+  const demoKasir = { name: "Rina Kartika", email: "kasir@ilmora.id", pass: "kasir123", role: "kasir" };
+  const demoAdmin = { name: "Pak Faisal", email: "admin@ilmora.id", pass: "admin123", role: "admin" };
 
   const matchedStaff = useMemo(() => {
     const clean = loginForm.email.trim().toLowerCase();
     if (!clean) return null;
-    return staffs.find((s) => s.email.toLowerCase() === clean) || null;
+    return (
+      staffs.find((s) => s.email.toLowerCase() === clean) ||
+      [demoKasir, demoAdmin].find((s) => s.email === clean) ||
+      null
+    );
   }, [loginForm.email, staffs]);
 
   useEffect(() => {

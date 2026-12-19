@@ -188,6 +188,7 @@ const mapVoucher = (v, memberId) => ({
   code: v.code,
   qrPayload: `ILMORA-VOUCHER:${v.code}`,
   label: v.label,
+  value: v.value == null ? null : Number(v.value),
   memberId: v.member_code || memberId || null,
   memberName: v.member_name || "",
   sourceType: v.source,
@@ -723,7 +724,7 @@ export function LoyaltyProvider({ children }) {
     );
   };
 
-  const createTransaction = async ({ memberId, isGuest, cartItems, customAmount }) => {
+  const createTransaction = async ({ memberId, isGuest, cartItems, customAmount, voucherCode }) => {
     const totalFromCart = cartItems.reduce((sum, item) => sum + item.price * item.qty, 0);
     const amount = Number(customAmount) > 0 ? Number(customAmount) : totalFromCart;
     if (!amount || amount <= 0) {
@@ -736,6 +737,7 @@ export function LoyaltyProvider({ children }) {
         member_code: isGuest ? null : memberId,
         payment: "cash",
         custom_amount: Number(customAmount) > 0 ? Number(customAmount) : 0,
+        voucher_code: voucherCode || null,
         items: cartItems.map((i) => ({ menu_item_id: i.id, qty: i.qty }))
       }
     });
@@ -749,6 +751,9 @@ export function LoyaltyProvider({ children }) {
       isGuest: d.is_guest,
       itemsSummary: cartItems.length ? cartItems.map((i) => `${i.qty}x ${i.name}`).join(", ") : "Transaksi Nominal Kasir",
       amount: Number(d.total),
+      subtotal: Number(d.subtotal ?? d.total),
+      discount: Number(d.discount || 0),
+      voucher: d.voucher || null,
       pointsEarned: d.points_earned,
       xpEarned: d.xp_earned,
       cashierName: state.session?.name || "Kasir",
@@ -762,7 +767,7 @@ export function LoyaltyProvider({ children }) {
     pushToast(
       d.is_guest
         ? "Transaksi Non-Member berhasil dicatat."
-        : `Transaksi berhasil. +${d.points_earned} Poin & +${d.xp_earned} XP masuk ke ${m.name}.`
+        : d.discount > 0 ? `Transaksi berhasil, voucher memotong ${d.discount.toLocaleString("id-ID")} rupiah. +${d.points_earned} Poin & +${d.xp_earned} XP masuk ke ${m.name}.` : `Transaksi berhasil. +${d.points_earned} Poin & +${d.xp_earned} XP masuk ke ${m.name}.`
     );
     return { ok: true, transaction, memberAfter };
   };

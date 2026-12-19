@@ -1,6 +1,14 @@
 // Klien HTTP terpadu untuk backend-web (kontrak: docs/api-contract.md).
 // Semua respons berformat { success, data, meta } atau { success:false, error:{ code, message, details } }.
-const BASE = String(import.meta.env.VITE_API_BASE_URL || "http://localhost:3000").replace(/\/$/, "");
+// Kosong di produksi = relatif ke origin yang sama (proxy /api server demo).
+// trim + buang suffix /api: nilai env "/api " tidak boleh menggandakan path
+// menjadi "/api /api/menu" (penyebab katalog publik kosong 19 Des 2026).
+const BASE = String(
+  import.meta.env.VITE_API_BASE_URL || (import.meta.env.DEV ? "http://localhost:3000" : "")
+)
+  .trim()
+  .replace(/\/+$/, "")
+  .replace(/\/api$/, "");
 export const API_BASE_URL = BASE;
 
 const TOKEN_KEY = "ilmora_token";

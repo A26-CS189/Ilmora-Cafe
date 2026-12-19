@@ -39,10 +39,18 @@ export function CustomerRecommendationsPage() {
     () => new Map(menus.map((m) => [String(m.name).trim().toLowerCase(), m])),
     [menus]
   );
-  const apiItems = api.items.map((item) => ({
-    ...item,
-    seed: item.name ? seedByName.get(String(item.name).trim().toLowerCase()) : undefined,
-  }));
+  const apiItems = api.items.map((item) => {
+    // API menaruh detail menu di item.menu; nama juga bisa di level atas.
+    const name = item.name || item.menu?.name;
+    return {
+      ...item,
+      name,
+      description: item.description || item.menu?.description,
+      price: item.price ?? item.menu?.price,
+      image: item.image_url || item.menu?.image_url,
+      seed: name ? seedByName.get(String(name).trim().toLowerCase()) : undefined,
+    };
+  });
   const usingApi = api.status === "ok" && apiItems.length > 0;
 
   const popularTop4 = useMemo(
@@ -73,19 +81,19 @@ export function CustomerRecommendationsPage() {
           <div>
             <p className="font-jakarta font-bold text-primary-dark">
               {usingApi
-                ? `Sumber: API backend${api.strategy ? ` (strategi: ${api.strategy})` : ""}`
+                ? "Menu Terpopuler untuk Kamu"
                 : api.status === "loading"
-                ? "Memuat rekomendasi dari API backend…"
-                : "Mode Rekomendasi Populer (Fallback Data Lokal)"}
+                ? "Memuat rekomendasi…"
+                : "Menu Terpopuler untuk Kamu"}
             </p>
             <p className="text-mutedslate mt-0.5">
               {usingApi
-                ? `Rekomendasi untuk ${currentMember?.name || "Member"} dimuat dari GET /api/recommendations.`
+                ? `Pilihan menu untuk ${currentMember?.name || "kamu"} berdasarkan riwayat transaksi demo (data sintetis).`
                 : api.status === "error"
-                ? `API backend gagal dihubungi (${api.error}) Menampilkan menu terpopuler dari data lokal sebagai fallback.`
+                ? "Rekomendasi belum dapat dimuat; menampilkan menu terpopuler."
                 : api.status === "loading"
-                ? "Menghubungi backend; bila gagal, menu terpopuler lokal ditampilkan sebagai fallback."
-                : `Belum login backend, jadi yang ditampilkan 4 menu terpopuler lokal untuk ${currentMember?.name || "Member"}. Login backend di bawah untuk rekomendasi personal dari API.`}
+                ? "Menyiapkan pilihan menu untukmu…"
+                : `Pilihan menu terpopuler untuk ${currentMember?.name || "kamu"}.`}
             </p>
           </div>
           <BackendLoginForm roleHint="member" onAuthenticated={loadRecommendations} />
@@ -101,7 +109,7 @@ export function CustomerRecommendationsPage() {
           </CardTitle>
           <CardDescription>
             {usingApi
-              ? "Hasil rekomendasi dari API backend."
+              ? "Pilihan menu yang disiapkan untukmu."
               : "Menu paling diminati pengunjung Ilmora Cafe (data lokal)."}
           </CardDescription>
         </CardHeader>
@@ -113,10 +121,10 @@ export function CustomerRecommendationsPage() {
                   key={item.menu_id || item.seed?.id || idx}
                   className="rounded-2xl border border-primary/20 bg-canvas overflow-hidden flex flex-col"
                 >
-                  {item.seed?.img && (
+                  {(item.seed?.img || item.image) && (
                     <img
-                      src={item.seed.img}
-                      alt={item.name || item.seed.name}
+                      src={item.seed?.img || item.image}
+                      alt={item.name || item.seed?.name || "Menu Ilmora"}
                       width={320}
                       height={180}
                       className="w-full h-36 object-cover bg-cream/30"
@@ -125,27 +133,32 @@ export function CustomerRecommendationsPage() {
                   <div className="p-3.5 flex-1 flex flex-col justify-between gap-2">
                     <div>
                       <Badge variant="primary" className="mb-1.5 text-[10px]">
-                        Rekomendasi API #{idx + 1}
+                        Pilihan #{idx + 1}
                         {typeof item.score === "number"
                           ? ` · Skor ${item.score.toFixed(2)}`
                           : ""}
                       </Badge>
                       <p className="font-jakarta font-bold text-sm text-espresso">
-                        {item.name || item.seed?.name || `Menu ${item.menu_id}`}
+                        {item.name || item.seed?.name || "Menu Ilmora"}
                       </p>
+                      {(item.description || item.seed?.desc) && (
+                        <p className="text-xs text-mutedslate mt-0.5">{item.description || item.seed?.desc}</p>
+                      )}
                       {item.reason && (
-                        <p className="text-xs text-mutedslate mt-0.5">{item.reason}</p>
+                        <p className="text-xs font-medium text-primary-dark mt-1">{item.reason}</p>
                       )}
                     </div>
-                    {item.seed && (
+                    {(item.seed || item.price != null) && (
                       <div className="flex items-center justify-between pt-2 border-t border-primary/10">
                         <span className="font-jakarta font-extrabold text-sm text-primary tabular-nums">
-                          {fmtIDR(item.seed.price)}
+                          {fmtIDR(item.seed?.price ?? item.price)}
                         </span>
-                        <Badge variant="cream" className="text-[10px] tabular-nums">
-                          <Coins className="w-3 h-3" aria-hidden="true" />
-                          +{item.seed.poin} Poin
-                        </Badge>
+                        {item.seed && (
+                          <Badge variant="cream" className="text-[10px] tabular-nums">
+                            <Coins className="w-3 h-3" aria-hidden="true" />
+                            +{item.seed.poin} Poin
+                          </Badge>
+                        )}
                       </div>
                     )}
                   </div>

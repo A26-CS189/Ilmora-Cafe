@@ -54,6 +54,7 @@ export function CashierPosPage() {
   const [cart, setCart] = useState([]);
   const [customAmount, setCustomAmount] = useState("");
   const [txError, setTxError] = useState("");
+  const [txVoucherCode, setTxVoucherCode] = useState("");
   const [receiptModal, setReceiptModal] = useState(null);
 
   // QR Scanner modal
@@ -120,7 +121,37 @@ export function CashierPosPage() {
     [cartIngredientReport]
   );
 
-  const effectiveAmount = Number(customAmount) > 0 ? Number(customAmount) : cartTotal;
+  const txVoucher = useMemo(
+    () => (txVoucherCode.trim() ? lookupVoucher(txVoucherCode) : null),
+    [txVoucherCode, vouchers]
+  );
+  const subtotalAmount = Number(customAmount) > 0 ? Number(customAmount) : cartTotal;
+  const voucherDiscount = useMemo(() => {
+    if (!txVoucher || txVoucher.used || isVoucherExpired(txVoucher) || isGuest) return 0;
+    if (selectedMember && txVoucher.memberId && txVoucher.memberId !== selectedMember.id) return 0;
+    const label = String(txVoucher.label || "");
+    const low = label.toLowerCase();
+    const pct = low.match(/(\d+(?:[.,]\d+)?)\s*%/);
+    if (pct) {
+      let d = Math.floor(subtotalAmount * Number(pct[1].replace(",", ".")) / 100);
+      const cap = low.match(/maks[^0-9]*([0-9][0-9.]*)/);
+      if (cap) d = Math.min(d, Number(cap[1].replace(/\./g, "")));
+      return Math.min(d, subtotalAmount);
+    }
+    const rp = low.match(/rp\s*([0-9][0-9.]*)/);
+    if (rp) return Math.min(Number(rp[1].replace(/\./g, "")), subtotalAmount);
+    if (txVoucher.value != null && txVoucher.value > 100) return Math.min(txVoucher.value, subtotalAmount);
+    if (txVoucher.value != null && txVoucher.value > 0) return Math.min(Math.floor(subtotalAmount * txVoucher.value / 100), subtotalAmount);
+    if (/gratis|free/.test(low)) {
+      const hit = cart.find((i) => {
+        const name = String(i.name || "").toLowerCase();
+        return name && (low.includes(name) || name.split(" ").some((w) => w.length > 3 && low.includes(w)));
+      });
+      return hit ? Math.min(hit.price, subtotalAmount) : 0;
+    }
+    return 0;
+  }, [txVoucher, subtotalAmount, cart, isGuest, selectedMember]);
+  const effectiveAmount = Math.max(0, subtotalAmount - voucherDiscount);
   const estUnits = Math.floor(Math.max(0, effectiveAmount) / Math.max(1, conversionRatio.idrPerUnit));
   const estPoints = isGuest ? 0 : estUnits * conversionRatio.pointsPerUnit;
   const estXp = isGuest ? 0 : estUnits * conversionRatio.xpPerUnit;
@@ -156,7 +187,8 @@ const handleCheckout = async (e) => {
       memberId: selectedMemberId,
       isGuest,
       cartItems: cart,
-      customAmount: customAmount ? Number(customAmount) : 0
+      customAmount: customAmount ? Number(customAmount) : 0,
+      voucherCode: txVoucherCode.trim() || null
     });
     if (!res.ok) {
       setTxError(res.error);
@@ -166,6 +198,7 @@ const handleCheckout = async (e) => {
     // Reset otomatis seluruh state transaksi kasir setelah selesai
     setCart([]);
     setCustomAmount("");
+    setTxVoucherCode("");
     setMemberQuery("");
     setSelectedMemberId("");
     setIsGuest(false);
@@ -527,10 +560,45 @@ const handleCheckout = async (e) => {
                       />
                     </div>
 
+                    {/* Voucher potongan transaksi */}
+                    <div>
+                      <label htmlFor="kasir-voucher-code" className="block text-xs font-jakarta font-semibold text-espresso mb-1">
+                        Kode Voucher Member (Opsional)
+                      </label>
+                      <Input
+                        id="kasir-voucher-code"
+                        value={txVoucherCode}
+                        onChange={(e) => { setTxVoucherCode(e.target.value); setTxError(""); }}
+                        placeholder="Contoh: ILM-CAT-XXXX"
+                      />
+                      {txVoucherCode.trim() && (
+                        txVoucher ? (
+                          <p className="text-[11px] mt-1 font-semibold text-emerald-800">
+                            {txVoucher.label} milik {txVoucher.memberName || txVoucher.memberId}
+                            {voucherDiscount > 0 ? ` — potongan ${fmtIDR(voucherDiscount)}` : " — belum memberi potongan untuk keranjang ini"}
+                          </p>
+                        ) : (
+                          <p className="text-[11px] mt-1 font-semibold text-danger">Kode voucher tidak ditemukan.</p>
+                        )
+                      )}
+                    </div>
+
                     {/* Earning preview */}
                     <div className="rounded-2xl bg-primary-soft/80 border border-primary/20 p-4 space-y-2">
+                      {voucherDiscount > 0 && (
+                        <>
+                          <div className="flex items-center justify-between text-xs">
+                            <span className="text-mutedslate">Subtotal</span>
+                            <span className="tabular-nums">{fmtIDR(subtotalAmount)}</span>
+                          </div>
+                          <div className="flex items-center justify-between text-xs font-semibold text-emerald-800">
+                            <span>Potongan voucher {txVoucher?.label}</span>
+                            <span className="tabular-nums">-{fmtIDR(voucherDiscount)}</span>
+                          </div>
+                        </>
+                      )}
                       <div className="flex items-center justify-between text-sm">
-                        <span className="text-mutedslate font-medium">Total Transaksi</span>
+                        <span className="text-mutedslate font-medium">Total Bayar</span>
                         <span className="font-jakarta font-extrabold text-lg text-espresso tabular-nums">
                           {fmtIDR(effectiveAmount)}
                         </span>
@@ -851,6 +919,11 @@ const handleCheckout = async (e) => {
                   {fmtIDR(receiptModal.transaction.amount)}
                 </p>
                 <p className="text-xs text-mutedslate">{receiptModal.transaction.itemsSummary}</p>
+                {receiptModal.transaction.discount > 0 && (
+                  <p className="text-xs font-semibold text-emerald-800">
+                    Subtotal {fmtIDR(receiptModal.transaction.subtotal)} · Potongan voucher {receiptModal.transaction.voucher?.label} -{fmtIDR(receiptModal.transaction.discount)}
+                  </p>
+                )}
               </div>
 
               {receiptModal.memberAfter ? (

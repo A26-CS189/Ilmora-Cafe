@@ -22,6 +22,7 @@ export const transaction = Joi.object({
   member_code: optStr.label("Kode member"),
   payment: Joi.string().valid("cash", "qris", "debit", "other").default("cash").label("Metode bayar"),
   promo_code: optStr.label("Kode promo"),
+  voucher_code: optStr.label("Kode voucher"),
   custom_amount: Joi.number().min(0).default(0).label("Nominal"),
   items: Joi.array().items(Joi.object({
     menu_item_id: id.required().label("Menu"),

@@ -379,6 +379,20 @@ async function main() {
       );
     }
 
+
+// Foto menu tambahan dari data DS: pakai aset menu sejenis yang sudah ada
+// di frontend/public/images agar katalog tidak menampilkan gambar rusak.
+const MENU_IMAGE = {
+  "es kopi susu": "/images/hero-kopisusu.jpg",
+  "kopi susu aren": "/images/hero-kopisusu.jpg",
+  "kopi susu caramel": "/images/menu-caramel.jpg",
+  "kopi susu matcha": "/images/menu-greentea.jpg",
+  "kopi susu avocado": "/images/hero-ani-avo.jpg",
+  "kopi susu mocha": "/images/menu-card-choco.jpg",
+  "kopi susu hazelnut": "/images/menu-hazelnut.jpg",
+  "avocado (ice blend)": "/images/menu-avocado.jpg",
+  "butter croissant (4 pcs)": "/images/menu-card-butter.jpg",
+};
     // Menu
     const menuIdByKey = new Map();
     for (const [key, menu] of menuByName) {
@@ -387,13 +401,16 @@ async function main() {
         [key]
       );
       if (existing.rows[0]) {
+        if (MENU_IMAGE[key]) await client.query(
+          "UPDATE menu_items SET image_url = $2 WHERE id = $1 AND (image_url IS NULL OR image_url = '')",
+          [existing.rows[0].id, MENU_IMAGE[key]]);
         menuIdByKey.set(key, existing.rows[0].id);
         summary.menuReused++;
         continue;
       }
       const ins = await client.query(
-        "INSERT INTO menu_items (name, category, price) VALUES ($1, $2, $3) RETURNING id",
-        [menu.name, menu.category, menu.price]
+        "INSERT INTO menu_items (name, category, price, image_url) VALUES ($1, $2, $3, $4) RETURNING id",
+        [menu.name, menu.category, menu.price, MENU_IMAGE[key] || null]
       );
       menuIdByKey.set(key, ins.rows[0].id);
       summary.menuInserted++;
