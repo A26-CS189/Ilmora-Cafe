@@ -15,7 +15,8 @@ class Settings(BaseSettings):
     app_env: str = "development"
     port: int = 8000
     gemini_api_key: str = ""
-    gemini_model: str = "gemini-2.0-flash"
+    gemini_model: str = "gemini-3.8-flash"
+    gemini_timeout_seconds: float = 3.5
     # Asal yang boleh memanggil langsung (backend-web memanggil dari dalam
     # jaringan Docker; CORS hanya relevan untuk akses browser langsung).
     cors_origins: list[str] = [

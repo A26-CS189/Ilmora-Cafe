@@ -58,6 +58,7 @@ services:
       APP_ENV: ${APP_ENV:-production}
       PORT: 8000
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.8-flash}
     volumes:
       - ./data:/data:ro
     ports:

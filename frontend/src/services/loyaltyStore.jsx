@@ -453,16 +453,23 @@ export function LoyaltyProvider({ children }) {
     const next = {
       members: members.map(mapMember),
       vouchers: vouchers.map((v) => mapVoucher(v)),
-      operationalClosings: (rawClosings || []).map((c) => ({
-        id: String(c.id),
-        date: String(c.date).slice(0, 10),
-        closedAt: Number(c.closed_at_ms) || Date.now(),
-        closedBy: c.closed_by || "Staf",
-        note: c.note || "",
-        totalIngredients: Number(c.total_ingredients || 0),
-        discrepancyCount: Number(c.discrepancy_count || 0),
-        discrepancies: Array.isArray(c.discrepancies) ? c.discrepancies : []
-      }))
+      operationalClosings: (rawClosings || []).map((c) => {
+        const discrepancies = Array.isArray(c.discrepancies) ? c.discrepancies : [];
+        const discrepancyCount = Number(c.discrepancy_count || 0);
+        return {
+          id: String(c.id),
+          date: String(c.date).slice(0, 10),
+          closedAt: Number(c.closed_at_ms) || Date.now(),
+          closedBy: c.closed_by || "Staf",
+          closedByRole: c.closed_by_role || "Staf",
+          note: c.note || "",
+          totalIngredients: Number(c.total_ingredients || 0),
+          discrepancyCount,
+          hasDiscrepancy: discrepancyCount > 0,
+          discrepancies,
+          items: discrepancies
+        };
+      })
     };
 
     if (Array.isArray(rawMenus)) {
@@ -1207,10 +1214,13 @@ export function LoyaltyProvider({ children }) {
         date: String(r.data.date).slice(0, 10),
         closedAt: Number(r.data.closed_at_ms) || Date.now(),
         closedBy: r.data.closed_by || state.session?.name || "Staf",
+        closedByRole: state.session?.role || "Staf",
         note: r.data.note || "",
         totalIngredients: Number(r.data.total_ingredients || 0),
         discrepancyCount: Number(r.data.discrepancy_count || 0),
-        discrepancies: Array.isArray(r.data.discrepancies) ? r.data.discrepancies : []
+        hasDiscrepancy: Number(r.data.discrepancy_count || 0) > 0,
+        discrepancies: Array.isArray(r.data.discrepancies) ? r.data.discrepancies : [],
+        items: Array.isArray(r.data.discrepancies) ? r.data.discrepancies : []
       }
     };
   };

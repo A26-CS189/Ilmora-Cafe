@@ -240,20 +240,22 @@ export function StaffClosingPage() {
     return operationalClosings
       .filter((c) => {
         if (historyDateFilter && c.date !== historyDateFilter) return false;
-        if (historyStatusFilter === "DISCREPANCY" && !c.hasDiscrepancy) return false;
-        if (historyStatusFilter === "MATCH" && c.hasDiscrepancy) return false;
+        if (historyStatusFilter === "DISCREPANCY" && !(c.hasDiscrepancy ?? c.discrepancyCount > 0)) return false;
+        if (historyStatusFilter === "MATCH" && (c.hasDiscrepancy ?? c.discrepancyCount > 0)) return false;
+        const rawItems = Array.isArray(c.items) ? c.items : Array.isArray(c.discrepancies) ? c.discrepancies : [];
         if (ingQ) {
-          const hasMatch = (c.items || []).some((it) =>
-            it.ingredientName.toLowerCase().includes(ingQ)
+          const hasMatch = rawItems.some((it) =>
+            String(it.ingredientName || "").toLowerCase().includes(ingQ)
           );
           if (!hasMatch) return false;
         }
         return true;
       })
       .map((c) => {
-        if (!ingQ && historyStatusFilter === "ALL") return c;
-        const matchedItems = (c.items || []).filter((it) => {
-          if (ingQ && !it.ingredientName.toLowerCase().includes(ingQ)) return false;
+        const rawItems = Array.isArray(c.items) ? c.items : Array.isArray(c.discrepancies) ? c.discrepancies : [];
+        if (!ingQ && historyStatusFilter === "ALL") return { ...c, items: rawItems };
+        const matchedItems = rawItems.filter((it) => {
+          if (ingQ && !String(it.ingredientName || "").toLowerCase().includes(ingQ)) return false;
           if (historyStatusFilter === "DISCREPANCY" && it.varianceBase === 0) return false;
           if (historyStatusFilter === "MATCH" && it.varianceBase !== 0) return false;
           return true;
@@ -692,7 +694,14 @@ export function StaffClosingPage() {
                 />
               ) : (
                 <div className="space-y-4">
-                  {filteredClosings.map((closing) => (
+                  {filteredClosings.map((closing) => {
+                    const closingItems = Array.isArray(closing.items)
+                      ? closing.items
+                      : Array.isArray(closing.discrepancies)
+                      ? closing.discrepancies
+                      : [];
+                    const hasDiscrepancy = closing.hasDiscrepancy ?? closing.discrepancyCount > 0;
+                    return (
                     <div
                       key={closing.id}
                       className="rounded-2xl border border-primary/15 bg-canvas p-4 space-y-3"
@@ -703,8 +712,8 @@ export function StaffClosingPage() {
                             <h3 className="font-jakarta font-bold text-base text-espresso">
                               Operasional {fmtDate(closing.date)}
                             </h3>
-                            <Badge variant={closing.hasDiscrepancy ? "warning" : "success"}>
-                              {closing.hasDiscrepancy
+                            <Badge variant={hasDiscrepancy ? "warning" : "success"}>
+                              {hasDiscrepancy
                                 ? `Ada Selisih (${closing.discrepancyCount} bahan)`
                                 : "Sesuai"}
                             </Badge>
@@ -715,7 +724,8 @@ export function StaffClosingPage() {
                             )}
                           </div>
                           <p className="text-xs text-mutedslate mt-0.5">
-                            Ditutup oleh <strong>{closing.closedBy}</strong> ({closing.closedByRole}) ·{" "}
+                            Ditutup oleh <strong>{closing.closedBy}</strong>
+                            {closing.closedByRole ? ` (${closing.closedByRole})` : ""} ·{" "}
                             {fmtDateTime(closing.closedAt)}
                             {closing.note ? ` · "${closing.note}"` : ""}
                           </p>
@@ -725,9 +735,11 @@ export function StaffClosingPage() {
                         </span>
                       </div>
 
-                      {closing.items.length === 0 ? (
+                      {closingItems.length === 0 ? (
                         <p className="text-xs text-mutedslate italic">
-                          Tidak ada item bahan yang sesuai dengan filter pada tanggal ini.
+                          {hasDiscrepancy
+                            ? "Tidak ada item bahan yang sesuai dengan filter pada tanggal ini."
+                            : `Semua ${closing.totalIngredients || 0} bahan sesuai dengan stok sistem (tidak ada selisih).`}
                         </p>
                       ) : (
                         <div className="overflow-x-auto">
@@ -743,7 +755,7 @@ export function StaffClosingPage() {
                               </tr>
                             </thead>
                             <tbody className="divide-y divide-primary/10">
-                              {closing.items.map((item) => {
+                              {closingItems.map((item) => {
                                 const hasDiff = item.varianceBase !== 0;
                                 return (
                                   <tr key={item.ingredientId} className={hasDiff ? "bg-white" : ""}>
@@ -790,7 +802,8 @@ export function StaffClosingPage() {
                         </div>
                       )}
                     </div>
-                  ))}
+                  );
+                  })}
                 </div>
               )}
             </CardContent>

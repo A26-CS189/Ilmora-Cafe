@@ -11,6 +11,7 @@ Bila GEMINI_API_KEY kosong atau SDK tidak tersedia, fungsi mengembalikan
 None dan pemanggil memakai ringkasan/template deterministik.
 """
 
+import asyncio
 import hashlib
 import logging
 
@@ -46,8 +47,7 @@ def _get_client():
 
 
 @retry(
-    stop=stop_after_attempt(3),
-    wait=wait_exponential(multiplier=1, min=1, max=8),
+    stop=stop_after_attempt(1),
     reraise=True,
 )
 async def _generate(model: str, prompt: str, schema: type[BaseModel]):
@@ -65,37 +65,35 @@ async def _generate(model: str, prompt: str, schema: type[BaseModel]):
     return response.parsed
 
 
-async def generate_summary(prompt: str) -> str | None:
-    """Ringkasan manajer dari angka forecast (sudah dihitung service)."""
-    key = _cache_key("summary", prompt)
+async def _call_gemini(
+    namespace: str, prompt: str, schema: type[BaseModel]
+) -> BaseModel | None:
+    """Panggil Gemini dengan cache dan batas waktu agar tidak memicu timeout di backend-web."""
+    key = _cache_key(namespace, prompt)
     if key in cache:
         return cache[key]
     if _get_client() is None:
         return None
     try:
-        parsed = await _generate(settings.gemini_model, prompt, SummaryOutput)
-        text = parsed.summary if parsed else None
+        parsed = await asyncio.wait_for(
+            _generate(settings.gemini_model, prompt, schema),
+            timeout=settings.gemini_timeout_seconds,
+        )
     except Exception as exc:  # noqa: BLE001 — fallback deterministik
-        log.warning("Gemini gagal (summary): %s", exc)
+        log.warning("Gemini gagal (%s): %s", namespace, exc)
         return None
-    if text:
-        cache[key] = text
-    return text
+    if parsed:
+        cache[key] = parsed
+    return parsed
+
+
+async def generate_summary(prompt: str) -> str | None:
+    """Ringkasan manajer dari angka forecast (sudah dihitung service)."""
+    parsed = await _call_gemini("summary", prompt, SummaryOutput)
+    return parsed.summary if parsed else None
 
 
 async def generate_chat_reply(prompt: str) -> str | None:
     """Balasan RAG chatbot dari konteks kafe yang dikirim backend-web."""
-    key = _cache_key("chat", prompt)
-    if key in cache:
-        return cache[key]
-    if _get_client() is None:
-        return None
-    try:
-        parsed = await _generate(settings.gemini_model, prompt, ChatOutput)
-        text = parsed.reply if parsed else None
-    except Exception as exc:  # noqa: BLE001 — fallback deterministik
-        log.warning("Gemini gagal (chat): %s", exc)
-        return None
-    if text:
-        cache[key] = text
-    return text
+    parsed = await _call_gemini("chat", prompt, ChatOutput)
+    return parsed.reply if parsed else None

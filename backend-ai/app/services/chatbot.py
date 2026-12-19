@@ -16,6 +16,7 @@ Diadaptasi dari prototipe lokal Minggu 1 (chatbot_prototype.py):
   diteruskan ke pemilik kafe (kontrak §4, alur Side Quest).
 """
 
+import difflib
 import math
 import re
 from collections import Counter
@@ -235,7 +236,8 @@ def _recommendation_reply(message: str, context: ChatContext) -> tuple[str, list
     lines = []
     for i, (m, reason) in enumerate(picks, 1):
         price = _fmt_rp(m.get("price"))
-        lines.append(f"{i}. {m.get('name','')}" + (f" ({price})" if price else "") + f" — {reason}.")
+        clean_reason = str(reason or "").strip().rstrip(".")
+        lines.append(f"{i}. {m.get('name','')}" + (f" ({price})" if price else "") + f" — {clean_reason}.")
     if category == "makanan":
         intro = ("Berdasarkan seleramu, ini makanan/pastry yang paling cocok di Ilmora Cafe:"
                  if has_taste else
@@ -261,15 +263,52 @@ _PROMO_KEYWORDS = {
     "point", "hadiah", "bonus",
 }
 
+_MENU_KEYWORDS = {
+    "menu", "minuman", "makanan", "pastry", "kopi", "coffee",
+    "teh", "harga", "varian", "katalog",
+}
+
+_CORE_VOCAB = sorted(
+    _PROMO_KEYWORDS
+    | _MENU_KEYWORDS
+    | {
+        "rekomendasi", "saran", "cocok", "pesan", "order",
+        "latte", "americano", "cappuccino", "espresso", "matcha",
+        "croissant", "danish", "cokelat", "coklat", "manis", "pahit",
+    }
+)
+
+_STOPWORDS = {
+    "ada", "apa", "saja", "yang", "dan", "atau", "untuk", "dengan",
+    "saya", "aku", "kak", "tanya", "mau", "ingin", "bisa", "boleh",
+    "menu", "lain", "lainnya", "lagi", "dong", "nih", "yah", "itu",
+}
+
+
+def _normalize_typos(text: str) -> str:
+    """Koreksi typo ringan pada kata kunci inti kafe sebelum klasifikasi."""
+    cleaned = re.sub(r"[^a-z0-9 ]", " ", text.lower())
+    out = []
+    for w in cleaned.split():
+        if len(w) >= 4 and w not in _CORE_VOCAB:
+            match = difflib.get_close_matches(w, _CORE_VOCAB, n=1, cutoff=0.8)
+            out.append(match[0] if match else w)
+        else:
+            out.append(w)
+    return " ".join(out)
+
 
 def classify(message: str) -> tuple[str, float]:
     """Kembalikan (intent, confidence). Di bawah ambang -> 'lainnya'."""
-    if _is_recommendation(message):
-        return "rekomendasi", 0.99
-    words = set(tokenize(message))
+    norm = _normalize_typos(message)
+    words = set(tokenize(norm))
     if words & _PROMO_KEYWORDS:
         return "promo", 0.99
-    conf = _MODEL.confidence(message)
+    if _is_recommendation(norm):
+        return "rekomendasi", 0.99
+    if words & _MENU_KEYWORDS:
+        return "tanya_produk", 0.99
+    conf = _MODEL.confidence(norm)
     best = max(conf, key=conf.get)
     if conf[best] < _THRESHOLD:
         return "lainnya", round(1.0 - float(conf[best]), 3)
@@ -277,20 +316,18 @@ def classify(message: str) -> tuple[str, float]:
 
 
 def _match_context(message: str, context: ChatContext) -> list[str]:
-    """Cari menu/promo yang relevan dengan kata kunci pesan (deterministik)."""
-    words = {w for w in tokenize(message) if len(w) > 2}
+    """Cari menu yang relevan dengan kata kunci pesan (deterministik)."""
+    norm = _normalize_typos(message)
+    words = {w for w in tokenize(norm) if len(w) > 2 and w not in _STOPWORDS and " " not in w}
+    if not words:
+        return []
     hits: list[str] = []
     for m in context.menus:
         name = str(m.get("name", ""))
         tags = " ".join(str(t) for t in m.get("tags", []))
-        hay = f"{name} {tags}".lower()
-        if any(w in hay for w in words):
+        hay_tokens = set(re.sub(r"[^a-z0-9 ]", " ", f"{name} {tags}".lower()).split())
+        if words & hay_tokens:
             hits.append(f"menu: {name}")
-    for p in context.promos:
-        title = str(p.get("title", p.get("name", "")))
-        desc = str(p.get("description", ""))
-        if any(w in f"{title} {desc}".lower() for w in words):
-            hits.append(f"promo: {title}")
     return hits
 
 
@@ -323,16 +360,34 @@ def _deterministic_reply(
         return _recommendation_reply(message, context)
     if intent == "promo":
         if context.promos:
-            daftar = "; ".join(
-                str(p.get("title", p.get("name", "")))
-                + (f" — {p['description']}" if p.get("description") else "")
-                for p in context.promos[:5]
-            )
+            norm_q = _normalize_typos(message)
+            q_words = {
+                w for w in tokenize(norm_q)
+                if len(w) > 2 and w not in _STOPWORDS and w not in _PROMO_KEYWORDS and " " not in w
+            }
+            matched = [
+                p for p in context.promos
+                if q_words and any(
+                    w in f"{p.get('title', p.get('name', ''))} {p.get('description', '')} {p.get('tag', '')}".lower()
+                    for w in q_words
+                )
+            ]
+            chosen = (matched or context.promos)[:5]
+            lines = []
+            for idx, p in enumerate(chosen, 1):
+                title = str(p.get("title", p.get("name", ""))).strip()
+                desc = str(p.get("description", "")).strip().rstrip(".")
+                lines.append(f"{idx}. {title}" + (f" — {desc}." if desc else "."))
+            if matched:
+                intro = "Promo yang paling sesuai dengan pertanyaanmu di Ilmora Cafe:"
+            elif any(k in norm_q for k in ("lain", "lainnya", "tambahan")):
+                intro = f"Saat ini hanya ada {len(chosen)} promo aktif berikut di Ilmora Cafe:"
+            else:
+                intro = "Promo yang sedang berlaku di Ilmora Cafe:"
             return (
-                f"Promo yang sedang berlaku di Ilmora Cafe: {daftar}. "
-                "Tunjukkan QR Member-mu di kasir untuk menggunakannya.",
-                [f"promo: {str(p.get('title', p.get('name', '')))}"
-                 for p in context.promos[:5]],
+                intro + "\n" + "\n".join(lines)
+                + "\nTunjukkan QR Member-mu di kasir untuk menggunakannya.",
+                [f"promo: {str(p.get('title', p.get('name', '')))}" for p in chosen],
             )
         return (
             "Saat ini belum ada promo aktif di Ilmora Cafe, Kak. "
@@ -359,14 +414,21 @@ async def reply(message: str, context: ChatContext) -> dict:
     # RAG generatif (opsional): Gemini merangkai jawaban dari konteks
     # yang sama. Bila gagal/tidak ada key, pakai jawaban deterministik.
     if intent in ("tanya_produk", "promo"):
+        compact_menus = [
+            f"{m.get('name')} ({m.get('category')}, Rp{int(float(m.get('price') or 0)):,})"
+            for m in (context.menus or [])[:20]
+        ]
+        compact_promos = [
+            f"{p.get('title', p.get('name', ''))}: {p.get('description', '')}"
+            for p in (context.promos or [])[:10]
+        ]
         prompt = (
-            "Kamu asisten Ilmora Cafe. Jawab pertanyaan pelanggan HANYA "
-            "berdasarkan konteks berikut, dalam Bahasa Indonesia yang ramah. "
-            "Jangan mengarang menu/promo di luar konteks.\n\n"
+            "Kamu asisten Ilmora Cafe. Jawab pertanyaan pelanggan secara spesifik "
+            "sesuai pertanyaannya, HANYA berdasarkan data berikut, dalam Bahasa Indonesia "
+            "yang ramah dan ringkas. Jangan mengarang menu/promo di luar data.\n\n"
             f"Pertanyaan: {message}\n"
-            f"Menu: {context.menus}\n"
-            f"Promo: {context.promos}\n"
-            f"Info kafe: {context.cafe_info}"
+            f"Menu: {compact_menus}\n"
+            f"Promo: {compact_promos}"
         )
         generated = await gemini_client.generate_chat_reply(prompt)
         if generated:

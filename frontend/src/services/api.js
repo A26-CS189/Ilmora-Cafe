@@ -13,7 +13,7 @@ export const API_BASE_URL = BASE;
 
 const TOKEN_KEY = "ilmora_token";
 const LEGACY_BACKEND_TOKEN_KEY = "ilmora_backend_token";
-const TIMEOUT_MS = 8000;
+const TIMEOUT_MS = 10000;
 
 export const getToken = () => {
   try {
