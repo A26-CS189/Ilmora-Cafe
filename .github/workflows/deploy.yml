@@ -1,0 +1,55 @@
+name: CI/CD Ilmora
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ilmora-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    name: Test dan build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            backend-web/package-lock.json
+      - name: Test backend-web
+        working-directory: backend-web
+        run: |
+          npm ci --no-audit --no-fund
+          npm test
+      - name: Build frontend
+        working-directory: frontend
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+
+  deploy:
+    name: Deploy ke STB
+    needs: ci
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, ilmora-deploy]
+    timeout-minutes: 30
+    environment: production
+    steps:
+      - name: Deploy commit pemicu
+        run: sudo /opt/stacks/ilmora/cd-deploy.sh --sha "${{ github.sha }}"
+      - name: Catat versi ter-deploy
+        run: |
+          echo "Commit ter-deploy: $(cat /opt/stacks/ilmora/.deployed-commit)"
+          curl -fsS -o /dev/null -w 'Demo HTTP %{http_code}\n' https://ilmora.jayadevdigital.my.id/
