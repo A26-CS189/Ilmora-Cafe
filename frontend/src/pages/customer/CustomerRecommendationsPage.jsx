@@ -39,10 +39,18 @@ export function CustomerRecommendationsPage() {
     () => new Map(menus.map((m) => [String(m.name).trim().toLowerCase(), m])),
     [menus]
   );
-  const apiItems = api.items.map((item) => ({
-    ...item,
-    seed: item.name ? seedByName.get(String(item.name).trim().toLowerCase()) : undefined,
-  }));
+  const apiItems = api.items.map((item) => {
+    // API menaruh detail menu di item.menu; nama juga bisa di level atas.
+    const name = item.name || item.menu?.name;
+    return {
+      ...item,
+      name,
+      description: item.description || item.menu?.description,
+      price: item.price ?? item.menu?.price,
+      image: item.image_url || item.menu?.image_url,
+      seed: name ? seedByName.get(String(name).trim().toLowerCase()) : undefined,
+    };
+  });
   const usingApi = api.status === "ok" && apiItems.length > 0;
 
   const popularTop4 = useMemo(
@@ -113,10 +121,10 @@ export function CustomerRecommendationsPage() {
                   key={item.menu_id || item.seed?.id || idx}
                   className="rounded-2xl border border-primary/20 bg-canvas overflow-hidden flex flex-col"
                 >
-                  {item.seed?.img && (
+                  {(item.seed?.img || item.image) && (
                     <img
-                      src={item.seed.img}
-                      alt={item.name || item.seed.name}
+                      src={item.seed?.img || item.image}
+                      alt={item.name || item.seed?.name || "Menu Ilmora"}
                       width={320}
                       height={180}
                       className="w-full h-36 object-cover bg-cream/30"
@@ -131,21 +139,26 @@ export function CustomerRecommendationsPage() {
                           : ""}
                       </Badge>
                       <p className="font-jakarta font-bold text-sm text-espresso">
-                        {item.name || item.seed?.name || `Menu ${item.menu_id}`}
+                        {item.name || item.seed?.name || "Menu Ilmora"}
                       </p>
+                      {(item.description || item.seed?.desc) && (
+                        <p className="text-xs text-mutedslate mt-0.5">{item.description || item.seed?.desc}</p>
+                      )}
                       {item.reason && (
-                        <p className="text-xs text-mutedslate mt-0.5">{item.reason}</p>
+                        <p className="text-xs font-medium text-primary-dark mt-1">{item.reason}</p>
                       )}
                     </div>
-                    {item.seed && (
+                    {(item.seed || item.price != null) && (
                       <div className="flex items-center justify-between pt-2 border-t border-primary/10">
                         <span className="font-jakarta font-extrabold text-sm text-primary tabular-nums">
-                          {fmtIDR(item.seed.price)}
+                          {fmtIDR(item.seed?.price ?? item.price)}
                         </span>
-                        <Badge variant="cream" className="text-[10px] tabular-nums">
-                          <Coins className="w-3 h-3" aria-hidden="true" />
-                          +{item.seed.poin} Poin
-                        </Badge>
+                        {item.seed && (
+                          <Badge variant="cream" className="text-[10px] tabular-nums">
+                            <Coins className="w-3 h-3" aria-hidden="true" />
+                            +{item.seed.poin} Poin
+                          </Badge>
+                        )}
                       </div>
                     )}
                   </div>
