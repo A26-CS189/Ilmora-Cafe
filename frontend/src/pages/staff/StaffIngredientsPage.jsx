@@ -14,6 +14,7 @@ import {
   UtensilsCrossed
 } from "lucide-react";
 import { Dialog, DialogContent } from "../../components/ui/dialog";
+import { RestockHistory } from "../../components/staff/RestockHistory";
 import {
   Badge,
   Button,
@@ -86,6 +87,8 @@ export function StaffIngredientsPage() {
   const [restockAmount, setRestockAmount] = useState("1");
   const [restockNote, setRestockNote] = useState("");
   const [restockError, setRestockError] = useState("");
+  const [restockHistoryVersion, setRestockHistoryVersion] = useState(0);
+  const [savingRestock, setSavingRestock] = useState(false);
 
   // Delete Confirmation Modal
   const [deleteTarget, setDeleteTarget] = useState(null);
@@ -255,18 +258,20 @@ export function StaffIngredientsPage() {
 
   const handleConfirmRestock = async (e) => {
     e.preventDefault();
-    if (!restockTarget) return;
+    if (!restockTarget || savingRestock) return;
     setRestockError("");
+    setSavingRestock(true);
     const res = await restockIngredient(restockTarget.id, {
       amount: Number(restockAmount),
       inputMode: restockMode,
       note: restockNote
-    });
+    }).finally(() => setSavingRestock(false));
     if (!res.ok) {
       setRestockError(res.error);
       return;
     }
     setRestockTarget(null);
+    setRestockHistoryVersion((version) => version + 1);
   };
 
   // Handlers: Recipe Editor
@@ -581,12 +586,14 @@ export function StaffIngredientsPage() {
             </CardContent>
           </Card>
 
+          <RestockHistory key={restockHistoryVersion} />
+
           {/* Riwayat Pergerakan Stok */}
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-base">
                 <History className="w-4 h-4 text-primary" aria-hidden="true" />
-                Riwayat Pembelian &amp; Pemakaian Stok
+                Riwayat Pergerakan Stok
               </CardTitle>
               <CardDescription>
                 Catatan terbaru penambahan stok (pembelian/restok) maupun pengurangan otomatis dari transaksi kasir.
@@ -1162,9 +1169,9 @@ export function StaffIngredientsPage() {
                 <Button variant="outline" onClick={() => setRestockTarget(null)}>
                   Batal
                 </Button>
-                <Button type="submit">
+                <Button type="submit" disabled={savingRestock}>
                   <PackagePlus className="w-4 h-4" aria-hidden="true" />
-                  Simpan Restok
+                  {savingRestock ? "Menyimpan…" : "Simpan Restok"}
                 </Button>
               </div>
             </form>

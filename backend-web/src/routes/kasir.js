@@ -5,7 +5,7 @@ import { HttpError, wrap, withTx } from "../lib/http.js";
 import { validate } from "../lib/validate.js";
 import * as S from "../lib/schemas.js";
 import { MEMBER_COLS, MEMBER_FROM } from "../lib/members.js";
-import { recordTransaction, parseMemberCode } from "../lib/transactions.js";
+import { recordTransaction, parseMemberCode, POS_TRANSACTION_FILTER } from "../lib/transactions.js";
 import { parseVoucherCode } from "../lib/vouchers.js";
 
 const router = Router();
@@ -48,9 +48,13 @@ router.post("/transactions", validate(S.transaction), wrap(async (req, res) => {
   res.status(201).json(result);
 }));
 
-// GET /api/kasir/transactions?from=&to=&limit=
+// GET /api/kasir/transactions?from=&to=&limit=&source=pos
 router.get("/transactions", wrap(async (req, res) => {
-  const limit = Math.min(Number(req.query.limit) || 100, 1000);
+  const limit = Math.max(1, Math.min(Math.trunc(Number(req.query.limit)) || 100, 1000));
+  const page = Number(req.query.page ?? 1);
+  if (!Number.isSafeInteger(page) || page < 1 || !Number.isSafeInteger((page - 1) * limit)) {
+    throw new HttpError(400, "Halaman riwayat harus berupa angka positif.", "VALIDATION_ERROR");
+  }
   const { rows } = await query(
     `SELECT t.id, t.receipt_no, m.member_code, COALESCE(u.name, 'Pelanggan Non-Member') AS member_name,
             (t.member_id IS NULL) AS is_guest,
@@ -64,8 +68,9 @@ router.get("/transactions", wrap(async (req, res) => {
      LEFT JOIN users u ON u.id = t.member_id
      JOIN users c ON c.id = t.cashier_id
      WHERE ($1::date IS NULL OR t.created_at >= $1::date) AND ($2::date IS NULL OR t.created_at < $2::date + 1)
-     ORDER BY t.created_at DESC, t.id DESC LIMIT $3`,
-    [req.query.from || null, req.query.to || null, limit]);
+       AND (NOT $4::boolean OR (${POS_TRANSACTION_FILTER}))
+     ORDER BY t.created_at DESC, t.id DESC LIMIT $3 OFFSET $5`,
+    [req.query.from || null, req.query.to || null, limit, req.query.source === "pos", (page - 1) * limit]);
   res.json(rows);
 }));
 

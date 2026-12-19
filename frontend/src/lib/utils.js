@@ -80,7 +80,7 @@ export function parseIlmoraQR(raw) {
     return { type: "voucher", code: voucherMatch[1].toUpperCase() };
   }
 
-  const memberMatch = text.match(/(?:ILMORA-MEMBER:)?((?:ILM|AUR)-\d+)/i);
+  const memberMatch = text.match(/^(?:ILMORA-MEMBER:)?((?:ILM|AUR)-\d+)$/i);
   if (memberMatch) {
     return { type: "member", code: memberMatch[1].toUpperCase() };
   }

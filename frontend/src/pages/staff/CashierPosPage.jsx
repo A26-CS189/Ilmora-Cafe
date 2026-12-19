@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   CheckCircle2,
   Minus,
@@ -13,6 +13,7 @@ import {
   UserX
 } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
+import { PosHistoryTable } from "../../components/staff/PosHistoryTable";
 import { QrScannerModal } from "../../components/staff/QrScannerModal";
 import { Dialog, DialogContent } from "../../components/ui/dialog";
 import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Input, StateBox } from "../../components/ui/primitives";
@@ -20,7 +21,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../components/ui/ta
 import {
   calculateRecipeNeeds,
   fmtDate,
-  fmtDateTime,
   fmtIDR,
   fmtNumber,
   formatBaseQuantity,
@@ -30,14 +30,14 @@ import {
   tierBadgeVariant,
   tierFromXp
 } from "../../lib/utils";
-import { useLoyalty } from "../../services/loyaltyStore";
+import { getPosHistory, useLoyalty } from "../../services/loyaltyStore";
 
 export function CashierPosPage() {
   const {
     members,
     menus,
     ingredients,
-    transactions,
+    promos,
     vouchers,
     conversionRatio,
     findMember,
@@ -55,7 +55,30 @@ export function CashierPosPage() {
   const [customAmount, setCustomAmount] = useState("");
   const [txError, setTxError] = useState("");
   const [txVoucherCode, setTxVoucherCode] = useState("");
+  const [promoCode, setPromoCode] = useState("");
+  const [checkingOut, setCheckingOut] = useState(false);
   const [receiptModal, setReceiptModal] = useState(null);
+  const [transactions, setTransactions] = useState([]);
+  const [historyError, setHistoryError] = useState("");
+  const [historyLoading, setHistoryLoading] = useState(true);
+  const [historyAttempt, setHistoryAttempt] = useState(0);
+  const [activeTab, setActiveTab] = useState("transaksi");
+
+  useEffect(() => {
+    let cancelled = false;
+    getPosHistory().then((rows) => {
+      if (cancelled) return;
+      setTransactions((current) => [
+        ...current.filter((transaction) => !rows.some((row) => row.id === transaction.id)),
+        ...rows
+      ].sort((a, b) => b.createdAt - a.createdAt || Number(b.id) - Number(a.id)).slice(0, 8));
+    }).catch((error) => {
+      if (!cancelled) setHistoryError(error.message);
+    }).finally(() => {
+      if (!cancelled) setHistoryLoading(false);
+    });
+    return () => { cancelled = true; };
+  }, [historyAttempt]);
 
   // QR Scanner modal
   const [scanOpen, setScanOpen] = useState(false);
@@ -129,8 +152,13 @@ export function CashierPosPage() {
   const voucherDiscount = useMemo(() => {
     if (!txVoucher || txVoucher.used || isVoucherExpired(txVoucher) || isGuest) return 0;
     if (selectedMember && txVoucher.memberId && txVoucher.memberId !== selectedMember.id) return 0;
-    const label = String(txVoucher.label || "");
-    const low = label.toLowerCase();
+    const low = String(txVoucher.label || "").toLowerCase();
+    if (/\b(gratis|free)\b/.test(low)) {
+      const normalizeMenu = (name) => name.trim().replace(/\s+ilmora$/, "").replace(/\s+/g, " ").replace(/^es kopi susu$/, "kopi susu");
+      const eligible = low.replace(/\b(gratis|free)\b/g, "").split("/").map(normalizeMenu);
+      const hit = cart.find((item) => eligible.includes(normalizeMenu(String(item.name || "").toLowerCase())));
+      return hit ? Math.min(hit.price, subtotalAmount) : 0;
+    }
     const pct = low.match(/(\d+(?:[.,]\d+)?)\s*%/);
     if (pct) {
       let d = Math.floor(subtotalAmount * Number(pct[1].replace(",", ".")) / 100);
@@ -142,13 +170,6 @@ export function CashierPosPage() {
     if (rp) return Math.min(Number(rp[1].replace(/\./g, "")), subtotalAmount);
     if (txVoucher.value != null && txVoucher.value > 100) return Math.min(txVoucher.value, subtotalAmount);
     if (txVoucher.value != null && txVoucher.value > 0) return Math.min(Math.floor(subtotalAmount * txVoucher.value / 100), subtotalAmount);
-    if (/gratis|free/.test(low)) {
-      const hit = cart.find((i) => {
-        const name = String(i.name || "").toLowerCase();
-        return name && (low.includes(name) || name.split(" ").some((w) => w.length > 3 && low.includes(w)));
-      });
-      return hit ? Math.min(hit.price, subtotalAmount) : 0;
-    }
     return 0;
   }, [txVoucher, subtotalAmount, cart, isGuest, selectedMember]);
   const effectiveAmount = Math.max(0, subtotalAmount - voucherDiscount);
@@ -176,29 +197,38 @@ export function CashierPosPage() {
     );
   };
 
-const handleCheckout = async (e) => {
+  const handleCheckout = async (e) => {
     e.preventDefault();
+    if (checkingOut) return;
     setTxError("");
+    if (!isGuest && !selectedMember) {
+      setTxError("Pilih member atau aktifkan mode Non-Member.");
+      return;
+    }
     if (customAmount !== "" && Number(customAmount) <= 0) {
       setTxError("Nominal transaksi harus lebih dari Rp 0.");
       return;
     }
+    setCheckingOut(true);
     const res = await createTransaction({
       memberId: selectedMemberId,
       isGuest,
       cartItems: cart,
       customAmount: customAmount ? Number(customAmount) : 0,
-      voucherCode: txVoucherCode.trim() || null
-    });
+      voucherCode: txVoucherCode.trim() || null,
+      promoCode: promoCode.trim() || null
+    }).finally(() => setCheckingOut(false));
     if (!res.ok) {
       setTxError(res.error);
       return;
     }
+    setTransactions((current) => [res.transaction, ...current.filter((tx) => tx.id !== res.transaction.id)].slice(0, 8));
     setReceiptModal(res);
     // Reset otomatis seluruh state transaksi kasir setelah selesai
     setCart([]);
     setCustomAmount("");
     setTxVoucherCode("");
+    setPromoCode("");
     setMemberQuery("");
     setSelectedMemberId("");
     setIsGuest(false);
@@ -225,9 +255,16 @@ const handleCheckout = async (e) => {
   };
 
   const previewVoucher = useMemo(() => lookupVoucher(voucherInput), [voucherInput, vouchers]);
+  const enteredPromo = promos.find((promo) => promo.code.toUpperCase() === voucherInput.trim().toUpperCase());
 
   const handleRedeemVoucher = async (e) => {
     e.preventDefault();
+    if (enteredPromo && !previewVoucher) {
+      setPromoCode(enteredPromo.code);
+      setVoucherMsg({ type: "", text: "" });
+      setActiveTab("transaksi");
+      return;
+    }
     const res = await redeemVoucher(voucherInput);
     if (!res.ok) {
       setVoucherMsg({ type: "error", text: res.error });
@@ -241,7 +278,7 @@ const handleCheckout = async (e) => {
 
   return (
     <div className="space-y-6">
-      <Tabs defaultValue="transaksi">
+      <Tabs value={activeTab} onValueChange={setActiveTab}>
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <TabsList>
             <TabsTrigger value="transaksi">Simulasi Transaksi Kasir</TabsTrigger>
@@ -560,6 +597,23 @@ const handleCheckout = async (e) => {
                       />
                     </div>
 
+                    <div>
+                      <label htmlFor="kasir-promo-code" className="block text-xs font-jakarta font-semibold text-espresso mb-1">
+                        Kode Promo Member (Opsional)
+                      </label>
+                      <Input
+                        id="kasir-promo-code"
+                        value={promoCode}
+                        onChange={(e) => { setPromoCode(e.target.value); setTxError(""); }}
+                        placeholder="Contoh: WEEKEND2X"
+                      />
+                      {promoCode.trim() && (
+                        <p className="text-[11px] mt-1 text-mutedslate">
+                          {isGuest ? "Pilih member untuk memakai kode promo." : "Syarat promo diperiksa saat transaksi dicatat."}
+                        </p>
+                      )}
+                    </div>
+
                     {/* Voucher potongan transaksi */}
                     <div>
                       <label htmlFor="kasir-voucher-code" className="block text-xs font-jakarta font-semibold text-espresso mb-1">
@@ -578,7 +632,7 @@ const handleCheckout = async (e) => {
                             {voucherDiscount > 0 ? ` — potongan ${fmtIDR(voucherDiscount)}` : " — belum memberi potongan untuk keranjang ini"}
                           </p>
                         ) : (
-                          <p className="text-[11px] mt-1 font-semibold text-danger">Kode voucher tidak ditemukan.</p>
+                          <p className="text-[11px] mt-1 text-mutedslate">Kode voucher diperiksa ke server saat transaksi dicatat.</p>
                         )
                       )}
                     </div>
@@ -686,9 +740,9 @@ const handleCheckout = async (e) => {
                       </div>
                     )}
 
-                    <Button type="submit" size="lg" className="w-full" disabled={hasInsufficientStock}>
+                    <Button type="submit" size="lg" className="w-full" disabled={hasInsufficientStock || checkingOut}>
                       <Receipt className="w-4 h-4" aria-hidden="true" />
-                      Catat Transaksi Simulasi
+                      {checkingOut ? "Mencatat transaksi…" : "Catat Transaksi Simulasi"}
                     </Button>
                   </form>
                 </CardContent>
@@ -703,54 +757,26 @@ const handleCheckout = async (e) => {
               <CardDescription>Daftar pencatatan transaksi simulasi terbaru pada cabang utama.</CardDescription>
             </CardHeader>
             <CardContent>
-              {transactions.length === 0 ? (
+              {historyError && (
+                <div role="alert" className="mb-3 flex items-center gap-3 text-sm text-danger-foreground">
+                  <span>{historyError}</span>
+                  <Button variant="outline" size="sm" onClick={() => {
+                    setHistoryError("");
+                    setHistoryLoading(true);
+                    setHistoryAttempt((value) => value + 1);
+                  }}>Muat ulang</Button>
+                </div>
+              )}
+              {historyLoading && <StateBox state="loading" title="Memuat riwayat transaksi" />}
+              {!historyLoading && !historyError && transactions.length === 0 && (
                 <StateBox
                   state="empty"
                   title="Belum ada transaksi tercatat"
                   description="Input transaksi pertama menggunakan formulir kasir di atas."
                 />
-              ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs sm:text-sm">
-                    <thead>
-                      <tr className="border-b border-primary/15 text-[11px] font-jakarta font-bold uppercase text-mutedslate">
-                        <th className="py-2.5 pr-4">No. Struk</th>
-                        <th className="py-2.5 pr-4">Pelanggan</th>
-                        <th className="py-2.5 pr-4">Item</th>
-                        <th className="py-2.5 pr-4 text-right">Nominal</th>
-                        <th className="py-2.5 pr-4 text-right">Reward</th>
-                        <th className="py-2.5">Waktu &amp; Kasir</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-primary/10">
-                      {transactions.slice(0, 8).map((tx) => (
-                        <tr key={tx.id} className="hover:bg-canvas/70">
-                          <td className="py-3 pr-4 font-jakarta font-bold text-primary-dark whitespace-nowrap">
-                            {tx.receiptNo}
-                          </td>
-                          <td className="py-3 pr-4">
-                            <p className="font-semibold text-espresso">{tx.memberName}</p>
-                            {tx.memberId && <p className="text-[11px] text-mutedslate">{tx.memberId}</p>}
-                          </td>
-                          <td className="py-3 pr-4 text-mutedslate max-w-xs truncate">{tx.itemsSummary}</td>
-                          <td className="py-3 pr-4 text-right font-jakarta font-bold tabular-nums whitespace-nowrap">
-                            {fmtIDR(tx.amount)}
-                          </td>
-                          <td className="py-3 pr-4 text-right whitespace-nowrap tabular-nums">
-                            {tx.isGuest ? (
-                              <Badge variant="outline">Guest</Badge>
-                            ) : (
-                              <Badge variant="primary">+{tx.pointsEarned} Poin · +{tx.xpEarned} XP</Badge>
-                            )}
-                          </td>
-                          <td className="py-3 text-xs text-mutedslate whitespace-nowrap">
-                            {fmtDateTime(tx.createdAt)} · {tx.cashierName}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+              )}
+              {transactions.length > 0 && (
+                <PosHistoryTable transactions={transactions} />
               )}
             </CardContent>
           </Card>
@@ -826,9 +852,11 @@ const handleCheckout = async (e) => {
                             Berlaku hingga: {fmtDate(previewVoucher.expiresAt)}
                           </p>
                         </>
+                      ) : enteredPromo ? (
+                        <p className="text-mutedslate">Kode promo {enteredPromo.code} dapat dipakai saat mencatat transaksi member.</p>
                       ) : (
                         <p className="text-danger-foreground font-medium">
-                          Kode voucher tidak ditemukan di database simulasi.
+                          Gunakan tombol di bawah untuk memeriksa kode voucher ke server.
                         </p>
                       )}
                     </div>
@@ -854,7 +882,7 @@ const handleCheckout = async (e) => {
 
                   <Button type="submit" size="lg" className="w-full">
                     <TicketCheck className="w-4 h-4" aria-hidden="true" />
-                    Verifikasi &amp; Gunakan Voucher
+                    {enteredPromo && !previewVoucher ? "Gunakan di Transaksi" : "Verifikasi & Gunakan Voucher"}
                   </Button>
                 </form>
               </CardContent>
@@ -935,6 +963,11 @@ const handleCheckout = async (e) => {
                     <p className="text-xs font-semibold text-primary tabular-nums">
                       +{receiptModal.transaction.pointsEarned} Poin · +{receiptModal.transaction.xpEarned} XP
                     </p>
+                    {receiptModal.transaction.promoCodes.length > 0 && (
+                      <p className="text-xs text-mutedslate">
+                        Promo {receiptModal.transaction.promoCodes.join(", ")} · +{receiptModal.transaction.passXpEarned} Pass XP
+                      </p>
+                    )}
                     <p className="text-xs text-mutedslate tabular-nums">
                       Saldo terbaru: {fmtNumber(receiptModal.memberAfter.points)} Poin · Tier {receiptModal.memberAfter.tier}
                     </p>

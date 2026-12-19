@@ -53,19 +53,29 @@ CREATE TABLE IF NOT EXISTS receipt_counters (
   n   INTEGER NOT NULL DEFAULT 0
 );
 
-WITH n AS (
+WITH missing AS (
   SELECT id,
-         to_char(created_at AT TIME ZONE 'Asia/Jakarta', 'YYMMDD') AS d,
+         (created_at AT TIME ZONE 'Asia/Jakarta')::date AS day,
          ROW_NUMBER() OVER (PARTITION BY (created_at AT TIME ZONE 'Asia/Jakarta')::date ORDER BY id) AS rn
   FROM transactions WHERE receipt_no IS NULL
+), existing AS (
+  SELECT (created_at AT TIME ZONE 'Asia/Jakarta')::date AS day,
+         MAX(split_part(receipt_no, '-', 3)::bigint) AS last_n
+  FROM transactions WHERE receipt_no ~ '^TRX-[0-9]{6}-[0-9]{1,10}$'
+  GROUP BY 1
+), numbered AS (
+  SELECT m.id, m.day, (m.rn + GREATEST(COALESCE(e.last_n, 0), COALESCE(rc.n, 0)))::text AS suffix
+  FROM missing m
+  LEFT JOIN existing e ON e.day = m.day
+  LEFT JOIN receipt_counters rc ON rc.day = m.day
 )
 UPDATE transactions t
-SET receipt_no = 'TRX-' || n.d || '-' || LPAD(n.rn::text, 2, '0')
-FROM n WHERE t.id = n.id;
+SET receipt_no = 'TRX-' || to_char(n.day, 'YYMMDD') || '-' || LPAD(n.suffix, GREATEST(2, LENGTH(n.suffix)), '0')
+FROM numbered n WHERE t.id = n.id;
 
 INSERT INTO receipt_counters (day, n)
-SELECT (created_at AT TIME ZONE 'Asia/Jakarta')::date, COUNT(*)
-FROM transactions GROUP BY 1
+SELECT (created_at AT TIME ZONE 'Asia/Jakarta')::date, MAX(split_part(receipt_no, '-', 3)::integer)
+FROM transactions WHERE receipt_no ~ '^TRX-[0-9]{6}-[0-9]{1,10}$' GROUP BY 1
 ON CONFLICT (day) DO UPDATE SET n = GREATEST(receipt_counters.n, EXCLUDED.n);
 
 -- ---------- 5. VOUCHER ----------
@@ -96,7 +106,7 @@ CREATE TABLE IF NOT EXISTS promos (
   start_hour    SMALLINT,          -- jam mulai (WIB), contoh 15
   end_hour      SMALLINT,          -- jam selesai (WIB, tidak termasuk), contoh 17
   category      VARCHAR(30),       -- hanya berlaku bila struk memuat kategori ini
-  requires_code BOOLEAN NOT NULL DEFAULT FALSE,
+  requires_code BOOLEAN NOT NULL DEFAULT TRUE,
   start_date    DATE,
   end_date      DATE,
   is_active     BOOLEAN NOT NULL DEFAULT TRUE

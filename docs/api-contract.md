@@ -103,8 +103,10 @@ Skema rinci (tipe kolom, constraint, index) akan difinalisasi pada langkah **Des
 | Method & Path | Fungsi | Catatan Validasi |
 | :--- | :--- | :--- |
 | `GET /api/kasir/members/lookup?q=<code_or_qr>` | Cari member berdasarkan `member_code` atau hasil scan QR | - |
-| `POST /api/kasir/transactions` | Catat transaksi simulasi -> hitung poin & XP, update `visits_count`, update progress misi aktif | Joi: `items.length > 0`, `amount > 0` |
+| `GET /api/kasir/transactions` | Riwayat transaksi, diurutkan dari yang terbaru | `source=pos` mengecualikan impor DS dan transaksi bertanggal mendatang. Gunakan `page` dan `limit` untuk navigasi. |
+| `POST /api/kasir/transactions` | Catat transaksi simulasi dan hitung poin, XP membership, serta `pass_xp_earned` | Member dapat mengisi `promo_code` dan `voucher_code`. Promo diperiksa berdasarkan tanggal, hari, jam WIB, dan kategori menu. Promo otomatis yang memenuhi syarat ikut berlaku. Bonus poin dijumlahkan dan pengganda Pass XP tertinggi berlaku. |
 | `POST /api/kasir/vouchers/redeem` | Validasi & tandai voucher (`code` / `ILMORA-VOUCHER:<CODE>`) menjadi `used` | Tolak jika sudah `used` atau `NOW() > expires_at` |
+| `GET /api/ingredients/restocks` | Riwayat pembelian dan restok dari catatan stok masuk staf | Kasir dan admin. Terima `page` dan `limit`, kembalikan `items` dan `has_more`. |
 
 ### D. Admin Endpoints (`role: admin`)
 | Method & Path | Fungsi |
@@ -114,8 +116,8 @@ Skema rinci (tipe kolom, constraint, index) akan difinalisasi pada langkah **Des
 | `GET/POST/PATCH/DELETE /api/admin/rewards` & `/api/admin/roulette-prizes` | CRUD katalog reward & bobot hadiah roulette |
 | `GET/POST/PATCH/DELETE /api/admin/promos` | CRUD pusat informasi & promo broadcast (validasi tanggal kedaluwarsa >= hari ini) |
 | `GET /api/admin/members` & `PATCH /api/admin/members/:id` | Kelola data member & penyesuaian manual jika diperlukan |
-| `GET /api/admin/analytics` | Metrik engagement: redemption rate, mission completion rate, distribusi tier |
-| `GET /api/admin/forecast` | Proxy ke `backend-ai` untuk prediksi stok 7 hari + alert kritis 1–2 hari (fallback stok DB jika AI off) |
+| `GET /api/admin/analytics` | Metrik engagement, termasuk `transactions_pos_total` dan `revenue_pos_total` untuk seluruh transaksi POS tercatat. |
+| `GET /api/admin/forecast` | Prediksi stok 7 hari dan alert. `items[].daily_series` berisi tanggal, hari, dan estimasi dari pemakaian 28 hari terakhir. Seri kosong bila belum ada riwayat pemakaian. `unit` dan `factor` menentukan konversi satuan tampilan ke stok dasar. |
 
 ---
 

@@ -4,7 +4,7 @@
 export async function applyPoints(
   client,
   memberId,
-  { type, points = 0, xp = 0, note = null, transactionId = null }
+  { type, points = 0, xp = 0, passXp = xp, note = null, transactionId = null }
 ) {
   await client.query(
     `INSERT INTO point_ledger (member_id, type, points_delta, xp_delta, transaction_id, note)
@@ -13,9 +13,9 @@ export async function applyPoints(
   );
   await client.query(
     `UPDATE members SET points = GREATEST(0, points + $2), xp = GREATEST(0, xp + $3),
-       pass_xp = GREATEST(0, pass_xp + $3)
+       pass_xp = GREATEST(0, pass_xp + $4)
      WHERE user_id = $1`,
-    [memberId, points, xp]
+    [memberId, points, xp, passXp]
   );
   await client.query(
     `UPDATE members

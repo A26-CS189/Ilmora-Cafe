@@ -4,6 +4,9 @@ import { checkAchievements } from "./achievements.js";
 import { getConversion } from "./settings.js";
 import { parseVoucherCode } from "./vouchers.js";
 
+// Untuk query yang memakai alias transaksi t dan pengguna kasir c.
+export const POS_TRANSACTION_FILTER = "c.email <> 'seed-ds@ilmora.local' AND t.created_at <= NOW()";
+
 // QR member bisa berupa "ILMORA-MEMBER:ILM-001" atau kode polos
 export const parseMemberCode = (raw) => {
   const m = String(raw || "").match(/(?:ILMORA-MEMBER:)?((?:ILM|AUR)-\d+)/i);
@@ -17,6 +20,13 @@ export const parseMemberCode = (raw) => {
 export function voucherDiscount(voucher, subtotal, cartItems) {
   const label = String(voucher.label || "");
   const low = label.toLowerCase();
+  if (/\b(gratis|free)\b/.test(low)) {
+    const normalizeMenu = (name) => name.trim().replace(/\s+ilmora$/, "").replace(/\s+/g, " ").replace(/^es kopi susu$/, "kopi susu");
+    const eligible = low.replace(/\b(gratis|free)\b/g, "").split("/").map(normalizeMenu);
+    const hit = cartItems.find((item) => eligible.includes(normalizeMenu(String(item.name || "").toLowerCase())));
+    if (hit) return Math.min(Number(hit.price), subtotal);
+    throw new HttpError(400, `Voucher ${label} berlaku untuk menu tertentu yang belum ada di keranjang. Tambahkan menu tersebut dulu.`, "VOUCHER_MENU_REQUIRED");
+  }
   const pct = low.match(/(\d+(?:[.,]\d+)?)\s*%/);
   if (pct) {
     let d = Math.floor(subtotal * Number(pct[1].replace(",", ".")) / 100);
@@ -29,14 +39,6 @@ export function voucherDiscount(voucher, subtotal, cartItems) {
   const value = voucher.value == null ? null : Number(voucher.value);
   if (value != null && value > 100) return Math.min(value, subtotal);
   if (value != null && value > 0) return Math.min(Math.floor(subtotal * value / 100), subtotal);
-  if (/gratis|free/.test(low)) {
-    const hit = cartItems.find((i) => {
-      const name = String(i.name || "").toLowerCase();
-      return name && (low.includes(name) || name.split(" ").some((w) => w.length > 3 && low.includes(w)));
-    });
-    if (hit) return Math.min(Number(hit.price), subtotal);
-    throw new HttpError(400, `Voucher ${label} berlaku untuk menu tertentu yang belum ada di keranjang. Tambahkan menu tersebut dulu.`, "VOUCHER_MENU_REQUIRED");
-  }
   return 0;
 }
 
@@ -45,6 +47,8 @@ export function voucherDiscount(voucher, subtotal, cartItems) {
 export async function recordTransaction(c, cashier, { member_code, payment, promo_code, voucher_code, items, custom_amount }) {
   if (!items.length && !(custom_amount > 0))
     throw new HttpError(400, "Pilih minimal 1 menu atau masukkan nominal transaksi lebih dari Rp 0.", "VALIDATION_ERROR");
+  if (promo_code && !member_code)
+    throw new HttpError(400, "Kode promo hanya bisa dipakai untuk transaksi member.", "PROMO_MEMBER_REQUIRED");
 
   // harga dan kategori selalu diambil dari database, bukan dari client
   let total = 0;
@@ -96,26 +100,35 @@ export async function recordTransaction(c, cashier, { member_code, payment, prom
     await c.query("UPDATE vouchers SET used_at = NOW(), redeemed_by = $2 WHERE id = $1", [v.id, cashier.id]);
   }
 
-  let points = 0, xp = 0, bonus = 0;
-  const applied = [];
+  let points = 0, xp = 0, passXp = 0, bonus = 0;
+  let applied = [];
   if (memberId) {
     const r = await getConversion(c);
     const units = Math.floor(total / Math.max(1, r.idrPerUnit));
     points = units * r.pointsPerUnit;
     xp = units * r.xpPerUnit;
-    if (promo_code) {
-      const p = await c.query(
-        `SELECT code, bonus_points FROM promos
-         WHERE is_active AND UPPER(code) = UPPER($1)
-           AND (start_date IS NULL OR start_date <= (NOW() AT TIME ZONE 'Asia/Jakarta')::date)
-           AND (end_date IS NULL OR end_date >= (NOW() AT TIME ZONE 'Asia/Jakarta')::date)`,
-        [promo_code]
-      );
-      if (!p.rows[0]) throw new HttpError(400, "Kode promo tidak valid atau sudah kedaluwarsa.", "PROMO_INVALID");
-      bonus = p.rows[0].bonus_points;
-      applied.push(p.rows[0].code);
-      points += bonus;
+    const code = promo_code?.toUpperCase() || null;
+    const categories = [...new Set(Object.values(info).map((menu) => menu.category))];
+    const { rows: promos } = await c.query(
+      `SELECT code, bonus_points, xp_multiplier FROM promos
+       CROSS JOIN (SELECT NOW() AT TIME ZONE 'Asia/Jakarta' AS local_time) AS clock
+       WHERE is_active AND (NOT requires_code OR UPPER(code) = $1)
+         AND (start_date IS NULL OR start_date <= local_time::date)
+         AND (end_date IS NULL OR end_date >= local_time::date)
+         AND (NOT weekend_only OR EXTRACT(ISODOW FROM local_time) IN (6, 7))
+         AND (start_hour IS NULL OR EXTRACT(HOUR FROM local_time) >= start_hour)
+         AND (end_hour IS NULL OR EXTRACT(HOUR FROM local_time) < end_hour)
+         AND (category IS NULL OR category = ANY($2::text[]))
+       ORDER BY id`,
+      [code, categories]
+    );
+    if (code && !promos.some((promo) => promo.code.toUpperCase() === code)) {
+      throw new HttpError(400, "Kode promo tidak berlaku. Periksa kode, periode, jam, dan menu yang disyaratkan.", "PROMO_INVALID");
     }
+    applied = promos.map((promo) => promo.code);
+    bonus = promos.reduce((sum, promo) => sum + promo.bonus_points, 0);
+    points += bonus;
+    passXp = Math.floor(xp * Math.max(1, ...promos.map((promo) => Number(promo.xp_multiplier))));
   }
 
   // nomor struk harian: TRX-YYMMDD-NN (WIB)
@@ -123,7 +136,7 @@ export async function recordTransaction(c, cashier, { member_code, payment, prom
     `INSERT INTO receipt_counters (day, n)
      VALUES ((NOW() AT TIME ZONE 'Asia/Jakarta')::date, 1)
      ON CONFLICT (day) DO UPDATE SET n = receipt_counters.n + 1
-     RETURNING 'TRX-' || to_char(day, 'YYMMDD') || '-' || LPAD(n::text, 2, '0') AS receipt_no`
+     RETURNING 'TRX-' || to_char(day, 'YYMMDD') || '-' || LPAD(n::text, GREATEST(2, LENGTH(n::text)), '0') AS receipt_no`
   );
   const trx = await c.query(
     `INSERT INTO transactions
@@ -158,7 +171,7 @@ export async function recordTransaction(c, cashier, { member_code, payment, prom
     await c.query("UPDATE members SET visits = visits + 1 WHERE user_id = $1", [memberId]);
     if (points > 0 || xp > 0)
       await applyPoints(c, memberId, {
-        type: "earn", points, xp, transactionId: trxId,
+        type: "earn", points, xp, passXp, transactionId: trxId,
         note: applied.length ? `Transaksi + promo ${applied.join(", ")}` : "Poin dari transaksi",
       });
     unlocked = await checkAchievements(c, memberId);
@@ -168,5 +181,5 @@ export async function recordTransaction(c, cashier, { member_code, payment, prom
        WHERE m.user_id = $1`, [memberId]
     )).rows[0];
   }
-  return { ...trx.rows[0], total: Number(trx.rows[0].total), subtotal, discount, voucher: appliedVoucher, is_guest: !memberId, promos_applied: applied, member_after: member, achievements_unlocked: unlocked };
+  return { ...trx.rows[0], total: Number(trx.rows[0].total), subtotal, discount, voucher: appliedVoucher, is_guest: !memberId, pass_xp_earned: passXp, promos_applied: applied, member_after: member, achievements_unlocked: unlocked };
 }

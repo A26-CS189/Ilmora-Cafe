@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { api, getToken, setToken, setUnauthorizedHandler } from "./api";
-import { convertToBaseUnit, fmtDate, parseIlmoraQR, uid } from "../lib/utils";
+import { convertToBaseUnit, fmtDate, getDefaultConversion, parseIlmoraQR, uid } from "../lib/utils";
 
 // Store ini adalah satu-satunya lapisan yang berbicara dengan backend (REST API).
 // Halaman membaca state secara reaktif; aksi mutasi berjalan asinkron (await) ke backend-web.
@@ -30,23 +30,19 @@ function saveStaffMeta(meta) {
   }
 }
 
-function forecastUnitFromPurchase(purchaseUnit, baseUnit) {
-  if (purchaseUnit === "liter" || baseUnit === "ml") return "L";
-  if (purchaseUnit === "kg" || baseUnit === "gram") return "kg";
-  return baseUnit || "pcs";
-}
-
 function inferUnits(dbUnit, meta = {}) {
-  const baseUnit = meta.baseUnit || dbUnit || "gram";
-  const purchaseUnit =
-    meta.purchaseUnit ||
-    (baseUnit === "ml" ? "liter" : baseUnit === "gram" ? "kg" : "pcs");
-  const conversionFactor =
-    Number(meta.conversionFactor) > 0
-      ? Number(meta.conversionFactor)
-      : purchaseUnit === "liter" || purchaseUnit === "kg"
-        ? 1000
-        : 1;
+  const aliases = { g: "gram", gram: "gram", ml: "ml", pcs: "pcs" };
+  const normalize = (unit) => aliases[unit?.trim().toLowerCase()] || unit;
+  const baseUnit = normalize(dbUnit || meta.baseUnit || "gram");
+  const matchingMeta = normalize(meta.baseUnit) === baseUnit;
+  const preferredPurchase = matchingMeta ? meta.purchaseUnit : null;
+  const validPurchase = !((preferredPurchase === "pcs" && baseUnit !== "pcs") ||
+    (preferredPurchase === "kg" && baseUnit !== "gram") || (preferredPurchase === "liter" && baseUnit !== "ml"));
+  const purchaseUnit = (validPurchase && preferredPurchase) ||
+    ({ ml: "liter", gram: "kg" }[baseUnit] ?? baseUnit);
+  const conversionFactor = validPurchase && preferredPurchase && Number(meta.conversionFactor) > 0
+    ? Number(meta.conversionFactor)
+    : getDefaultConversion(purchaseUnit, baseUnit);
   return { baseUnit, purchaseUnit, conversionFactor };
 }
 
@@ -208,9 +204,31 @@ const mapTx = (t, memberId, memberName) => ({
   amount: Number(t.amount),
   pointsEarned: t.points_earned,
   xpEarned: t.xp_earned,
+  promoCodes: t.promo_codes || [],
   cashierName: t.cashier_name,
   createdAt: ms(t.created_at)
 });
+
+export async function getPosHistory({ page = 1, limit = 8 } = {}) {
+  const transactions = await api(`/api/kasir/transactions?source=pos&limit=${limit}&page=${page}`);
+  return transactions.map((transaction) => mapTx(transaction));
+}
+
+export async function getAdminPosHistory(page, limit) {
+  const [transactions, { transactions_pos_total, revenue_pos_total }] = await Promise.all([
+    getPosHistory({ page, limit }),
+    api("/api/admin/analytics"),
+  ]);
+  return { transactions, count: transactions_pos_total, revenue: revenue_pos_total };
+}
+
+export async function getRestockHistory(page) {
+  const { items, has_more } = await api(`/api/ingredients/restocks?page=${page}`);
+  return {
+    items: items.map((item) => ({ ...item, ...inferUnits(item.unit) })),
+    hasMore: has_more,
+  };
+}
 
 const mapAchievement = (a) => ({
   id: a.code,
@@ -229,12 +247,11 @@ const mapStaff = (s, i) => ({
   servedCount: s.served_count || 0
 });
 
-const mapIngredient = (raw, forecastItem = null, meta = {}) => {
+const mapIngredient = (raw, meta = {}) => {
   const id = String(raw.id);
   const { baseUnit, purchaseUnit, conversionFactor } = inferUnits(raw.unit, meta);
   const stockBase = Number(raw.current_stock ?? 0);
   const minStockBase = Number(raw.min_stock ?? 0);
-  const factor = forecastItem?.factor || conversionFactor;
 
   return {
     id,
@@ -245,15 +262,8 @@ const mapIngredient = (raw, forecastItem = null, meta = {}) => {
     conversionFactor,
     stockBase,
     minStockBase,
-    unit: forecastItem?.unit || forecastUnitFromPurchase(purchaseUnit, baseUnit),
-    factor,
-    minStock: forecastItem?.min_stock ?? Number((minStockBase / factor).toFixed(2)),
-    currentStock: forecastItem?.current_stock ?? Number((stockBase / factor).toFixed(2)),
-    avgDailyUsage: forecastItem?.avg_daily_usage ?? 0,
-    weeklyNeedEstimate: forecastItem?.weekly_need_estimate ?? 0,
-    daysLeft: forecastItem?.days_left ?? null,
-    lowStock: Boolean(raw.low_stock ?? forecastItem?.low_stock),
-    dailySeries: forecastItem?.daily_series ?? []
+    currentStock: stockBase / conversionFactor,
+    lowStock: Boolean(raw.low_stock)
   };
 };
 
@@ -413,14 +423,14 @@ export function LoyaltyProvider({ children }) {
 
   const hydrateStaff = useCallback(async (role) => {
     const isAdmin = role === "admin";
-    const [members, txs, vouchers, rawIngredients, recipeSummaries, rawMenus, rawClosings] = await Promise.all([
+    const [members, vouchers, rawIngredients, recipeSummaries, rawMenus, rawClosings, publicPromos] = await Promise.all([
       api("/api/kasir/members"),
-      api("/api/kasir/transactions?limit=1000"),
       api("/api/kasir/vouchers"),
       api("/api/ingredients").catch(() => []),
       api("/api/recipes").catch(() => []),
       api("/api/menu").catch(() => null),
-      api("/api/ingredients/closings").catch(() => [])
+      api("/api/ingredients/closings").catch(() => []),
+      isAdmin ? null : api("/api/promos").catch(() => null)
     ]);
 
     // Ambil detail resep per menu aktif yang punya bahan terdaftar
@@ -442,7 +452,6 @@ export function LoyaltyProvider({ children }) {
 
     const next = {
       members: members.map(mapMember),
-      transactions: txs.map((t) => mapTx(t)),
       vouchers: vouchers.map((v) => mapVoucher(v)),
       operationalClosings: (rawClosings || []).map((c) => ({
         id: String(c.id),
@@ -459,19 +468,17 @@ export function LoyaltyProvider({ children }) {
     if (Array.isArray(rawMenus)) {
       next.menus = rawMenus.map((m) => mapMenu(m, ratioRef.current, recipeDetails[String(m.id)] || []));
     }
+    if (publicPromos) next.promos = publicPromos.map(mapPromo);
 
-    let forecastById = {};
     if (isAdmin) {
-      const [staffs, passes, missions, rewards, prizes, promos, forecast] = await Promise.all([
+      const [staffs, passes, missions, rewards, prizes, promos] = await Promise.all([
         api("/api/admin/staff"),
         api("/api/admin/battle-passes"),
         api("/api/admin/missions"),
         api("/api/admin/rewards"),
         api("/api/admin/roulette-prizes"),
-        api("/api/admin/promos"),
-        api("/api/admin/forecast").catch(() => ({ items: [] }))
+        api("/api/admin/promos")
       ]);
-      forecastById = Object.fromEntries((forecast.items || []).map((f) => [String(f.id), f]));
       const active = passes.find((p) => p.is_active) || passes[0];
       Object.assign(next, {
         staffs: staffs.map(mapStaff),
@@ -485,7 +492,7 @@ export function LoyaltyProvider({ children }) {
 
     const metaMap = staffMetaRef.current.ingredientMeta || {};
     const mappedIngredients = (rawIngredients || []).map((ing) =>
-      mapIngredient(ing, forecastById[String(ing.id)], metaMap[String(ing.id)] || {})
+      mapIngredient(ing, metaMap[String(ing.id)] || {})
     );
     next.ingredients = mappedIngredients;
 
@@ -724,7 +731,7 @@ export function LoyaltyProvider({ children }) {
     );
   };
 
-  const createTransaction = async ({ memberId, isGuest, cartItems, customAmount, voucherCode }) => {
+  const createTransaction = async ({ memberId, isGuest, cartItems, customAmount, voucherCode, promoCode }) => {
     const totalFromCart = cartItems.reduce((sum, item) => sum + item.price * item.qty, 0);
     const amount = Number(customAmount) > 0 ? Number(customAmount) : totalFromCart;
     if (!amount || amount <= 0) {
@@ -738,6 +745,7 @@ export function LoyaltyProvider({ children }) {
         payment: "cash",
         custom_amount: Number(customAmount) > 0 ? Number(customAmount) : 0,
         voucher_code: voucherCode || null,
+        promo_code: promoCode || null,
         items: cartItems.map((i) => ({ menu_item_id: i.id, qty: i.qty }))
       }
     });
@@ -756,6 +764,8 @@ export function LoyaltyProvider({ children }) {
       voucher: d.voucher || null,
       pointsEarned: d.points_earned,
       xpEarned: d.xp_earned,
+      passXpEarned: d.pass_xp_earned ?? d.xp_earned,
+      promoCodes: d.promos_applied || [],
       cashierName: state.session?.name || "Kasir",
       createdAt: ms(d.created_at)
     };
@@ -763,7 +773,7 @@ export function LoyaltyProvider({ children }) {
     const memberAfter = m
       ? { id: m.member_code, name: m.name, tier: m.tier, points: m.points, xp: m.xp, passXp: m.pass_xp, visits: m.visits }
       : null;
-    await refresh();
+    refresh();
     pushToast(
       d.is_guest
         ? "Transaksi Non-Member berhasil dicatat."
@@ -1032,13 +1042,11 @@ export function LoyaltyProvider({ children }) {
   const deletePromo = (id) => runAdmin(`/api/admin/promos/${id}`, { method: "DELETE" }, "Promo dihapus.");
 
   // ---------- BAHAN BAKU, RESEP MENU, & TUTUP OPERASIONAL (Terhubung ke backend-web) ----------
-  const updateIngredientStock = async (id, nextStock) => {
-    const val = Number(nextStock);
-    if (Number.isNaN(val) || val < 0) return { ok: false, error: "Stok tidak boleh negatif." };
-    const ing = state.ingredients.find((i) => i.id === id);
+  const updateIngredientStock = async (id, stockBase) => {
+    if (!Number.isFinite(stockBase) || stockBase < 0) return { ok: false, error: "Masukkan stok berupa angka nol atau lebih." };
     const r = await runAdmin(
       `/api/ingredients/${id}/stock`,
-      { method: "POST", body: { type: "adjust", qty: val * (ing?.factor || 1), note: "Opname stok dari dashboard admin" } },
+      { method: "POST", body: { type: "adjust", qty: stockBase, note: "Opname stok dari dashboard admin" } },
       "Stok bahan baku diperbarui."
     );
     return { ok: r.ok, error: r.error };

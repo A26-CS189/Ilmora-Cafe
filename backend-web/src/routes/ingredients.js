@@ -21,6 +21,28 @@ router.get("/", ...staff, wrap(async (req, res) => {
   res.json(rows);
 }));
 
+router.get("/restocks", ...staff, wrap(async (req, res) => {
+  const page = Number(req.query.page ?? 1);
+  const limit = Number(req.query.limit ?? 12);
+  const offset = (page - 1) * limit;
+  if (!Number.isSafeInteger(page) || page < 1 || !Number.isInteger(limit) || limit < 1 || limit > 100 ||
+      !Number.isSafeInteger(offset)) {
+    throw new HttpError(400, "Gunakan halaman positif dan batas 1–100 catatan.", "VALIDATION_ERROR");
+  }
+  const { rows } = await query(
+    `SELECT sm.id, sm.ingredient_id, i.name, i.unit, sm.qty, sm.note, sm.reference, u.name AS by_user, sm.created_at
+     FROM stock_movements sm
+     JOIN ingredients i ON i.id = sm.ingredient_id
+     LEFT JOIN users u ON u.id = sm.created_by
+     WHERE sm.type = 'in' AND sm.created_at <= NOW()
+       AND COALESCE(sm.reference, '') NOT LIKE 'seed-ds:%'
+     ORDER BY sm.created_at DESC, sm.id DESC
+     LIMIT $1 OFFSET $2`,
+    [limit + 1, offset]
+  );
+  res.json({ items: rows.slice(0, limit), has_more: rows.length > limit });
+}));
+
 // GET /api/ingredients/closings  (kasir/admin) -> 30 riwayat tutup operasional terakhir
 router.get("/closings", ...staff, wrap(async (_req, res) => {
   const { rows } = await query(

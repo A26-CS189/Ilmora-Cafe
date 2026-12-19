@@ -75,7 +75,9 @@ check("3h", "Transaksi lewat keranjang menu: harga diambil dari database (2 × K
 const hist = await api("GET", "/api/me/transactions", { token: A.token });
 check("3i", "Transaksi tampil di riwayat member", hist.ok && hist.data.length === 2 && hist.data[0].receipt_no === t2.data.receipt_no);
 const d2 = await api("GET", "/api/me/dashboard", { token: A.token });
-check("3j", "Saldo poin dan XP bertambah sesuai aturan", d2.data.profile.points === 100 + 50 + 50 && d2.data.profile.xp === 200, `poin ${d2.data.profile.points}, XP ${d2.data.profile.xp}`);
+check("3j", "Saldo poin dan XP bertambah sesuai aturan", d2.data.profile.points === 100 + 50 + 50 + t2.data.bonus_points && d2.data.profile.xp === 200, `poin ${d2.data.profile.points}, XP ${d2.data.profile.xp}`);
+const cashierHistory = await api("GET", "/api/kasir/transactions?source=pos&limit=8", { token: kasir });
+check("3k", "Struk terbaru tercantum di riwayat POS", cashierHistory.ok && cashierHistory.data.some((tx) => tx.receipt_no === t2.data.receipt_no));
 
 // ---------- 4. LEVELING ----------
 const L = await newMember("lvl");
@@ -90,12 +92,13 @@ const bp = await api("GET", "/api/battle-pass/active", { token: A.token });
 const mDaily = bp.data.missions.find((m) => m.title.startsWith("Pesan 1 Kopi Susu"));
 const mWeekly3 = bp.data.missions.find((m) => m.title.startsWith("Kunjungi"));
 const mCombo = bp.data.missions.find((m) => m.title.startsWith("Pasangan"));
-check("5a", "Battle Pass aktif menampilkan tier dan misi harian/mingguan beserta progres", bp.data.tiers.length >= 5 && bp.data.missions.length >= 4 && bp.data.me.pass_xp === 200, `pass XP ${bp.data.me.pass_xp}`);
+const earnedPassXp = t1.data.pass_xp_earned + t2.data.pass_xp_earned;
+check("5a", "Battle Pass aktif menampilkan tier dan misi harian/mingguan beserta progres", bp.data.tiers.length >= 5 && bp.data.missions.length >= 4 && bp.data.me.pass_xp === earnedPassXp && earnedPassXp >= 200, `pass XP ${bp.data.me.pass_xp}`);
 check("5b", "Misi harian yang terpenuhi berstatus 'completed'", mDaily.status === "completed");
 const pointsBefore = d2.data.profile.points;
 const cl = await api("POST", `/api/missions/${mDaily.id}/claim`, { token: A.token });
 const d3 = await api("GET", "/api/me/dashboard", { token: A.token });
-check("5c", "Klaim misi menambah Poin dan Pass XP", cl.ok && d3.data.profile.points === pointsBefore + mDaily.reward_points && d3.data.profile.pass_xp === 200 + mDaily.reward_xp, `+${cl.data?.points_awarded} poin`);
+check("5c", "Klaim misi menambah Poin dan Pass XP", cl.ok && d3.data.profile.points === pointsBefore + mDaily.reward_points && d3.data.profile.pass_xp === earnedPassXp + mDaily.reward_xp, `+${cl.data?.points_awarded} poin`);
 check("5d", "Klaim misi dua kali pada periode sama ditolak (409)", (await api("POST", `/api/missions/${mDaily.id}/claim`, { token: A.token })).status === 409);
 check("5e", "Klaim misi yang belum selesai ditolak (400)", (await api("POST", `/api/missions/${mWeekly3.id}/claim`, { token: A.token })).status === 400);
 check("5f", "Misi kombinasi Coffee + Pastry belum selesai bila baru beli kopi", (await api("GET", "/api/battle-pass/active", { token: A.token })).data.missions.find((m) => m.id === mCombo.id).status === "in_progress");
@@ -196,6 +199,10 @@ check("10d", "Promo: kedaluwarsa lebih awal dari tanggal mulai ditolak (400)", (
 const tp = await api("POST", "/api/kasir/transactions", { token: kasir, body: { member_code: Q.code, custom_amount: 10000, promo_code: promo.data.code } });
 check("10e", "Kode promo pada transaksi menambah bonus poin", tp.ok && tp.data.bonus_points === 15 && tp.data.points_earned === 10 + 15);
 check("10f", "Kode promo tidak valid ditolak (400)", (await api("POST", "/api/kasir/transactions", { token: kasir, body: { member_code: Q.code, custom_amount: 10000, promo_code: "TIDAKADA" } })).status === 400);
+const noPromo = await api("POST", "/api/kasir/transactions", { token: kasir, body: { member_code: Q.code, custom_amount: 10000 } });
+check("10g", "Kode yang dibuat admin hanya berlaku jika dimasukkan", noPromo.ok && !noPromo.data.promos_applied.includes(promo.data.code));
+const nonMemberPromo = await api("POST", "/api/kasir/transactions", { token: kasir, body: { custom_amount: 10000, promo_code: promo.data.code } });
+check("10h", "Kode promo tanpa member ditolak dengan pesan yang sesuai", nonMemberPromo.status === 400 && nonMemberPromo.err?.code === "PROMO_MEMBER_REQUIRED");
 await api("DELETE", `/api/admin/promos/${promo.data.id}`, { token: admin });
 
 // ---------- 11. REKOMENDASI, FORECAST, ANALITIK, API DS ----------
@@ -207,7 +214,8 @@ const ings = (await api("GET", "/api/ingredients", { token: kasir })).data;
 const susu = ings.find((i) => i.name === "Susu UHT");
 await api("POST", `/api/ingredients/${susu.id}/stock`, { token: kasir, body: { type: "adjust", qty: 30 } });
 const fc = await api("GET", "/api/admin/forecast", { token: admin });
-check("11c", "Forecast bahan baku: prediksi 7 hari dan peringatan stok kritis saat stok menipis", fc.ok && fc.data.items.every((i) => i.daily_series.length === 7) && fc.data.critical_alerts.some((a) => a.name === "Susu UHT"), `${fc.data?.critical_alerts?.length} peringatan`);
+const susuForecast = fc.data?.items.find((item) => item.id === susu.id);
+check("11c", "Forecast bahan baku: prediksi 7 hari dan peringatan stok kritis saat stok menipis", fc.ok && susuForecast?.daily_series.length === 7 && susuForecast.daily_series.every((point) => /^\d{4}-\d{2}-\d{2}$/.test(point.date)) && fc.data.critical_alerts.some((a) => a.name === "Susu UHT"), `${fc.data?.critical_alerts?.length} peringatan`);
 await api("POST", `/api/ingredients/${susu.id}/stock`, { token: kasir, body: { type: "adjust", qty: Number(susu.current_stock) } });
 const an = await api("GET", "/api/admin/analytics", { token: admin });
 check("11d", "Dashboard analitik: redemption rate, mission completion rate, distribusi tier", an.ok && an.data.tier_distribution.length === 4 && typeof an.data.redemption_rate_pct === "number" && typeof an.data.mission_completion_rate_pct === "number");
@@ -217,6 +225,22 @@ check("11e", "API Data Science: transaksi, ringkasan member, pemakaian bahan den
 check("11f", "API Data Science tanpa API key ditolak (401)", (await api("GET", "/api/ds/transactions")).status === 401);
 const env = await api("GET", "/api/nope");
 check("11g", "Format error standar { success:false, error:{ code, message } }", env.json.success === false && env.err.code === "NOT_FOUND");
+const posPages = await Promise.all([1, 2].map((page) =>
+  api("GET", `/api/kasir/transactions?source=pos&limit=1&page=${page}`, { token: admin })
+));
+check("11h", "Admin mendapat total POS dan struk yang berbeda pada dua halaman", an.data?.transactions_pos_total > 1 && an.data.revenue_pos_total > 0 &&
+  posPages.every((p) => p.ok && p.data.length === 1) && posPages[0].data[0].id !== posPages[1].data[0].id);
+const restockNote = `Restok kasir ${stamp}`;
+const restock = await api("POST", `/api/ingredients/${susu.id}/stock`, {
+  token: kasir, body: { type: "in", qty: 125, note: restockNote },
+});
+const restockHistory = await api("GET", "/api/ingredients/restocks?page=1&limit=12", { token: admin });
+check("11i", "Restok kasir muncul di riwayat admin dengan jumlah, bahan, dan petugas", restock.ok && restockHistory.ok &&
+  restockHistory.data.items.some((item) => item.ingredient_id === susu.id && item.note === restockNote &&
+    item.qty === 125 && item.by_user));
+await api("POST", `/api/ingredients/${susu.id}/stock`, { token: kasir, body: { type: "adjust", qty: Number(susu.current_stock) } });
+const memberRestocks = await api("GET", "/api/ingredients/restocks", { token: A.token });
+check("11j", "Riwayat restok hanya dapat diakses staf", memberRestocks.status === 403);
 
 // ---------- CETAK HASIL ----------
 const w = Math.max(...results.map((r) => r.scenario.length));

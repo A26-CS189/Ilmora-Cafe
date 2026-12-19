@@ -1,8 +1,10 @@
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { Badge, Card, CardContent, CardDescription, CardHeader, CardTitle, StateBox } from "../../components/ui/primitives";
+import { PosHistoryTable } from "../../components/staff/PosHistoryTable";
+import { RestockHistory } from "../../components/staff/RestockHistory";
+import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, StateBox } from "../../components/ui/primitives";
 import { fmtIDR, fmtNumber, isVoucherExpired, TIER_ORDER } from "../../lib/utils";
-import { useLoyalty } from "../../services/loyaltyStore";
+import { getAdminPosHistory, useLoyalty } from "../../services/loyaltyStore";
 
 const TIER_COLORS = {
   Bronze: "#8A5A33",
@@ -10,12 +12,27 @@ const TIER_COLORS = {
   Gold: "#D97706",
   Platinum: "#286B80"
 };
+const HISTORY_PAGE_SIZE = 12;
 
 export function AdminAnalyticsPage() {
-  const { members, transactions, vouchers, battlePass, missions } = useLoyalty();
+  const { members, vouchers, battlePass, missions } = useLoyalty();
+  const [page, setPage] = useState(1);
+  const [retry, setRetry] = useState(0);
+  const [history, setHistory] = useState(null);
+  const [historyError, setHistoryError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    getAdminPosHistory(page, HISTORY_PAGE_SIZE).then((data) => {
+      if (active) setHistory({ ...data, page });
+    }).catch((err) => {
+      if (active) setHistoryError(err.message);
+    });
+    return () => { active = false; };
+  }, [page, retry]);
+  const totalPages = Math.max(1, Math.ceil((history?.count ?? 0) / HISTORY_PAGE_SIZE));
 
   const metrics = useMemo(() => {
-    const totalSales = transactions.reduce((sum, t) => sum + Number(t.amount || 0), 0);
     const totalPointsInCirculation = members.reduce((sum, m) => sum + Number(m.points || 0), 0);
     const usedVouchers = vouchers.filter((v) => v.used).length;
     const expiredVouchers = vouchers.filter((v) => isVoucherExpired(v)).length;
@@ -23,14 +40,13 @@ export function AdminAnalyticsPage() {
     const redemptionRate = vouchers.length > 0 ? Math.round((usedVouchers / vouchers.length) * 100) : 0;
 
     return {
-      totalSales,
       totalPointsInCirculation,
       usedVouchers,
       expiredVouchers,
       activeVouchers,
       redemptionRate
     };
-  }, [members, transactions, vouchers]);
+  }, [members, vouchers]);
 
   const tierChartData = useMemo(() => {
     return TIER_ORDER.map((tier) => ({
@@ -69,10 +85,10 @@ export function AdminAnalyticsPage() {
         <Card>
           <CardHeader className="pb-1">
             <CardDescription>Total Simulasi Transaksi</CardDescription>
-            <CardTitle className="text-2xl tabular-nums">{fmtNumber(transactions.length)} Struk</CardTitle>
+            <CardTitle className="text-2xl tabular-nums">{history ? `${fmtNumber(history.count)} Struk` : "—"}</CardTitle>
           </CardHeader>
           <CardContent className="text-xs text-mutedslate tabular-nums">
-            Nilai tercatat: {fmtIDR(metrics.totalSales)}
+            Nilai tercatat {history ? fmtIDR(history.revenue) : "—"}
           </CardContent>
         </Card>
 
@@ -96,6 +112,49 @@ export function AdminAnalyticsPage() {
           </CardContent>
         </Card>
       </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Riwayat Transaksi Kasir</CardTitle>
+          <CardDescription>Struk yang dicatat lewat POS, diurutkan dari yang terbaru.</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {historyError ? (
+            <StateBox
+              state="error"
+              title="Riwayat transaksi gagal dimuat"
+              description={historyError}
+              action={<Button variant="outline" onClick={() => {
+                setHistoryError("");
+                setRetry((value) => value + 1);
+              }}>Muat ulang</Button>}
+            />
+          ) : history?.page !== page ? (
+            <StateBox state="loading" title="Memuat riwayat transaksi" />
+          ) : history.transactions.length ? (
+            <PosHistoryTable transactions={history.transactions} />
+          ) : (
+            <StateBox title="Belum ada transaksi di halaman ini" />
+          )}
+          {totalPages > 1 && (
+            <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-mutedslate">
+              <span>Halaman {page} dari {totalPages}</span>
+              <div className="flex gap-2">
+                <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => {
+                  setHistoryError("");
+                  setPage((value) => value - 1);
+                }}>Sebelumnya</Button>
+                <Button variant="outline" size="sm" disabled={page >= totalPages} onClick={() => {
+                  setHistoryError("");
+                  setPage((value) => value + 1);
+                }}>Berikutnya</Button>
+              </div>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      <RestockHistory />
 
       <div className="grid lg:grid-cols-12 gap-6 items-start">
         {/* Grafik Distribusi Tier */}

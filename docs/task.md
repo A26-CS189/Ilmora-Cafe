@@ -55,6 +55,9 @@ Rencana eksekusi disusun bertahap dengan prinsip **Fullstack & PostgreSQL First*
 ---
 
 ## Fase 5: Pengujian Menyeluruh, UAT & Demonstrasi UMKM
+- [x] **[FS]** Verifikasi regresi riwayat POS dengan impor DS, struk ke-100, promo member, dan voucher gratis menu.
+- [x] **[FS]** Verifikasi grafik forecasting 7 hari, opname Air dalam liter dan Es batu dalam kilogram, serta riwayat POS berpaginasi di portal admin.
+- [x] **[FS]** Verifikasi restok dari kasir muncul di Bahan Baku dan di Analitik Engagement admin beserta jumlah, catatan, dan petugas.
 - [ ] **[Seluruh Tim]** Uji kasus positif & negatif sesuai skenario uji Project Plan (Auth, Transaksi Kasir, Roulette saldo cukup/kurang, Leaderboard real-time, Promo valid/kedaluwarsa, Rekomendasi member baru vs lama, Alert stok kritis)
 - [ ] **[Seluruh Tim]** Gladi resik end-to-end dengan `docker compose --profile full up -d --build`
 - [ ] **[Seluruh Tim]** Demonstrasi prototype kepada PIC UMKM Ilmora Cafe (Karno Wijoyo / Pak Faisal) & pencatatan feedback UAT

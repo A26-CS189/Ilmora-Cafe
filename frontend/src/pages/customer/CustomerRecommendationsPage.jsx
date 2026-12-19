@@ -1,45 +1,28 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { Coins, Info, Sparkles } from "lucide-react";
-import { BackendLoginForm } from "../../components/BackendLoginForm";
-import { getRecommendations, hasBackendToken } from "../../services/api";
+import React, { useEffect, useMemo, useState } from "react";
+import { Coins, Sparkles } from "lucide-react";
+import { getRecommendations } from "../../services/api";
 import { Badge, Card, CardContent, CardDescription, CardHeader, CardTitle } from "../../components/ui/primitives";
 import { fmtIDR } from "../../lib/utils";
 import { useLoyalty } from "../../services/loyaltyStore";
 
 export function CustomerRecommendationsPage() {
-  const { menus, currentMember } = useLoyalty();
+  const { menus } = useLoyalty();
   const [cat, setCat] = useState("all");
-  // status: "no-token" | "loading" | "ok" | "error"
-  const [api, setApi] = useState({ status: "no-token", items: [], strategy: null, error: "" });
-
-  const loadRecommendations = useCallback(async () => {
-    if (!hasBackendToken()) {
-      setApi({ status: "no-token", items: [], strategy: null, error: "" });
-      return;
-    }
-    setApi((prev) => ({ ...prev, status: "loading", error: "" }));
-    try {
-      const data = await getRecommendations(5);
-      setApi({ status: "ok", items: data.items, strategy: data.strategy || null, error: "" });
-    } catch (err) {
-      setApi({
-        status: "error",
-        items: [],
-        strategy: null,
-        error: err?.message || "Gagal memuat rekomendasi dari backend.",
-      });
-    }
-  }, []);
+  const [apiItemsRaw, setApiItemsRaw] = useState(null);
 
   useEffect(() => {
-    loadRecommendations();
-  }, [loadRecommendations]);
+    let cancelled = false;
+    getRecommendations(5)
+      .then((data) => { if (!cancelled) setApiItemsRaw(data.items); })
+      .catch(() => { if (!cancelled) setApiItemsRaw([]); });
+    return () => { cancelled = true; };
+  }, []);
 
   const seedByName = useMemo(
     () => new Map(menus.map((m) => [String(m.name).trim().toLowerCase(), m])),
     [menus]
   );
-  const apiItems = api.items.map((item) => {
+  const apiItems = (apiItemsRaw || []).map((item) => {
     // API menaruh detail menu di item.menu; nama juga bisa di level atas.
     const name = item.name || item.menu?.name;
     return {
@@ -51,7 +34,7 @@ export function CustomerRecommendationsPage() {
       seed: name ? seedByName.get(String(name).trim().toLowerCase()) : undefined,
     };
   });
-  const usingApi = api.status === "ok" && apiItems.length > 0;
+  const usingApi = apiItems.length > 0;
 
   const popularTop4 = useMemo(
     () => [...menus].sort((a, b) => (a.popularRank || 99) - (b.popularRank || 99)).slice(0, 4),
@@ -74,32 +57,6 @@ export function CustomerRecommendationsPage() {
         </p>
       </div>
 
-      {/* Sumber rekomendasi dinyatakan terbuka: API backend atau fallback populer seed */}
-      <div className="rounded-2xl border border-primary/20 bg-primary-soft/70 px-4 py-3 flex items-start gap-3 text-xs text-espresso">
-        <Info className="w-4 h-4 text-primary shrink-0 mt-0.5" aria-hidden="true" />
-        <div className="space-y-2.5 flex-1">
-          <div>
-            <p className="font-jakarta font-bold text-primary-dark">
-              {usingApi
-                ? "Menu Terpopuler untuk Kamu"
-                : api.status === "loading"
-                ? "Memuat rekomendasi…"
-                : "Menu Terpopuler untuk Kamu"}
-            </p>
-            <p className="text-mutedslate mt-0.5">
-              {usingApi
-                ? `Pilihan menu untuk ${currentMember?.name || "kamu"} berdasarkan riwayat transaksi demo (data sintetis).`
-                : api.status === "error"
-                ? "Rekomendasi belum dapat dimuat; menampilkan menu terpopuler."
-                : api.status === "loading"
-                ? "Menyiapkan pilihan menu untukmu…"
-                : `Pilihan menu terpopuler untuk ${currentMember?.name || "kamu"}.`}
-            </p>
-          </div>
-          <BackendLoginForm roleHint="member" onAuthenticated={loadRecommendations} />
-        </div>
-      </div>
-
       {/* Rekomendasi: hasil API bila berhasil, selain itu populer seed */}
       <Card>
         <CardHeader>
@@ -110,7 +67,7 @@ export function CustomerRecommendationsPage() {
           <CardDescription>
             {usingApi
               ? "Pilihan menu yang disiapkan untukmu."
-              : "Menu paling diminati pengunjung Ilmora Cafe (data lokal)."}
+              : apiItemsRaw === null ? "Memuat rekomendasi…" : "Menu paling diminati pengunjung Ilmora Cafe."}
           </CardDescription>
         </CardHeader>
         <CardContent>

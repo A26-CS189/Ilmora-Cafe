@@ -146,24 +146,11 @@ export async function getRecommendations(topN = 5) {
 
 export async function getForecast(horizonDays = 7) {
   const data = await api(`/api/admin/forecast?horizon_days=${encodeURIComponent(horizonDays)}`);
-  const forecasts = Array.isArray(data?.forecasts)
-    ? data.forecasts
-    : Array.isArray(data?.ai?.forecasts)
-      ? data.ai.forecasts
-      : [];
-  const critical_alerts = Array.isArray(data?.critical_alerts)
-    ? data.critical_alerts
-    : Array.isArray(data?.ai?.critical_alerts)
-      ? data.ai.critical_alerts
-      : [];
-  if (!data || (!Array.isArray(forecasts) && !Array.isArray(critical_alerts))) {
-    throw new Error("Respons forecast backend tidak sesuai format.");
-  }
+  if (!Array.isArray(data?.items)) throw new Error("Server tidak mengirim data bahan untuk forecasting.");
   return {
-    forecasts,
-    critical_alerts,
+    critical_alerts: Array.isArray(data.critical_alerts) ? data.critical_alerts : [],
     manager_summary: data?.manager_summary || data?.ai?.manager_summary || null,
-    items: Array.isArray(data?.items) ? data.items : [],
+    items: data.items,
   };
 }
 

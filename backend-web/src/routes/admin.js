@@ -11,6 +11,7 @@ import { MISSION_COLS } from "../lib/missions.js";
 import { PASS_COLS } from "./battlepass.js";
 import { setSetting, getConversion } from "../lib/settings.js";
 import { callAI } from "../lib/ai.js";
+import { POS_TRANSACTION_FILTER } from "../lib/transactions.js";
 
 const router = Router();
 router.use(...adminOnly);
@@ -255,8 +256,8 @@ router.post("/promos", validate(S.promoCreate), wrap(async (req, res) => {
   if (await isPast(b.end_date)) throw new HttpError(400, "Tanggal kedaluwarsa sudah lewat dari hari ini.", "VALIDATION_ERROR");
   try {
     const { rows } = await query(
-      `INSERT INTO promos (code, tag, title, description, bonus_points, start_date, end_date, is_active)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING ${PROMO_COLS}`,
+      `INSERT INTO promos (code, tag, title, description, bonus_points, start_date, end_date, is_active, requires_code)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,TRUE) RETURNING ${PROMO_COLS}`,
       [b.code, nn(b.tag), b.title, nn(b.description), b.bonus_points, b.start_date, b.end_date, b.is_active]);
     res.status(201).json(rows[0]);
   } catch (e) {
@@ -298,7 +299,7 @@ router.put("/settings/conversion", validate(S.conversion), wrap(async (req, res)
 // mission completion = % member yang pernah menyelesaikan (mengklaim) misi
 router.get("/analytics", wrap(async (_req, res) => {
   const day = "(created_at AT TIME ZONE 'Asia/Jakarta')::date";
-  const [t, days, top, tiers] = await Promise.all([
+  const [t, days, top, tiers, pos] = await Promise.all([
     query(`SELECT
       (SELECT COUNT(*) FROM members)::int AS members,
       (SELECT COUNT(DISTINCT member_id) FROM redemptions)::int AS members_redeemed,
@@ -317,9 +318,11 @@ router.get("/analytics", wrap(async (_req, res) => {
            WHERE t.created_at >= NOW() - INTERVAL '30 days' GROUP BY mi.name ORDER BY qty DESC LIMIT 5`),
     query(`SELECT lv.name AS tier, COUNT(m.user_id)::int AS members FROM levels lv
            LEFT JOIN members m ON m.level_id = lv.id GROUP BY lv.name, lv.min_xp ORDER BY lv.min_xp`),
+    query(`SELECT COUNT(*)::int AS transactions_pos_total, COALESCE(SUM(t.total), 0) AS revenue_pos_total
+           FROM transactions t JOIN users c ON c.id = t.cashier_id WHERE ${POS_TRANSACTION_FILTER}`),
   ]);
   const r = t.rows[0], pct = (a, b) => (b ? Math.round((a / b) * 1000) / 10 : 0);
-  res.json({ ...r, redemption_rate_pct: pct(r.members_redeemed, r.members),
+  res.json({ ...r, ...pos.rows[0], redemption_rate_pct: pct(r.members_redeemed, r.members),
     mission_completion_rate_pct: pct(r.members_mission, r.members),
     tier_distribution: tiers.rows, last_7_days: days.rows, top_menu_30d: top.rows });
 }));
@@ -327,13 +330,14 @@ router.get("/analytics", wrap(async (_req, res) => {
 // ===================== FORECAST BAHAN BAKU =====================
 const DAYS = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"];
 const r2 = (n) => Math.round(n * 100) / 100;
-const DISPLAY = { gram: { unit: "kg", factor: 1000 }, ml: { unit: "L", factor: 1000 } };
+const GRAMS = { unit: "kg", factor: 1000 };
+const DISPLAY = { g: GRAMS, gram: GRAMS, ml: { unit: "L", factor: 1000 } };
 
 // Prediksi sederhana (baseline) dari riwayat pemakaian 28 hari; memakai backend-ai bila AI_ENABLED=true.
 // Angka dikonversi ke satuan tampilan (gram -> kg, ml -> L); `factor` untuk konversi balik saat opname stok.
 router.get("/forecast", wrap(async (_req, res) => {
-  const use = "sm.type IN ('out','waste','production')";
-  const [ings, last14, byDow, hist] = await Promise.all([
+  const use = "sm.type IN ('out','waste','production') AND sm.created_at <= NOW()";
+  const [ings, last14, byDow, hist, calendar] = await Promise.all([
     query(`SELECT id, name, unit, current_stock, min_stock FROM ingredients WHERE is_active ORDER BY name`),
     query(`SELECT sm.ingredient_id, SUM(ABS(sm.qty)) AS total FROM stock_movements sm
            WHERE ${use} AND sm.created_at >= NOW() - INTERVAL '14 days' GROUP BY 1`),
@@ -342,18 +346,23 @@ router.get("/forecast", wrap(async (_req, res) => {
            WHERE ${use} AND sm.created_at >= NOW() - INTERVAL '28 days' GROUP BY 1, 2`),
     query(`SELECT (sm.created_at AT TIME ZONE 'Asia/Jakarta')::date::text AS date, sm.ingredient_id, SUM(ABS(sm.qty)) AS qty
            FROM stock_movements sm WHERE ${use} AND sm.created_at >= NOW() - INTERVAL '90 days' GROUP BY 1, 2 ORDER BY 1`),
+    query(`SELECT day::text AS date, EXTRACT(ISODOW FROM day)::int AS dow
+           FROM (SELECT (NOW() AT TIME ZONE 'Asia/Jakarta')::date + n AS day FROM generate_series(1, 7) AS n) dates
+           ORDER BY day`),
   ]);
   const avg = Object.fromEntries(last14.rows.map((r) => [r.ingredient_id, Number(r.total) / 14]));
   const dow = {};
   for (const r of byDow.rows) (dow[r.ingredient_id] ??= {})[r.dow] = Number(r.total) / 4;
 
   const items = ings.rows.map((i) => {
-    const d = DISPLAY[i.unit] || { unit: i.unit, factor: 1 };
+    const d = DISPLAY[i.unit.trim().toLowerCase()] || { unit: i.unit, factor: 1 };
     const a = (avg[i.id] ?? 0) / d.factor, stock = Number(i.current_stock) / d.factor;
-    const series = DAYS.map((day, k) => ({ day, forecast: r2((dow[i.id]?.[k + 1] ?? avg[i.id] ?? 0) / d.factor) }));
+    const series = dow[i.id] ? calendar.rows.map(({ date, dow: weekday }) => ({
+      date, day: DAYS[weekday - 1], forecast: r2((dow[i.id][weekday] ?? avg[i.id] ?? 0) / d.factor),
+    })) : [];
     return {
       id: i.id, name: i.name, unit: d.unit, factor: d.factor,
-      current_stock: r2(stock), min_stock: r2(Number(i.min_stock) / d.factor),
+      current_stock: stock, min_stock: Number(i.min_stock) / d.factor,
       avg_daily_usage: r2(a), weekly_need_estimate: r2(series.reduce((s, x) => s + x.forecast, 0)),
       days_left: a > 0 ? r2(stock / a) : null, low_stock: Number(i.current_stock) <= Number(i.min_stock),
       daily_series: series,
