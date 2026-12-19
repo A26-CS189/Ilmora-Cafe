@@ -25,7 +25,7 @@ import { Badge, Button } from "../ui/primitives";
 const PRIMARY_NAV = [
   { to: "/app/beranda", label: "Beranda", icon: Home },
   { to: "/app/battle-pass", label: "Battle Pass", icon: Swords },
-  { to: "/app/roulette", label: "Putar Roda", icon: Disc3 },
+  { to: "/app/roulette", label: "Roulette", icon: Disc3 },
   { to: "/app/rewards", label: "Reward", icon: Gift },
   { to: "/app/leaderboard", label: "Leaderboard", icon: Trophy }
 ];

@@ -149,7 +149,7 @@ export function CustomerHomePage() {
         >
           <Disc3 className="w-5 h-5 text-primary" aria-hidden="true" />
           <div>
-            <p className="font-jakarta font-bold text-sm text-espresso">Putar Roda (50 Poin)</p>
+            <p className="font-jakarta font-bold text-sm text-espresso">Roulette (50 Poin)</p>
             <p className="text-[11px] text-mutedslate">Menangkan voucher &amp; poin</p>
           </div>
         </Link>
