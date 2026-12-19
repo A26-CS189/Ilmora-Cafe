@@ -21,6 +21,9 @@ router = APIRouter()
 # Hasil forecast di-cache 30 menit per isi permintaan: hitungan backtest
 # di STB belasan detik, sedangkan stok/riwayat demo berubah perlahan.
 _forecast_cache: TTLCache = TTLCache(maxsize=32, ttl=1800)
+# Single-flight: satu hitungan backtest pada satu waktu; permintaan
+# bersamaan menerima baseline cepat, bukan menumpuk thread hitungan.
+_inflight: dict[str, asyncio.Task] = {}
 
 
 @router.post("/forecast/ingredients")
@@ -34,6 +37,27 @@ async def post_forecast_ingredients(body: ForecastRequest) -> dict:
             cached.model_dump(),
             meta={"model": forecaster.METHOD_LABELS.get(cached.method, cached.method), "cache": True},
         )
+    if cache_key in _inflight:
+        data = await asyncio.to_thread(
+            forecaster.forecast,
+            usage_history=body.usage_history,
+            current_stocks=body.current_stocks,
+            horizon_days=body.horizon_days,
+            method_override="mean4",
+        )
+        return ok(
+            data.model_dump(),
+            meta={"model": forecaster.METHOD_LABELS["mean4"], "cache": False},
+        )
+    task = asyncio.create_task(_compute(body, cache_key))
+    _inflight[cache_key] = task
+    try:
+        return await task
+    finally:
+        _inflight.pop(cache_key, None)
+
+
+async def _compute(body: ForecastRequest, cache_key: str) -> dict:
     # Hitungan sinkron berat: jalankan di thread agar event loop
     # backend-ai (chat/rekomendasi) tidak ikut terblokir.
     data: ForecastData = await asyncio.to_thread(

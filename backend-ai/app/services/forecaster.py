@@ -178,6 +178,7 @@ def forecast(
     usage_history: list[UsagePoint],
     current_stocks: list[StockItem],
     horizon_days: int = 7,
+    method_override: str | None = None,
 ) -> ForecastData:
     grouped: dict[str, list[UsagePoint]] = defaultdict(list)
     for u in usage_history:
@@ -186,7 +187,7 @@ def forecast(
         s.ingredient_id: _weekly_series(grouped.get(s.ingredient_id, []), s.ingredient_id)
         for s in current_stocks
     }
-    method, _scores = select_method(series)
+    method = method_override or select_method(series)[0]
     predict_week = METHODS[method]
 
     forecasts: list[ForecastItem] = []

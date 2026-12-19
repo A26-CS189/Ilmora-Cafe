@@ -17,6 +17,15 @@ export const parseMemberCode = (raw) => {
 // Hitung potongan voucher dari label/nilai voucher yang terbit.
 // Persen: label memuat % atau value<=100. Rupiah: label "Diskon RpX" atau value>100.
 // Menu gratis: harga 1 porsi menu yang namanya disebut di label dan ada di keranjang.
+// Angka rupiah di label voucher bisa memakai singkatan: "25rb", "25 ribu",
+// "1,5jt". Tanpa pengali ini batas "Maks. Rp 25rb" terbaca 25 rupiah.
+const parseLabelRupiah = (num, suffix) => {
+  const base = Number(String(num).replace(/\./g, "").replace(",", "."));
+  const mult = /^(rb|ribu|k)$/.test(suffix || "") ? 1000
+    : /^(jt|juta)$/.test(suffix || "") ? 1000000 : 1;
+  return base * mult;
+};
+
 export function voucherDiscount(voucher, subtotal, cartItems) {
   const label = String(voucher.label || "");
   const low = label.toLowerCase();
@@ -30,12 +39,12 @@ export function voucherDiscount(voucher, subtotal, cartItems) {
   const pct = low.match(/(\d+(?:[.,]\d+)?)\s*%/);
   if (pct) {
     let d = Math.floor(subtotal * Number(pct[1].replace(",", ".")) / 100);
-    const cap = low.match(/maks[^0-9]*([0-9][0-9.]*)/);
-    if (cap) d = Math.min(d, Number(cap[1].replace(/\./g, "")));
+    const cap = low.match(/maks[^0-9]*([0-9][0-9.,]*)\s*(rb|ribu|k|jt|juta)?/);
+    if (cap) d = Math.min(d, parseLabelRupiah(cap[1], cap[2]));
     return Math.min(d, subtotal);
   }
-  const rp = low.match(/rp\s*([0-9][0-9.]*)/);
-  if (rp) return Math.min(Number(rp[1].replace(/\./g, "")), subtotal);
+  const rp = low.match(/rp\s*([0-9][0-9.,]*)\s*(rb|ribu|k|jt|juta)?/);
+  if (rp) return Math.min(parseLabelRupiah(rp[1], rp[2]), subtotal);
   const value = voucher.value == null ? null : Number(voucher.value);
   if (value != null && value > 100) return Math.min(value, subtotal);
   if (value != null && value > 0) return Math.min(Math.floor(subtotal * value / 100), subtotal);
