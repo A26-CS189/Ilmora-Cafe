@@ -1,0 +1,87 @@
+name: CI/CD Ilmora
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ilmora-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    name: Test dan build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            backend-web/package-lock.json
+      - name: Test backend-web
+        working-directory: backend-web
+        run: |
+          npm ci --no-audit --no-fund
+          npm test
+      - name: Build frontend
+        working-directory: frontend
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+
+  deploy:
+    name: Deploy ke STB
+    needs: ci
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Picu deploy via OIDC dan tunggu selesai
+        env:
+          RECEIVER: https://ilmora-deploy.jayadevdigital.my.id
+        run: |
+          set -u
+          get_token() {
+            curl -fsS -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+              "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=ilmora-deploy" | jq -r .value
+          }
+          # POST deploy; bila deploy lain berjalan (409), tunggu lalu coba lagi
+          while true; do
+            TOKEN=$(get_token)
+            CODE=$(curl -s -o /tmp/resp.json -w '%{http_code}' -X POST \
+              -H "Authorization: Bearer $TOKEN" "$RECEIVER/deploy")
+            echo "POST /deploy -> $CODE $(cat /tmp/resp.json)"
+            [ "$CODE" = "202" ] && break
+            if [ "$CODE" = "409" ]; then sleep 20; continue; fi
+            echo "Receiver menolak pemicu deploy"; exit 1
+          done
+          # Poll status sampai deploy commit ini selesai
+          for i in $(seq 1 120); do
+            sleep 20
+            TOKEN=$(get_token)
+            curl -fsS -H "Authorization: Bearer $TOKEN" "$RECEIVER/status" > /tmp/status.json || continue
+            STATE=$(jq -r .state /tmp/status.json)
+            SHA=$(jq -r .sha /tmp/status.json)
+            echo "status: $STATE sha=$SHA"
+            if [ "$SHA" = "$GITHUB_SHA" ] && [ "$STATE" = "success" ]; then
+              echo "Deploy sukses: $GITHUB_SHA"; break
+            fi
+            if [ "$SHA" = "$GITHUB_SHA" ] && [ "$STATE" = "failed" ]; then
+              echo "Deploy gagal, server rollback ke versi sebelumnya"; exit 1
+            fi
+            if [ "$i" = "120" ]; then echo "Timeout menunggu deploy"; exit 1; fi
+          done
+          curl -fsS -o /dev/null -w 'Demo HTTP %{http_code}\n' https://ilmora.jayadevdigital.my.id/
