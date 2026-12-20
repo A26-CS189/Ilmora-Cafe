@@ -1,0 +1,21 @@
+﻿Periode,Product ID,Nama Menu Lengkap,Kategori,Total_Quantity,Total_Revenue,Total_Transactions
+Afternoon,COF001,Americano,Coffee,42,756000,39
+Afternoon,NCF007,Jasmine Tea,Non-Coffee,21,336000,16
+Afternoon,KSU001,Kopi Susu Aren,Coffee,14,350000,13
+Afternoon,COF002,Cappuccino,Coffee,13,299000,11
+Afternoon,COF003,Coffee Latte,Coffee,12,276000,12
+Evening,COF001,Americano,Coffee,29,522000,26
+Evening,COF003,Coffee Latte,Coffee,13,299000,12
+Evening,KSU005,Kopi Susu Mocha,Coffee,12,300000,11
+Evening,NCF007,Jasmine Tea,Non-Coffee,12,192000,11
+Evening,KSU002,Kopi Susu Caramel,Coffee,11,275000,10
+Morning,KSU001,Kopi Susu Aren,Coffee,17,425000,16
+Morning,COF002,Cappuccino,Coffee,10,230000,8
+Morning,COF003,Coffee Latte,Coffee,9,207000,9
+Morning,NCF007,Jasmine Tea,Non-Coffee,7,112000,7
+Morning,KSU002,Kopi Susu Caramel,Coffee,6,150000,6
+Night,COF001,Americano,Coffee,38,684000,35
+Night,KSU001,Kopi Susu Aren,Coffee,21,525000,17
+Night,KSU006,Kopi Susu Hazelnut,Coffee,16,400000,15
+Night,COF002,Cappuccino,Coffee,14,322000,12
+Night,NCF006,Avocado (Ice Blend),Non-Coffee,14,350000,13

@@ -1,0 +1,22 @@
+﻿Product ID,Nama Menu Lengkap,Kategori,Total_Quantity,Total_Revenue,Total_Transactions
+COF001,Americano,Coffee,113,2034000,104
+KSU001,Kopi Susu Aren,Coffee,59,1475000,53
+COF003,Coffee Latte,Coffee,46,1058000,44
+COF002,Cappuccino,Coffee,44,1012000,38
+KSU002,Kopi Susu Caramel,Coffee,40,1000000,38
+KSU006,Kopi Susu Hazelnut,Coffee,34,850000,32
+KSU005,Kopi Susu Mocha,Coffee,32,800000,30
+NCF007,Jasmine Tea,Non-Coffee,50,800000,44
+KSU003,Kopi Susu Matcha,Coffee,28,700000,27
+NCF006,Avocado (Ice Blend),Non-Coffee,28,700000,27
+NCF008,Lychee Tea,Non-Coffee,35,700000,30
+NCF001,Chocolate,Non-Coffee,31,682000,31
+COF004,Vietnam Drip,Coffee,28,644000,27
+NCF003,Green Tea,Non-Coffee,28,616000,27
+PAS001,Butter Croissant (4 pcs),Pastry,30,600000,30
+COF006,V60,Coffee,24,600000,24
+NCF004,Caramel,Non-Coffee,27,594000,25
+NCF002,Red Velvet,Non-Coffee,25,550000,23
+NCF005,Hazelnut,Non-Coffee,23,506000,20
+COF005,Tubruk,Coffee,23,460000,21
+KSU004,Kopi Susu Avocado,Coffee,12,300000,11
