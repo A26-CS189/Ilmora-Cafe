@@ -1,0 +1,85 @@
+﻿Periode,Product ID,Nama Menu Lengkap,Kategori,Total_Quantity,Total_Revenue,Total_Transactions
+Afternoon,COF001,Americano,Coffee,42,756000,39
+Afternoon,COF002,Cappuccino,Coffee,13,299000,11
+Afternoon,COF003,Coffee Latte,Coffee,12,276000,12
+Afternoon,COF004,Vietnam Drip,Coffee,7,161000,7
+Afternoon,COF005,Tubruk,Coffee,7,140000,6
+Afternoon,COF006,V60,Coffee,5,125000,5
+Afternoon,KSU001,Kopi Susu Aren,Coffee,14,350000,13
+Afternoon,KSU002,Kopi Susu Caramel,Coffee,11,275000,10
+Afternoon,KSU003,Kopi Susu Matcha,Coffee,8,200000,8
+Afternoon,KSU004,Kopi Susu Avocado,Coffee,3,75000,3
+Afternoon,KSU005,Kopi Susu Mocha,Coffee,9,225000,8
+Afternoon,KSU006,Kopi Susu Hazelnut,Coffee,7,175000,6
+Afternoon,NCF001,Chocolate,Non-Coffee,10,220000,10
+Afternoon,NCF002,Red Velvet,Non-Coffee,9,198000,8
+Afternoon,NCF003,Green Tea,Non-Coffee,11,242000,11
+Afternoon,NCF004,Caramel,Non-Coffee,9,198000,9
+Afternoon,NCF005,Hazelnut,Non-Coffee,6,132000,5
+Afternoon,NCF006,Avocado (Ice Blend),Non-Coffee,5,125000,5
+Afternoon,NCF007,Jasmine Tea,Non-Coffee,21,336000,16
+Afternoon,NCF008,Lychee Tea,Non-Coffee,11,220000,9
+Afternoon,PAS001,Butter Croissant (4 pcs),Pastry,9,180000,9
+Evening,COF001,Americano,Coffee,29,522000,26
+Evening,COF002,Cappuccino,Coffee,7,161000,7
+Evening,COF003,Coffee Latte,Coffee,13,299000,12
+Evening,COF004,Vietnam Drip,Coffee,8,184000,8
+Evening,COF005,Tubruk,Coffee,2,40000,2
+Evening,COF006,V60,Coffee,2,50000,2
+Evening,KSU001,Kopi Susu Aren,Coffee,7,175000,7
+Evening,KSU002,Kopi Susu Caramel,Coffee,11,275000,10
+Evening,KSU003,Kopi Susu Matcha,Coffee,9,225000,8
+Evening,KSU004,Kopi Susu Avocado,Coffee,3,75000,3
+Evening,KSU005,Kopi Susu Mocha,Coffee,12,300000,11
+Evening,KSU006,Kopi Susu Hazelnut,Coffee,7,175000,7
+Evening,NCF001,Chocolate,Non-Coffee,7,154000,7
+Evening,NCF002,Red Velvet,Non-Coffee,5,110000,4
+Evening,NCF003,Green Tea,Non-Coffee,4,88000,3
+Evening,NCF004,Caramel,Non-Coffee,7,154000,5
+Evening,NCF005,Hazelnut,Non-Coffee,8,176000,7
+Evening,NCF006,Avocado (Ice Blend),Non-Coffee,7,175000,7
+Evening,NCF007,Jasmine Tea,Non-Coffee,12,192000,11
+Evening,NCF008,Lychee Tea,Non-Coffee,9,180000,7
+Evening,PAS001,Butter Croissant (4 pcs),Pastry,10,200000,10
+Morning,COF001,Americano,Coffee,4,72000,4
+Morning,COF002,Cappuccino,Coffee,10,230000,8
+Morning,COF003,Coffee Latte,Coffee,9,207000,9
+Morning,COF004,Vietnam Drip,Coffee,3,69000,3
+Morning,COF005,Tubruk,Coffee,3,60000,3
+Morning,COF006,V60,Coffee,4,100000,4
+Morning,KSU001,Kopi Susu Aren,Coffee,17,425000,16
+Morning,KSU002,Kopi Susu Caramel,Coffee,6,150000,6
+Morning,KSU003,Kopi Susu Matcha,Coffee,4,100000,4
+Morning,KSU004,Kopi Susu Avocado,Coffee,2,50000,2
+Morning,KSU005,Kopi Susu Mocha,Coffee,3,75000,3
+Morning,KSU006,Kopi Susu Hazelnut,Coffee,4,100000,4
+Morning,NCF001,Chocolate,Non-Coffee,1,22000,1
+Morning,NCF002,Red Velvet,Non-Coffee,3,66000,3
+Morning,NCF003,Green Tea,Non-Coffee,2,44000,2
+Morning,NCF004,Caramel,Non-Coffee,2,44000,2
+Morning,NCF005,Hazelnut,Non-Coffee,6,132000,5
+Morning,NCF006,Avocado (Ice Blend),Non-Coffee,2,50000,2
+Morning,NCF007,Jasmine Tea,Non-Coffee,7,112000,7
+Morning,NCF008,Lychee Tea,Non-Coffee,5,100000,5
+Morning,PAS001,Butter Croissant (4 pcs),Pastry,5,100000,5
+Night,COF001,Americano,Coffee,38,684000,35
+Night,COF002,Cappuccino,Coffee,14,322000,12
+Night,COF003,Coffee Latte,Coffee,12,276000,11
+Night,COF004,Vietnam Drip,Coffee,10,230000,9
+Night,COF005,Tubruk,Coffee,11,220000,10
+Night,COF006,V60,Coffee,13,325000,13
+Night,KSU001,Kopi Susu Aren,Coffee,21,525000,17
+Night,KSU002,Kopi Susu Caramel,Coffee,12,300000,12
+Night,KSU003,Kopi Susu Matcha,Coffee,7,175000,7
+Night,KSU004,Kopi Susu Avocado,Coffee,4,100000,3
+Night,KSU005,Kopi Susu Mocha,Coffee,8,200000,8
+Night,KSU006,Kopi Susu Hazelnut,Coffee,16,400000,15
+Night,NCF001,Chocolate,Non-Coffee,13,286000,13
+Night,NCF002,Red Velvet,Non-Coffee,8,176000,8
+Night,NCF003,Green Tea,Non-Coffee,11,242000,11
+Night,NCF004,Caramel,Non-Coffee,9,198000,9
+Night,NCF005,Hazelnut,Non-Coffee,3,66000,3
+Night,NCF006,Avocado (Ice Blend),Non-Coffee,14,350000,13
+Night,NCF007,Jasmine Tea,Non-Coffee,10,160000,10
+Night,NCF008,Lychee Tea,Non-Coffee,10,200000,9
+Night,PAS001,Butter Croissant (4 pcs),Pastry,6,120000,6
