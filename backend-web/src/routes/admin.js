@@ -12,6 +12,7 @@ import { PASS_COLS } from "./battlepass.js";
 import { setSetting, getConversion } from "../lib/settings.js";
 import { callAI } from "../lib/ai.js";
 import { POS_TRANSACTION_FILTER } from "../lib/transactions.js";
+import { buildForecastItem } from "../lib/forecast.js";
 
 const router = Router();
 router.use(...adminOnly);
@@ -328,13 +329,10 @@ router.get("/analytics", wrap(async (_req, res) => {
 }));
 
 // ===================== FORECAST BAHAN BAKU =====================
-const DAYS = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"];
-const r2 = (n) => Math.round(n * 100) / 100;
-const GRAMS = { unit: "kg", factor: 1000 };
-const DISPLAY = { g: GRAMS, gram: GRAMS, ml: { unit: "L", factor: 1000 } };
-
 // Prediksi sederhana (baseline) dari riwayat pemakaian 28 hari; memakai backend-ai bila AI_ENABLED=true.
-// Angka dikonversi ke satuan tampilan (gram -> kg, ml -> L); `factor` untuk konversi balik saat opname stok.
+// Angka dikonversi ke satuan tampilan oleh buildForecastItem: bahan besar
+// gram -> kg dan ml -> L, bahan berkebutuhan kecil tetap g/ml agar tidak
+// terbulatkan nol; `factor` untuk konversi balik saat opname stok.
 router.get("/forecast", wrap(async (_req, res) => {
   const use = "sm.type IN ('out','waste','production') AND sm.created_at <= NOW()";
   const [ings, last14, byDow, hist, calendar] = await Promise.all([
@@ -354,20 +352,7 @@ router.get("/forecast", wrap(async (_req, res) => {
   const dow = {};
   for (const r of byDow.rows) (dow[r.ingredient_id] ??= {})[r.dow] = Number(r.total) / 4;
 
-  const items = ings.rows.map((i) => {
-    const d = DISPLAY[i.unit.trim().toLowerCase()] || { unit: i.unit, factor: 1 };
-    const a = (avg[i.id] ?? 0) / d.factor, stock = Number(i.current_stock) / d.factor;
-    const series = dow[i.id] ? calendar.rows.map(({ date, dow: weekday }) => ({
-      date, day: DAYS[weekday - 1], forecast: r2((dow[i.id][weekday] ?? avg[i.id] ?? 0) / d.factor),
-    })) : [];
-    return {
-      id: i.id, name: i.name, unit: d.unit, factor: d.factor,
-      current_stock: stock, min_stock: Number(i.min_stock) / d.factor,
-      avg_daily_usage: r2(a), weekly_need_estimate: r2(series.reduce((s, x) => s + x.forecast, 0)),
-      days_left: a > 0 ? r2(stock / a) : null, low_stock: Number(i.current_stock) <= Number(i.min_stock),
-      daily_series: series,
-    };
-  });
+  const items = ings.rows.map((i) => buildForecastItem(i, avg[i.id] ?? 0, dow[i.id], calendar.rows));
   const critical_alerts = items.filter((i) => i.days_left !== null && i.days_left <= 2).map((i) => ({
     ingredient_id: i.id, name: i.name, estimated_days_remaining: i.days_left,
     severity: i.days_left <= 1 ? "CRITICAL" : "WARNING" }));
